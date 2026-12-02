@@ -1,0 +1,10 @@
+# Saída gerada em tempo de build (nunca versionada)
+/patches/
+/PATCHES.md
+/site/
+/.work/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
