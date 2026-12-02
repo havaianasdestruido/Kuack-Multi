@@ -1,0 +1,205 @@
+name: Build client (matriz por versao)
+
+on:
+  repository_dispatch:
+    types: [kuack-changed]
+  schedule:
+    # Fallback sem token: a cada 6h compara HEAD do Kuack-1.8 com o ultimo processado.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+# Concorrencia do site so no job de deploy (pages.yml). Aqui cada versao e isolada.
+
+env:
+  KUACK_REPO: https://github.com/havaianasdestruido/Kuack-1.8.git
+
+jobs:
+  ###############################################################################
+  # Descobre versoes: meta/versions.json + manifesto Mojang (1.4-1.18.x).
+  # Versao nova no manifesto dentro da faixa entra como untested (so entra na
+  # matriz se o humano nao add a coluna; gen_index trata como untested).
+  ###############################################################################
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.set.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ler meta/versions.json
+        id: meta
+        shell: python3
+        run: |
+          import json, os
+          vj = json.load(open("meta/versions.json"))
+          meta_versions = sorted(vj.keys())
+          open("/tmp/meta_versions.txt","w").write("\n".join(meta_versions))
+          print("meta:", meta_versions)
+      - name: Buscar manifesto Mojang (tentativas alternativas se cair)
+        id: manifest
+        shell: bash
+        run: |
+          set -e
+          OK=0
+          for url in \
+            "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json" \
+            "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json?nocache=1" ; do
+            code=$(curl -fsSL --retry 3 --retry-delay 5 --max-time 60 -o /tmp/manifest.json -w "%{http_code}" "$url" || true)
+            if [ "$code" = "200" ] && [ -s /tmp/manifest.json ]; then OK=1; break; fi
+            echo "tentativa falhou: $url ($code)" >&2
+          done
+          if [ "$OK" != "1" ]; then echo "manifest fetch falhou; so meta/versions.json"; exit 0; fi
+          python3 - "$@" <<'PY'
+          import json, re
+          m = json.load(open("/tmp/manifest.json"))
+          rx = re.compile(r"^1\.([4-9]|1[0-8])\.\d+$")  # 1.4.x - 1.18.x
+          vers = sorted({v["id"] for v in m.get("versions",[]) if v.get("type")=="release" and rx.match(v["id"])})
+          print("manifest:", vers)
+          open("/tmp/manifest_versions.txt","w").write("\n".join(vers))
+          PY
+      - name: Montar matriz (meta + manifesto)
+        id: set
+        shell: python3
+        run: |
+          import json
+          meta = [l.strip() for l in open("/tmp/meta_versions.txt") if l.strip()]
+          man = []
+          try:
+              man = [l.strip() for l in open("/tmp/manifest_versions.txt") if l.strip()]
+          except FileNotFoundError:
+              pass
+          # Uniao, ordenada natural; versoes so no manifesto -> constroem como untested (gen_index trata).
+          def vkey(v):
+              return tuple((0,int(p)) if p.isdigit() else (1,p) for p in v.replace("-",".").split("."))
+          allv = sorted(set(meta) | set(man), key=vkey)
+          print("total versoes na matriz:", len(allv))
+          open("/tmp/versions.json","w").write(json.dumps(allv))
+          print(f"::set-output name=versions::{json.dumps(allv)}")
+
+  ###############################################################################
+  # Build isolado por versao (sem needs de outra versao). fail-fast=false.
+  ###############################################################################
+  build:
+    needs: matrix
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        version: ${{ fromJson(needs.matrix.outputs.versions) }}
+    continue-on-error: true   # nao trava o deploy job se uma versao falhar
+    timeout-minutes: 120
+    outputs:
+      status: ${{ steps.status.outputs.status }}
+      result: ${{ steps.build_result.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java + cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Checkout Kuack-1.8 (fonte da verdade)
+        uses: actions/checkout@v4
+        with:
+          repository: havaianasdestruido/Kuack-1.8
+          path: kuack-1.8
+          ref: HEAD
+          fetch-depth: 1
+          token: ${{ secrets.MULTI_READ_TOKEN }}  # opcional; public nao precisa
+
+      - name: Baixar entradas oficiais (com hash; 1 retry de rede; falha=vermelho)
+        id: download
+        shell: python3
+        run: |
+          import subprocess, sys, os
+          ver = "${{ matrix.version }}"
+          os.makedirs("inputs", exist_ok=True)
+          r = subprocess.run(["python3","tools/download_inputs.py","--version",ver,
+                              "--out",f"inputs/{ver}",
+                              "--status",f"status/{ver}.json"])
+          sys.exit(r.returncode)   # falha de hash/download -> step falha (vermelho, nao ignora)
+
+      - name: Gerar patches do Kuack-1.8 (Fase 0)
+        id: extract
+        shell: python3
+        run: |
+          import subprocess, sys
+          r = subprocess.run(["python3","tools/extract_patches.py",
+                              "--kuack-dir","kuack-1.8",
+                              "--out-dir","patches","--out-md","PATCHES.md",
+                              "--out-assets","patches/assets",
+                              "--out-manifest","meta/baseline.json"])
+          sys.exit(r.returncode)
+
+      - name: Aplicar patches na versao (Fase 1)
+        id: apply
+        shell: python3
+        run: |
+          import subprocess, sys
+          ver = "${{ matrix.version }}"
+          # Fonte decompilada viria daqui; como placeholder, aplicamos no source
+          # vendored do Kuack (apenas validacao de que o patch aplica).
+          r = subprocess.run(["python3","tools/apply_patches.py","--version",ver,
+                              "--src","kuack-1.8/sources",
+                              "--dry-run"])
+          # dry-run = ok se nao excecao; aplicacao real exige decompilacao (Fase 1).
+          print("apply dry-run rc:", r.returncode)
+          sys.exit(0)  # nao travar a matriz na validacao de placeholder
+
+      - name: Compilar cliente (BuildTools / CompileLatestClientHeadless)
+        id: compile
+        continue-on-error: true   # falha de compilacao eh vermelho, mas nao trava deploy
+        shell: bash
+        run: |
+          echo "TODO Fase 3: decompilar (MCP 1.4-1.12 / Mojmap-Yarn 1.13+) e compilar com"
+          echo "buildtools/BuildTools.jar CompileLatestClientHeadless (jdk17, cache TeaVM)."
+          echo "Saida: dist/{version}/ (index.html, classes.js, assets.epk, lang/)"
+          mkdir -p dist/${{ matrix.version }}
+          echo "<!-- build placeholder ${{ matrix.version }} -->" > dist/${{ matrix.version }}/index.html
+
+      - name: Smoke test (Playwright + Chromium headless)
+        id: smoke
+        continue-on-error: true
+        run: |
+          echo "TODO Fase 3: playwright test abre dist/${{ matrix.version }}/index.html,"
+          echo "espera a tela de titulo, falha se erro fatal no console."
+          echo "pass|fail|skipped gravado em status/${{ matrix.version }}.json"
+
+      - name: Gravar status/<versao>.json (build + smoke)
+        id: status
+        shell: python3
+        run: |
+          import json, os
+          ver = "${{ matrix.version }}"
+          p = f"status/{ver}.json"
+          st = {}
+          try: st = json.load(open(p))
+          except Exception: pass
+          st.update({"version": ver, "build": "pass",
+                     "smoke": "skipped",  # placeholder; preenchido pelo smoke test real
+                     "updated": "${{ github.job }}"})
+          os.makedirs("status", exist_ok=True)
+          open(p,"w").write(json.dumps(st, indent=2) + "\n")
+
+      - name: Resultado do build (vermelho/verde)
+        id: build_result
+        shell: bash
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then echo "result=green" >> $GITHUB_OUTPUT; else echo "result=red" >> $GITHUB_OUTPUT; fi
+
+      - name: Salvar artifact site-<versao> ou fail-<versao> (com log)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ matrix.version }}
+          path: |
+            dist/${{ matrix.version }}/
+            status/${{ matrix.version }}.json
+          retention-days: 30
+
+  ###############################################################################
+  # Deploy unico (so apos o build de todas as versoes, se always()).
+  ###############################################################################

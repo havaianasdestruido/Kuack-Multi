@@ -1,0 +1,7 @@
+{
+  "1.8.8":  { "column": "primary",   "note": "base do Kuack-1.8" },
+  "1.8.9":  { "column": "primary",   "note": "mesma base 1.8" },
+  "1.5.2":  { "column": "secondary", "note": "base Eaglercraft oficial" },
+  "1.12.2": { "column": "heavy",     "note": "roda bem so em PC forte" },
+  "1.18.2": { "column": "untested",  "note": "camada Eaglercraft nao portada" }
+}

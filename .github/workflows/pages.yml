@@ -1,0 +1,74 @@
+name: Deploy GitHub Pages (site unico)
+
+on:
+  workflow_run:
+    workflows: [Build client (matriz por versao)]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false   # nao cancela deploy em andamento (evita corrida artifact x deploy)
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: always()  # publica mesmo que versoes tenham falhado; indice mostra o vermelho
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar artifacts de TODAS as versoes (site-<v> e fail-<v>)
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Montar site/ (index Kanban + builds verdes + logs)
+        shell: python3
+        run: |
+          import json, os, shutil, glob
+          from pathlib import Path
+          root = Path(".")
+          site = root / "site"
+          if site.exists(): shutil.rmtree(site)
+          (site / "logs").mkdir(parents=True, exist_ok=True)
+          (site / ".nojekyll").write_text("")
+
+          # Index a partir de status + meta/versions.json (Fase 4/5).
+          import subprocess
+          subprocess.run(["python3","tools/gen_index.py",
+                          "--versions","meta/versions.json",
+                          "--status-dir","status",
+                          "--out","site/index.html"], check=False)
+
+          # Copia builds verdes para site/<versao>/ e logs para site/logs/<versao>.log
+          for art in sorted((root / "artifacts").iterdir()):
+              if not art.is_dir(): continue
+              name = art.name  # site-1.8.8 ou fail-1.12.2
+              if name.startswith("site-"):
+                  ver = name[len("site-"):]
+                  dst = site / ver
+                  if dst.exists(): shutil.rmtree(dst)
+                  shutil.copytree(art, dst)
+                  # log do build (se houver)
+                  log = art / f"{ver}.json"  # status foi baixado junto no mesmo artifact
+                  if log.exists():
+                      shutil.copy2(log, site / "logs" / f"{ver}.build.json")
+              elif name.startswith("fail-"):
+                  ver = name[len("fail-"):]
+                  # fail artifacts carregam o log completo; copia pra logs/
+                  for f in art.iterdir():
+                      if f.is_file():
+                          shutil.copy2(f, site / "logs" / f"{ver}-{f.name}")
+
+      - name: Subir artifact de paginas
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy nas Paginas
+        uses: actions/deploy-pages@v4

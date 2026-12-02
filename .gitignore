@@ -1,0 +1,22 @@
+# Gerados em tempo de build / CI (nao versionar a mao)
+patches/*.patch
+patches/assets/assets.patch
+patches/assets/manifest.json
+status/*.json
+site/
+inputs/
+dist/
+artifacts/
+meta/baseline.json
+meta/last_sha.txt
+
+# Preview / mock (Fase 00)
+preview/index.html
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# OS
+.DS_Store
