@@ -1,0 +1,19 @@
+# Artefatos de build (regenerados a cada sync; nunca versionados à mão)
+patches/*.patch
+patches/assets/assets.patch
+
+# Saída de build / site montado
+site/
+dist/
+preview/
+
+# Cache local (clone do Kuack-1.8, downloads, fontes decompiladas)
+.cache/
+*.part
+
+# Logs
+*.log
+
+# Python
+__pycache__/
+*.pyc

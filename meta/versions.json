@@ -1,0 +1,246 @@
+{
+  "1.4.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.4.4": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.4.5": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.4.6": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.4.7": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.5": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.5.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.5.2": {
+    "column": "secondary",
+    "note": ""
+  },
+  "1.6.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.6.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.6.4": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.3": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.4": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.5": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.10": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.9": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8.3": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8.4": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8.5": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8.6": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8.7": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.8.8": {
+    "column": "primary",
+    "note": "base do Kuack-1.8"
+  },
+  "1.8.9": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.9": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.9.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.9.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.9.4": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.10": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.10.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.10.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.11": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.11.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.12": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.12.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.12.2": {
+    "column": "heavy",
+    "note": "roda bem só em PC forte"
+  },
+  "1.13": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.13.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.13.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.14": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.14.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.14.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.14.3": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.14.4": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.15": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.15.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.15.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.16": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.16.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.16.2": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.16.3": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.16.4": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.16.5": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.17": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.17.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.18": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.18.1": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.18.2": {
+    "column": "untested",
+    "note": "camada Eaglercraft não portada"
+  }
+}

@@ -1,0 +1,35 @@
+# Workflow de gatilho para colocar no Kuack-1.8
+# (.github/workflows/kuack-dispatch.yml no repo havaianasdestruido/Kuack-1.8)
+#
+# Envia repository_dispatch ao Kuack-multi a cada push na branch principal,
+# para que o Kuack-multi sincronize e reconstrua todas as versões sozinho.
+# Sem este workflow, o fallback é o cron de 4h do sync.yml do Kuack-multi.
+#
+# Pré-requisito: secret MULTI_DISPATCH_TOKEN no Kuack-1.8 (ver README.md,
+# seção "Gatilho automático", para como criar o token fine-grained).
+
+name: Notify Kuack-multi
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    name: Avisar Kuack-multi
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar repository_dispatch ao Kuack-multi
+        run: |
+          set -euo pipefail
+          curl -sS -X POST \
+            -H "Authorization: Bearer ${{ secrets.MULTI_DISPATCH_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/havaianasdestruido/Kuack-Multi/dispatches \
+            -d "{\"event_type\":\"kuack-updated\",\"client_payload\":{\"sha\":\"${{ github.sha }}\"}}"
+          echo "dispatch enviado para o Kuack-multi"

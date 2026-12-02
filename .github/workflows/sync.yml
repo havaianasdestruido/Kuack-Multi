@@ -1,0 +1,84 @@
+name: Sync Kuack-1.8
+
+# Detecta mudanças no Kuack-1.8 e dispara o build em matriz.
+# Gatilhos:
+#   * repository_dispatch (kuack-updated) — workflow leve no Kuack-1.8
+#     (ver docs/kuack-dispatch.yml; precisa do secret MULTI_DISPATCH_TOKEN lá).
+#   * cron a cada 4h — fallback sem token: compara o SHA do HEAD do Kuack-1.8
+#     com meta/last_sha.txt e só roda se mudou.
+#   * workflow_dispatch — manual (opcional; nunca necessário no fluxo normal).
+on:
+  repository_dispatch:
+    types: [kuack-updated]
+  schedule:
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Força reprocessamento mesmo sem mudança de SHA"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Detectar mudança e extrair patches
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      changed: ${{ steps.changed.outputs.changed }}
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: Checkout Kuack-multi
+        uses: actions/checkout@v4
+
+      - name: Obter SHA do HEAD do Kuack-1.8
+        id: sha
+        run: |
+          set -euo pipefail
+          SHA=$(git ls-remote https://github.com/havaianasdestruido/Kuack-1.8.git refs/heads/main | cut -f1)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Kuack-1.8 HEAD: $SHA"
+
+      - name: Comparar com meta/last_sha.txt
+        id: changed
+        run: |
+          set -euo pipefail
+          LAST=$(cat meta/last_sha.txt 2>/dev/null || echo "")
+          if [ "$LAST" != "${{ steps.sha.outputs.sha }}" ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "mudança detectada (last=$LAST)"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "sem mudança; nada a fazer"
+          fi
+
+      - name: Extrair patches (se mudou)
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          python3 tools/extract_patches.py \
+            --kuack https://github.com/havaianasdestruido/Kuack-1.8.git \
+            --out patches --patches-md PATCHES.md --workdir "$RUNNER_TEMP"
+          echo "${{ steps.sha.outputs.sha }}" > meta/last_sha.txt
+
+      - name: Commitar catálogos gerados
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "kuack-multi-bot"
+          git config user.email "kuack-multi-bot@users.noreply.github.com"
+          git add PATCHES.md patches/assets/manifest.json meta/last_sha.txt
+          git commit -m "sync: patches do Kuack-1.8 ${{ steps.sha.outputs.sha }}" || true
+          git push
+
+  build:
+    name: Build em matriz
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      kuack_sha: ${{ needs.sync.outputs.sha }}
