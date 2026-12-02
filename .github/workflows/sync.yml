@@ -1,0 +1,131 @@
+name: Sync Kuack-1.8 and build all versions
+
+# Phase 2 — follow the source of truth automatically.
+#   * repository_dispatch from Kuack-1.8 (main trigger, needs MULTI_DISPATCH_TOKEN)
+#   * cron every 4 hours comparing HEAD SHA with meta/last_sha.txt (fallback)
+#   * workflow_dispatch (optional, never required)
+on:
+  repository_dispatch:
+    types: [kuack-updated]
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Build even if the source SHA did not change"
+        type: boolean
+        default: false
+      versions:
+        description: "Comma-separated versions to build (empty = all)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: kuack-multi-sync
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    name: Detect Kuack-1.8 changes
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      sha: ${{ steps.check.outputs.sha }}
+      versions: ${{ steps.matrix.outputs.versions }}
+    steps:
+      - name: Checkout Kuack-multi
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve Kuack-1.8 HEAD
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.KUACK_SOURCE_TOKEN || github.token }}
+          SOURCE_REPO: havaianasdestruido/Kuack-1.8
+        run:
+          set -euo pipefail
+          remote_sha=$(git ls-remote "https://github.com/${SOURCE_REPO}.git" refs/heads/main | cut -f1)
+          if [ -z "$remote_sha" ]; then
+            echo "::error::could not resolve ${SOURCE_REPO} main"
+            exit 1
+          fi
+          last_sha=$(grep -v '^#' meta/last_sha.txt | tr -d '[:space:]' || true)
+          changed=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            changed=true
+          elif [ "$remote_sha" != "$last_sha" ]; then
+            changed=true
+          fi
+          echo "remote=$remote_sha last=${last_sha:-<none>} changed=$changed"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "sha=$remote_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Build version matrix
+        id: matrix
+        if: steps.check.outputs.changed == 'true'
+        run:
+          python3 tools/discover_versions.py --output meta/versions-discovered.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          requested = "${{ inputs.versions }}".strip()
+          data = json.load(open("meta/versions-discovered.json"))
+          versions = [v["id"] for v in data["versions"]]
+          if requested:
+              wanted = [v.strip() for v in requested.split(",") if v.strip()]
+              versions = [v for v in versions if v in wanted]
+          # Priority first: 1.8.x, 1.5.2, 1.12.2, then the rest.
+          priority = {"1.8.8": 0, "1.5.2": 1, "1.12.2": 2}
+          versions.sort(key=lambda v: (priority.get(v, 10), v))
+          print("versions=" + json.dumps(versions))
+          PY
+
+  build:
+    name: Build ${{ matrix.version }}
+    needs: detect
+    if: needs.detect.outputs.changed == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ matrix.version }}
+      source_sha: ${{ needs.detect.outputs.sha }}
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        version: ${{ fromJSON(needs.detect.outputs.versions) }}
+    secrets: inherit
+
+  publish:
+    name: Publish catalog
+    needs: [detect, build]
+    if: always() && needs.detect.outputs.changed == 'true'
+    uses: ./.github/workflows/pages.yml
+    with:
+      source_sha: ${{ needs.detect.outputs.sha }}
+    secrets: inherit
+
+  record:
+    name: Record processed SHA
+    needs: [detect, build, publish]
+    if: always() && needs.detect.outputs.changed == 'true' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update meta/last_sha.txt
+        run:
+          set -euo pipefail
+          printf '# Updated by CI after a successful sync/build. Do not edit by hand.\n%s\n' "${{ needs.detect.outputs.sha }}" > meta/last_sha.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add meta/last_sha.txt meta/version-manifest.json meta/versions-discovered.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: record Kuack-1.8 ${{ needs.detect.outputs.sha }}"
+            git push
+          fi

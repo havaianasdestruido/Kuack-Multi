@@ -1,0 +1,10 @@
+{
+  "version": "1.18.2",
+  "build": "untested",
+  "smoke": "skipped",
+  "mappings": { "source": "mojang-official" },
+  "eagler_layer": { "supported": false, "reason": "no official Eaglercraft base for this Minecraft version" },
+  "patches": { "applied": [], "adapted": [], "skipped": [] },
+  "assets": [],
+  "note": "camada Eaglercraft não portada"
+}

@@ -1,0 +1,21 @@
+# Build artifacts and downloaded third-party inputs — never commit these.
+work/
+build/
+dist/
+site/
+cache/
+*.jar
+*.epk
+*.log
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+
+# Generated at build time from Kuack-1.8 (Fase 0). Only the generated report
+# and the user's own bundled resource packs are kept in the repository.
+patches/*.patch
+patches/net.minecraft/
+patches/eagler/
+patches/assets/*.patch
+patches/assets/resourcepacks/

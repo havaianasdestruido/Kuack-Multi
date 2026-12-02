@@ -1,0 +1,10 @@
+{
+  "version": "1.12.2",
+  "build": "untested",
+  "smoke": "skipped",
+  "mappings": { "source": "mcp" },
+  "eagler_layer": { "supported": false, "reason": "no official Eaglercraft base for this Minecraft version" },
+  "patches": { "applied": [], "adapted": [], "skipped": [] },
+  "assets": [],
+  "note": "sem base Eaglercraft oficial; camada de navegador não portada"
+}

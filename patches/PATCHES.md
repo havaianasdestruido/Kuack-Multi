@@ -1,0 +1,1442 @@
+# PATCHES.md — Kuack-1.8 changes
+
+Generated automatically by `tools/extract_patches.py`. Do not edit by hand.
+
+- Source: `/tmp/kuack18`
+- Baseline: `a9dae04f6d88edaaa6c3a33443151b8c11fe9609` (tag `upstream-baseline` when present)
+- HEAD: `0a513f633b4510509bb5d2dbff30ff9f991f9b2b`
+- Regenerate with `python3 tools/extract_patches.py --repo <Kuack-1.8 checkout>`
+
+## How the patches are split
+
+- `patches/<theme>.patch` — the full change for one theme.
+- `patches/net.minecraft/<theme>.patch` — only `net.minecraft.*` (portable).
+- `patches/eagler/<theme>.patch` — Eaglercraft/TeaVM/LWJGL layer
+  (version-specific; only 1.5.2 and 1.8.8 have an official base).
+- `patches/assets/` — resource packs, lang, index.html, textures changed
+  by Kuack. Vanilla Minecraft assets are NOT included.
+
+A file touched by several themes appears in each relevant theme with only
+the hunks for that theme (e.g. `Minecraft.java` contributes to
+performance, input, network and presets).
+
+## Themes
+
+| Theme | Files | Hunks | What it does |
+| --- | ---: | ---: | --- |
+| `performance` | 30 | 30 | Performance / algorithmic optimizations |
+| `presets-ui` | 11 | 11 | Performance presets and menus |
+| `input-gamepad` | 13 | 13 | Input, gamepad and window/display |
+| `network` | 8 | 8 | Networking and identity |
+| `i18n` | 6 | 6 | Language / translations |
+| `rendering` | 26 | 26 | Rendering, shaders and textures |
+| `additions` | 4 | 4 | New Kuack-only classes |
+| `assets` | 1255 | 0 | Resource packs and non-Java assets |
+
+## Files by theme
+
+### performance — Performance / algorithmic optimizations
+
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java` (+4/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/EaglercraftVersion.java` (+10/-10, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java` (+215/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java` (+23/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/vector/Matrix4f.java` (+35/-2, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/minecraft/block/BlockNote.java` (+7/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/block/BlockRedstoneTorch.java` (+42/-26, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/Minecraft.java` (+309/-5, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiUtilRenderComponents.java` (+15/-4, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/multiplayer/ChunkProviderClient.java` (+8/-5, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java` (+10/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearest.java` (+2/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearestPlayer.java` (+2/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/entity/ai/EntityAINearestAttackableTarget.java` (+27/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/entity/ai/EntityAITasks.java` (+18/-4, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/entity/monster/EntityEnderman.java` (+1/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/entity/player/EntityPlayerMP.java` (+10/-2, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/profiler/Profiler.java` (+6/-0, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/server/management/PlayerManager.java` (+13/-7, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/util/ClassInheritanceMultiMap.java` (+49/-10, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/util/LongHashMap.java` (+7/-12, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/util/MathHelper.java` (+24/-9, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/world/World.java` (+59/-33, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/world/WorldServer.java` (+42/-9, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/world/biome/BiomeCache.java` (+12/-2, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/world/chunk/Chunk.java` (+3/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/world/gen/ChunkProviderServer.java` (+12/-2, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` (+182/-1, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` (+13/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/TeaVMClientConfigAdapter.java` (+44/-6, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+
+### presets-ui — Performance presets and menus
+
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/EaglercraftVersion.java` (+10/-10, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/PerformancePresets.java` (+263/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/minecraft/ChunkUpdateManager.java` (+113/-62, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/socket/ConnectionHandshake.java` (+2/-1, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/minecraft/client/gui/GuiControls.java` (+25/-4, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java` (+164/-0, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` (+9/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/EntityRenderer.java` (+62/-8, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/RenderGlobal.java` (+14/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java` (+6/-0, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/settings/GameSettings.java` (+278/-1, net.minecraft) — net.minecraft.* — generic, portable
+
+### input-gamepad — Input, gamepad and window/display
+
+- `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` (+6/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` (+52/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` (+13/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/Display.java` (+38/-7, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/Gamepad.java` (+339/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/Keyboard.java` (+8/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/Mouse.java` (+8/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/minecraft/client/Minecraft.java` (+309/-5, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiKeyBindingList.java` (+2/-2, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java` (+10/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/settings/GameSettings.java` (+278/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` (+11/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` (+182/-1, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+
+### network — Networking and identity
+
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/SingleplayerServerController.java` (+11/-1, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java` (+23/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/minecraft/client/Minecraft.java` (+309/-5, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java` (+57/-0, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiOptions.java` (+7/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java` (+3/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/server/management/PlayerManager.java` (+13/-7, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/server/management/ServerConfigurationManager.java` (+3/-1, net.minecraft) — net.minecraft.* — generic, portable
+
+### i18n — Language / translations
+
+- `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/lwjgl/DesktopClientConfigAdapter.java` (+13/-1, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/internal/SystemLanguage.java` (+261/-0, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/minecraft/client/gui/GuiControls.java` (+25/-4, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiOptions.java` (+7/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` (+9/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/TeaVMClientConfigAdapter.java` (+44/-6, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+
+### rendering — Rendering, shaders and textures
+
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/minecraft/ChunkUpdateManager.java` (+113/-62, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/InstancedFontRenderer.java` (+2/-1, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/ext/deferred/EaglerDeferredPipeline.java` (+1/-1, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/lax1dude/eaglercraft/v1_8/vector/Matrix4f.java` (+35/-2, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/minecraft/client/Minecraft.java` (+309/-5, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiMainMenu.java` (+5/-4, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/gui/GuiUtilRenderComponents.java` (+15/-4, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/multiplayer/ChunkProviderClient.java` (+8/-5, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/particle/EffectRenderer.java` (+245/-24, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/particle/EntityFX.java` (+1/-0, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/BlockModelRenderer.java` (+30/-8, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/EntityRenderer.java` (+62/-8, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/RenderGlobal.java` (+14/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/ViewFrustum.java` (+5/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/chunk/RenderChunk.java` (+5/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/entity/RenderGuardian.java` (+23/-16, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/texture/GeneratedGammaTables.java` (+373/-0, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java` (+184/-0, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/texture/Stitcher.java` (+26/-3, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java` (+6/-0, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/texture/TextureUtil.java` (+3/-50, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityBeaconRenderer.java` (+10/-8, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher.java` (+8/-2, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/client/settings/GameSettings.java` (+278/-1, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/world/World.java` (+59/-33, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/main/java/net/minecraft/world/WorldServer.java` (+42/-9, net.minecraft) — net.minecraft.* — generic, portable
+
+### additions — New Kuack-only classes
+
+- `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java` (+2/-2, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/lwjgl/DesktopClientConfigAdapter.java` (+13/-1, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+- `sources/main/java/net/minecraft/client/Minecraft.java` (+309/-5, net.minecraft) — net.minecraft.* — generic, portable
+- `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/TeaVMClientConfigAdapter.java` (+44/-6, Eaglercraft) — Eaglercraft/TeaVM/LWJGL layer — version-specific
+
+## Assets (patches/assets/)
+
+Non-Java changes: bundled resource packs, lang files, title/index
+changes, compressed vanilla textures and Eaglercraft assets.
+
+- `sources/resources/assets/eagler/CREDITS.txt` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/01.minecon_2011.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/02.minecon_2012.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/03.minecon_2013.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/04.minecon_2015.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/05.minecon_2016.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/06.microsoft_account.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/07.mapmaker.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/08.mojang_old.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/09.mojang_new.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/10.jira_mod.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/11.mojang_very_old.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/12.scrolls.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/13.cobalt.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/14.translator.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/15.millionth_account.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/16.prismarine.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/17.snowman.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/18.spade.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/19.birthday.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/capes/20.db.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/eagtek.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/glsl/deferred/accel_particle_forward.fsh` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/glsl/deferred/forward_core.fsh` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/glsl/deferred/forward_glass_highlights.fsh` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/glsl/deferred/lib/pbr_env_map.glsl` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/glsl/deferred/lib/pbr_lighting.glsl` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/glsl/deferred/lighting_point.fsh` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/glsl/deferred/particles_s.png` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/glsl/deferred/realistic_water_render.fsh` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/glsl/deferred/shader_pack_icon.png` — PBR/deferred shader optimization
+- `sources/resources/assets/eagler/gui/eagler_gui.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/charles.fallback.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/charles.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/charles0.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/charles1.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/charles2.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/laxativedude.fallback.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/laxativedude.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/laxativedude0.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/laxativedude1.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/laxativedude2.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/laxativedude3.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/longarms.fallback.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/longarms.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/longarms0.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/longarms1.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/longarms2.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/weirdclimber.fallback.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/weirdclimber.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/weirdclimber0.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/weirdclimber1.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/weirdclimber2.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/winston.fallback.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/winston.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/winston0.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/mesh/winston1.mdl` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip` — bundled resource pack
+- `sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip` — bundled resource pack
+- `sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip` — bundled resource pack
+- `sources/resources/assets/eagler/skins/01.default_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/02.default_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/03.tennis_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/04.tennis_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/05.tuxedo_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/06.tuxedo_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/07.athlete_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/08.athlete_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/09.cyclist_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/10.cyclist_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/11.boxer_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/12.boxer_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/13.prisoner_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/14.prisoner_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/15.scottish_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/16.scottish_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/17.developer_steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/18.developer_alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/19.herobrine.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/20.notch.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/21.creeper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/22.zombie.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/23.pig.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/eagler/skins/24.mooshroom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/icons/icon_16x16.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/icons/icon_32x32.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/lang/en_US.lang` — translation strings (gamepad, presets, identity)
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave10.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave11.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave12.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave13.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave6.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave7.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave8.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/cave/cave9.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/weather/rain1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/weather/rain2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/weather/rain3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/weather/rain4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/weather/thunder1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/weather/thunder2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/ambient/weather/thunder3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/damage/fallbig.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/damage/fallsmall.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/damage/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/damage/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/damage/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/cloth1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/cloth2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/cloth3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/cloth4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/grass1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/grass2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/grass3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/grass4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/gravel1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/gravel2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/gravel3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/gravel4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/sand1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/sand2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/sand3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/sand4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/snow1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/snow2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/snow3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/snow4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/stone1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/stone2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/stone3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/stone4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/wood1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/wood2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/wood3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/dig/wood4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fire/fire.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fire/ignite.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fireworks/blast1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fireworks/blast_far1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fireworks/largeBlast1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fireworks/largeBlast_far1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fireworks/launch1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fireworks/twinkle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/fireworks/twinkle_far1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/lava.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/lavapop.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/splash.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/splash2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/swim1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/swim2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/swim3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/swim4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/liquid/water.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/minecart/base.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/minecart/inside.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/hurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/hurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/hurt3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/hurt4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/idle4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/loop.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/bat/takeoff.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/breathe1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/breathe2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/breathe3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/breathe4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/blaze/hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/hiss1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/hiss2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/hiss3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/hitt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/hitt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/hitt3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/meow1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/meow2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/meow3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/meow4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/purr1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/purr2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/purr3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/purreow1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cat/purreow2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/chicken/hurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/chicken/hurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/chicken/plop.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/chicken/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/chicken/say2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/chicken/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/chicken/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/chicken/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/hurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/hurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/hurt3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/say2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/say4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/step3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/cow/step4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/creeper/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/creeper/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/creeper/say2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/creeper/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/creeper/say4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/end.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/growl1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/growl2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/growl3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/growl4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/wings1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/wings2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/wings3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/wings4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/wings5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/enderdragon/wings6.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/idle4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/idle5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/portal.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/portal2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/scream1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/scream2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/scream3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/scream4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/endermen/stare.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/affectionate_scream.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/charge.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/fireball4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/moan1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/moan2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/moan3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/moan4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/moan5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/moan6.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/moan7.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/scream1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/scream2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/scream3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/scream4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/ghast/scream5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/attack_loop.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/curse.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/elder_idle4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/flop1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/flop2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/flop3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/flop4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/guardian_idle4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/guardian/land_idle4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/angry1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/armor.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/breathe1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/breathe2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/breathe3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/angry1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/angry2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/donkey/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/gallop1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/gallop2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/gallop3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/gallop4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/jump.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/land.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/leather.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/skeleton/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/skeleton/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/skeleton/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/skeleton/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/skeleton/hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/skeleton/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/skeleton/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/skeleton/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/soft1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/soft2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/soft3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/soft4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/soft5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/soft6.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/wood1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/wood2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/wood3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/wood4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/wood5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/wood6.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/zombie/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/zombie/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/zombie/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/zombie/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/zombie/hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/zombie/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/zombie/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/horse/zombie/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/throw.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/walk1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/walk2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/walk3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/irongolem/walk4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/big1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/big2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/big3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/big4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/jump1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/jump2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/jump3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/jump4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/small1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/small2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/small3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/small4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/magmacube/small5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/pig/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/pig/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/pig/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/pig/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/pig/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/pig/step3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/pig/step4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/pig/step5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/bunnymurder.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/hop1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/hop2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/hop3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/hop4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/hurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/hurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/hurt3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/hurt4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/rabbit/idle4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/say2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/shear.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/step3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/step4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/sheep/step5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/kill.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/say2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/say4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/step3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/silverfish/step4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/hurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/hurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/hurt3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/hurt4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/say2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/step3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/skeleton/step4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/attack1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/attack2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/big1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/big2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/big3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/big4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/small1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/small2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/small3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/small4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/slime/small5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/say2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/say4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/step3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/spider/step4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/haggle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/haggle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/haggle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/hit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/hit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/hit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/hit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/no1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/no2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/no3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/yes1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/yes2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/villager/yes3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/hurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/hurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/hurt3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/hurt4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/idle1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/idle2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/idle3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/idle4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/shoot.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wither/spawn.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/bark1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/bark2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/bark3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/growl1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/growl2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/growl3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/howl1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/howl2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/hurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/hurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/hurt3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/panting.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/shake.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/step3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/step4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/step5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/wolf/whine.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/death.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/hurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/hurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/infect.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/metal1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/metal2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/metal3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/remedy.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/say1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/say2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/say3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/step1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/step2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/step3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/step4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/step5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/unfect.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/wood1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/wood2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/wood3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/wood4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombie/woodbreak.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpig1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpig2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpig3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpig4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpigangry1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpigangry2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpigangry3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpigangry4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpigdeath.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpighurt1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/mob/zombiepig/zpighurt2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/note/bass.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/note/bassattack.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/note/bd.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/note/harp.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/note/hat.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/note/pling.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/note/snare.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/portal/portal.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/portal/travel.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/portal/trigger.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/anvil_break.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/anvil_land.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/anvil_use.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/bow.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/bowhit1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/bowhit2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/bowhit3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/bowhit4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/break.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/breath.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/burp.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/chestclosed.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/chestopen.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/classic_hurt.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/click.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/door_close.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/door_open.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/drink.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/eat1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/eat2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/eat3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/explode1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/explode2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/explode3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/explode4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/fizz.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/fuse.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/glass1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/glass2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/glass3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/levelup.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/orb.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/pop.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/splash.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/successful_hit.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/random/wood_click.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/cloth1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/cloth2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/cloth3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/cloth4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/grass1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/grass2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/grass3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/grass4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/grass5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/grass6.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/gravel1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/gravel2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/gravel3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/gravel4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/ladder1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/ladder2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/ladder3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/ladder4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/ladder5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/sand1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/sand2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/sand3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/sand4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/sand5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/snow1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/snow2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/snow3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/snow4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/stone1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/stone2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/stone3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/stone4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/stone5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/stone6.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/wood1.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/wood2.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/wood3.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/wood4.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/wood5.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/step/wood6.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/tile/piston/in.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/sounds/tile/piston/out.ogg` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/texts/splashes.txt` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/anvil_base.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/bed_feet_end.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/bed_feet_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/bed_feet_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/bed_head_end.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/bed_head_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/bed_head_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/bedrock.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/bookshelf.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/brewing_stand_base.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/brick.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cactus_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cactus_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cactus_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cauldron_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cauldron_inner.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cauldron_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cauldron_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/coal_block.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/coal_ore.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/coarse_dirt.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cobblestone.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cobblestone_mossy.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/cocoa_stage_2.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/command_block.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/comparator_off.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/comparator_on.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/crafting_table_front.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/crafting_table_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/crafting_table_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/daylight_detector_inverted_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/daylight_detector_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/daylight_detector_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/destroy_stage_5.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/destroy_stage_6.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/destroy_stage_7.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/destroy_stage_8.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/destroy_stage_9.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/diamond_block.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/diamond_ore.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/dirt.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/dirt_podzol_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/dirt_podzol_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/dispenser_front_horizontal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/dispenser_front_vertical.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_acacia_lower.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_acacia_upper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_birch_lower.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_birch_upper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_dark_oak_lower.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_dark_oak_upper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_iron_lower.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_jungle_lower.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_jungle_upper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_spruce_lower.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_spruce_upper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_wood_lower.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/door_wood_upper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_fern_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_fern_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_grass_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_grass_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_paeonia_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_paeonia_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_rose_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_rose_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_sunflower_back.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_sunflower_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_sunflower_front.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_sunflower_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_syringa_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/double_plant_syringa_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/dragon_egg.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/dropper_front_horizontal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/dropper_front_vertical.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/emerald_ore.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/end_stone.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/endframe_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/endframe_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/farmland_dry.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/fire_layer_0.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/fire_layer_1.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_allium.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_blue_orchid.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_houstonia.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_oxeye_daisy.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_paeonia.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_rose.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_tulip_orange.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_tulip_pink.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_tulip_red.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/flower_tulip_white.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/furnace_front_off.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/furnace_front_on.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/furnace_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/furnace_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/glass.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/glass_pane_top_white.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/glass_white.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/glowstone.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/gold_block.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/gold_ore.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/grass_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/grass_side_snowed.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/grass_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/gravel.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_black.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_blue.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_brown.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_cyan.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_gray.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_green.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_light_blue.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_lime.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_magenta.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_orange.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_pink.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_purple.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_red.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_silver.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_white.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hardened_clay_stained_yellow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hay_block_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hay_block_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hopper_inside.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hopper_outside.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/hopper_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/ice_packed.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/iron_block.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/iron_ore.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/iron_trapdoor.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/itemframe_background.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/jukebox_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/jukebox_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/ladder.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/lapis_block.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/lapis_ore.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/lava_flow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/lava_still.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/leaves_acacia.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/leaves_big_oak.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/leaves_birch.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/leaves_jungle.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/leaves_oak.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_acacia.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_acacia_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_big_oak.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_big_oak_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_birch_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_jungle_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_oak.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_oak_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_spruce.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/log_spruce_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/melon_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/melon_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/mushroom_block_inside.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/mushroom_block_skin_brown.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/mushroom_block_skin_red.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/mushroom_block_skin_stem.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/mycelium_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/mycelium_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/nether_brick.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/noteblock.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/piston_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/piston_inner.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/piston_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/piston_top_normal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/piston_top_sticky.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/planks_acacia.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/planks_big_oak.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/planks_birch.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/planks_jungle.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/planks_oak.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/planks_spruce.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/portal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/prismarine_bricks.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/prismarine_dark.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/prismarine_rough.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/pumpkin_face_off.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/pumpkin_face_on.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/pumpkin_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/pumpkin_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/quartz_block_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/quartz_block_chiseled.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/quartz_block_chiseled_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/quartz_block_lines.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/quartz_block_lines_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/quartz_block_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/quartz_block_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/quartz_ore.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/rail_activator.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/rail_activator_powered.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/rail_detector_powered.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/rail_golden.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/rail_golden_powered.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/red_sand.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/red_sandstone_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/red_sandstone_carved.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/red_sandstone_normal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/red_sandstone_smooth.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/red_sandstone_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/redstone_block.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/redstone_dust_line_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/redstone_ore.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/repeater_off.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/repeater_on.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/sandstone_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/sapling_acacia.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/sapling_birch.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/sapling_roofed_oak.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/sea_lantern.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/slime.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/snow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/soul_sand.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/sponge.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/sponge_wet.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone_andesite.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone_andesite_smooth.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone_diorite.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone_diorite_smooth.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone_granite.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone_granite_smooth.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone_slab_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stone_slab_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stonebrick.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stonebrick_carved.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stonebrick_cracked.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/stonebrick_mossy.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/tallgrass.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/tnt_side.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/tnt_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/trapdoor.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/trip_wire.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/water_flow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/water_still.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_black.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_blue.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_brown.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_cyan.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_gray.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_green.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_light_blue.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_lime.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_magenta.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_orange.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_pink.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_purple.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_red.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_silver.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_white.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/blocks/wool_colored_yellow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/colormap/foliage.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/colormap/grass.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/effect/dither.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/alex.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/armorstand/wood.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/arrow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/base.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/border.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/bricks.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/circle.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/creeper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/cross.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/curly_border.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/diagonal_left.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/diagonal_right.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/diagonal_up_left.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/diagonal_up_right.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/flower.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/gradient.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/gradient_up.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/half_horizontal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/half_horizontal_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/half_vertical.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/half_vertical_right.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/mojang.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/rhombus.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/skull.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/small_stripes.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/square_bottom_left.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/square_bottom_right.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/square_top_left.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/square_top_right.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/straight_cross.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/stripe_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/stripe_center.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/stripe_downleft.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/stripe_downright.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/stripe_left.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/stripe_middle.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/stripe_right.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/stripe_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/triangle_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/triangle_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/triangles_bottom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner/triangles_top.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/banner_base.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/bat.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/beacon_beam.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/blaze.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/boat.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/cat/black.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/cat/ocelot.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/cat/red.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/cat/siamese.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/chest/christmas.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/chest/christmas_double.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/chest/ender.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/chest/normal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/chest/normal_double.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/chest/trapped.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/chest/trapped_double.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/chicken.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/cow/cow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/cow/mooshroom.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/creeper/creeper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/creeper/creeper_armor.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/enchanting_table_book.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/end_portal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/endercrystal/endercrystal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/endercrystal/endercrystal_beam.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/enderdragon/dragon.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/enderdragon/dragon_exploding.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/enderdragon/dragon_eyes.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/enderman/enderman.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/enderman/enderman_eyes.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/endermite.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/experience_orb.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/explosion.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/ghast/ghast.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/ghast/ghast_shooting.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/guardian.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/guardian_beam.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/guardian_elder.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/armor/horse_armor_diamond.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/armor/horse_armor_gold.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/armor/horse_armor_iron.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/donkey.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_black.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_brown.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_chestnut.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_creamy.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_darkbrown.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_gray.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_markings_blackdots.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_markings_white.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_markings_whitedots.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_markings_whitefield.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_skeleton.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_white.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/horse_zombie.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/horse/mule.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/iron_golem.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/lead_knot.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/minecart.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/pig/pig.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/pig/pig_saddle.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/rabbit/black.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/rabbit/brown.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/rabbit/caerbannog.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/rabbit/gold.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/rabbit/salt.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/rabbit/toast.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/rabbit/white.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/rabbit/white_splotched.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/sheep/sheep.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/sheep/sheep_fur.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/sign.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/silverfish.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/skeleton/skeleton.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/skeleton/wither_skeleton.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/slime/magmacube.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/slime/slime.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/snowman.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/spider/cave_spider.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/spider/spider.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/spider_eyes.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/squid.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/steve.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/villager/butcher.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/villager/farmer.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/villager/librarian.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/villager/priest.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/villager/smith.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/villager/villager.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/witch.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/wither/wither.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/wither/wither_armor.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/wither/wither_invulnerable.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/wolf/wolf.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/wolf/wolf_angry.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/wolf/wolf_collar.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/wolf/wolf_tame.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/zombie/zombie.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/zombie/zombie_villager.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/entity/zombie_pigman.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/environment/clouds.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/environment/end_sky.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/environment/moon_phases.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/environment/rain.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/environment/snow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/environment/sun.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/ascii.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/ascii_sga.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_05.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_17.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_1c.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_28.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_2c.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_33.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_a6.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_a7.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_a9.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/font/unicode_page_ab.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/achievement/achievement_background.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/achievement/achievement_icons.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/book.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/anvil.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/beacon.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/brewing_stand.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/crafting_table.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/creative_inventory/tab_inventory.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/creative_inventory/tab_item_search.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/creative_inventory/tab_items.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/creative_inventory/tabs.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/dispenser.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/enchanting_table.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/furnace.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/generic_54.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/hopper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/horse.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/inventory.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/stats_icons.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/container/villager.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/demo_background.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/icons.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/options_background.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/presets/chaos.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/presets/delight.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/presets/drought.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/presets/isles.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/presets/luck.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/presets/madness.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/presets/water.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/resource_packs.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/server_selection.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/spectator_widgets.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/stream_indicator.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/title/background/panorama_0.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/title/background/panorama_1.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/title/background/panorama_2.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/title/background/panorama_3.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/title/background/panorama_4.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/title/background/panorama_5.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/title/minecraft.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/title/mojang.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/gui/widgets.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/banner_base.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/banner_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/barrier.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/beef_cooked.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/beef_raw.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/book_enchanted.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/book_writable.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/book_written.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/brewing_stand.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/carrot.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/carrot_golden.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/cauldron.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/charcoal.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/chicken_cooked.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/clock.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/comparator.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/compass.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/diamond_horse_armor.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/door_acacia.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/door_birch.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/door_dark_oak.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/door_iron.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/door_jungle.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/door_spruce.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/door_wood.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/dye_powder_brown.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/fireworks_charge.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/fireworks_charge_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/fish_clownfish_raw.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/fish_cod_raw.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/fish_pufferfish_raw.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/fish_salmon_cooked.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/fish_salmon_raw.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/gold_horse_armor.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/hopper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/iron_horse_armor.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/lead.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/leather_boots.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/leather_chestplate_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/leather_helmet.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/leather_leggings.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/leather_leggings_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/map_empty.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/minecart_command_block.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/minecart_hopper.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/minecart_tnt.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/mutton_cooked.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/mutton_raw.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/name_tag.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/nether_star.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/netherbrick.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/potato.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/potion_bottle_splash.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/potion_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/prismarine_crystals.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/prismarine_shard.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/pumpkin_pie.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/quartz.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/rabbit_cooked.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/rabbit_foot.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/rabbit_hide.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/rabbit_raw.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/rabbit_stew.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/spawn_egg.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/spawn_egg_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/stick.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/items/wooden_armorstand.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/map/map_background.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/map/map_icons.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/misc/enchanted_item_glint.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/misc/forcefield.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/misc/pumpkinblur.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/misc/shadow.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/misc/underwater.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/misc/unknown_pack.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/misc/unknown_server.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/misc/vignette.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/chainmail_layer_1.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/chainmail_layer_2.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/diamond_layer_1.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/diamond_layer_2.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/gold_layer_1.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/gold_layer_2.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/iron_layer_1.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/iron_layer_2.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/leather_layer_1.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/leather_layer_1_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/leather_layer_2.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/models/armor/leather_layer_2_overlay.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/painting/paintings_kristoffer_zetterstrand.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/particle/footprint.png` — resource pack/asset changed by Kuack
+- `sources/resources/assets/minecraft/textures/particle/particles.png` — resource pack/asset changed by Kuack
+- `sources/resources/pack.png` — resource pack/asset changed by Kuack
+- `sources/setup/workspace_template/desktopRuntime/icon16.png` — resource pack/asset changed by Kuack
+- `sources/setup/workspace_template/desktopRuntime/icon32.png` — resource pack/asset changed by Kuack
+- `sources/setup/workspace_template/javascript/favicon.png` — resource pack/asset changed by Kuack
+- `sources/setup/workspace_template/javascript/index.html` — Kuack title / page metadata
+- `sources/setup/workspace_template/javascript/lang/af_ZA.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ar_SA.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ast_ES.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/az_AZ.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/bg_BG.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ca_ES.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/cs_CZ.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/cy_GB.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/da_DK.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/de_DE.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/el_GR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/en_AU.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/en_CA.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/en_GB.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/en_PT.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/eo_UY.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/es_AR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/es_ES.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/es_MX.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/es_UY.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/es_VE.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/et_EE.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/eu_ES.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/fa_IR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/fi_FI.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/fil_PH.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/fr_CA.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/fr_FR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ga_IE.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/gl_ES.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/gv_IM.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/he_IL.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/hi_IN.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/hr_HR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/hu_HU.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/hy_AM.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/id_ID.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/is_IS.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/it_IT.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ja_JP.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ka_GE.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ko_KR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/kw_GB.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/la_LA.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/lb_LU.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/lt_LT.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/lv_LV.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/mi_NZ.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ms_MY.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/mt_MT.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/nds_DE.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/nl_NL.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/nn_NO.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/no_NO.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/oc_FR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/pl_PL.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/pt_BR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/pt_PT.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/qya_AA.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ro_RO.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/ru_RU.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/se_NO.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/sk_SK.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/sl_SI.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/sr_SP.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/sv_SE.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/th_TH.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/tlh_AA.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/tr_TR.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/uk_UA.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/val_ES.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/vi_VN.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/zh_CN.lang` — translation strings (gamepad, presets, identity)
+- `sources/setup/workspace_template/javascript/lang/zh_TW.lang` — translation strings (gamepad, presets, identity)
+
+## Bundled resource packs
+
+| Pack | pack_format | Notes |
+| --- | ---: | --- |
+| Nitro 8x [v1.01] by Fryne.zip | 1 | 1.6–1.8 format; needs conversion for 1.9+ |
+| 1994 Retro 0.1.2.1V.zip | 1 | 1.6–1.8 format; needs conversion for 1.9+ |
+| Xray_1.8.zip | 3 | 1.11–1.12 format; 1.13+ needs the flattening rename |
+
+## Baked-in mods
+
+- `SodiumMC` is represented as the `ChunkUpdateManager`/`RenderChunk`
+  patch in the `rendering` theme (Sodium-style chunk scheduling ported
+  to the browser renderer), not as a separate mod jar.
+
+## Portability rules
+
+- `net.minecraft.*` patches are applied first on every version.
+- Eaglercraft/TeaVM/LWJGL patches are only valid where that layer exists
+  (official 1.5.2 and 1.8.8 bases). Other versions need a port or are
+  marked unsupported.
+- Resource packs are version-specific: `pack.mcmeta` format and texture
+  paths change (especially the 1.13 flattening). The build adapts them
+  per version or skips them with a reason in `status/<version>.json`.
+- Baked-in mods follow the same rule as Java patches: port by
+  equivalence or skip with a reason.

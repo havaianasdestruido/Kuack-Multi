@@ -1,0 +1,10 @@
+{
+  "version": "1.5.2",
+  "build": "untested",
+  "smoke": "skipped",
+  "mappings": { "source": "mcp" },
+  "eagler_layer": { "supported": true, "reason": "base oficial Eaglercraft 1.5.2" },
+  "patches": { "applied": [], "adapted": [], "skipped": [] },
+  "assets": [],
+  "note": "pipeline de decompilação MCP/1.5.2 ainda não implementado no CI"
+}

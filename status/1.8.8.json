@@ -1,0 +1,10 @@
+{
+  "version": "1.8.8",
+  "build": "untested",
+  "smoke": "skipped",
+  "mappings": { "source": "mcp", "name": "Spacehost-me/MCP (pinned, same as Kuack-1.8)" },
+  "eagler_layer": { "supported": true, "reason": "" },
+  "patches": { "applied": [], "adapted": [], "skipped": [] },
+  "assets": [],
+  "note": "base do Kuack-1.8; build do Kuack-multi ainda não executado neste repositório"
+}

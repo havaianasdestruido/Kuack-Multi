@@ -1,0 +1,191 @@
+name: Build one Minecraft version
+
+# Reusable workflow — one isolated job per version. Nothing is shared between
+# version jobs except the read-only cache and the generated patches.
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      source_sha:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ inputs.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Kuack-multi
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Checkout Kuack-1.8 (source of truth)
+        uses: actions/checkout@v4
+        with:
+          repository: havaianasdestruido/Kuack-1.8
+          ref: ${{ inputs.source_sha }}
+          path: source
+          fetch-depth: 0
+
+      - name: Cache build inputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/kuack
+            ~/.m2/repository
+            ~/.gradle/caches
+          key: kuack-${{ runner.os }}-${{ inputs.version }}-v1
+          restore-keys: |
+            kuack-${{ runner.os }}-${{ inputs.version }}-
+
+      - name: Generate patches from Kuack-1.8
+        run:
+          python3 tools/extract_patches.py --repo source --output patches
+
+      - name: Download official/community build inputs
+        id: inputs
+        run:
+          python3 tools/fetch_inputs.py --version "${{ inputs.version }}" --output "build/${{ inputs.version }}/inputs"
+
+      - name: Decompile / prepare clean sources
+        id: decompile
+        continue-on-error: true
+        run:
+          set -euo pipefail
+          mkdir -p "build/${{ inputs.version }}/workspace"
+          # 1.8.8 reuses the Kuack-1.8 vendored source + BuildTools, which is
+          # the only version with a full official Eaglercraft base and an
+          # already-working headless build.
+          if [ "${{ inputs.version }}" = "1.8.8" ]; then
+            cp -a source/sources/. "build/${{ inputs.version }}/workspace/"
+          else
+            echo "No automated decompile pipeline for ${{ inputs.version }} yet"
+            echo "source=mcp-or-mojmap-pending" > "build/${{ inputs.version }}/decompile-source.txt"
+            exit 1
+          fi
+
+      - name: Apply Kuack patches
+        id: apply
+        if: steps.decompile.outcome == 'success'
+        continue-on-error: true
+        run:
+          python3 tools/apply_patches.py \
+            --version "${{ inputs.version }}" \
+            --workspace "build/${{ inputs.version }}/workspace" \
+            --output "status/${{ inputs.version }}.json"
+
+      - name: Compile web client
+        id: compile
+        if: steps.apply.outcome == 'success' && inputs.version == '1.8.8'
+        continue-on-error: true
+        run:
+          set -euo pipefail
+          mkdir -p "dist/${{ inputs.version }}" "$RUNNER_TEMP/eagler-maven"
+          # 1.8.8 builds straight from the Kuack-1.8 checkout: it is the
+          # source of truth and already contains the full patched tree.
+          jq -n \
+            --arg repo "$GITHUB_WORKSPACE/source" \
+            --arg mcp "$GITHUB_WORKSPACE/build/${{ inputs.version }}/inputs/mcp-1.8.8.zip" \
+            --arg jar "$GITHUB_WORKSPACE/build/${{ inputs.version }}/inputs/client.jar" \
+            --arg assets "$GITHUB_WORKSPACE/build/${{ inputs.version }}/inputs/1.8.json" \
+            --arg out "$GITHUB_WORKSPACE/dist/${{ inputs.version }}" \
+            --arg tmp "$RUNNER_TEMP/eagler-build" \
+            --arg maven "$RUNNER_TEMP/eagler-maven" \
+            --arg index "$GITHUB_WORKSPACE/source/buildtools/production-index.html" \
+            --arg favicon "$GITHUB_WORKSPACE/source/buildtools/production-favicon.png" \
+            --arg offline "$GITHUB_WORKSPACE/source/sources/setup/workspace_template/javascript/OfflineDownloadTemplate.txt" \
+            '{repositoryFolder:$repo, modCoderPack:$mcp, minecraftJar:$jar,
+              assetsIndex:$assets, outputDirectory:$out, temporaryDirectory:$tmp,
+              mavenLocal:$maven, productionIndex:$index, productionFavicon:$favicon,
+              generateOfflineDownload:false, offlineDownloadTemplate:$offline,
+              minifying:true, writeSourceMap:false, keepTemporaryFiles:false}' \
+            > "$RUNNER_TEMP/eagler-build-config.json"
+          java -Deaglercraft.TeaVMBridge="$GITHUB_WORKSPACE/source/buildtools/TeaVMBridge.jar" \
+            -cp "$GITHUB_WORKSPACE/source/buildtools/BuildTools.jar:$GITHUB_WORKSPACE/source/buildtools/deps/*" \
+            net.lax1dude.eaglercraft.v1_8.buildtools.gui.headless.CompileLatestClientHeadless \
+            -y "$RUNNER_TEMP/eagler-build-config.json"
+          test -s "dist/${{ inputs.version }}/index.html"
+          test -s "dist/${{ inputs.version }}/classes.js"
+
+      - name: Install Playwright
+        if: steps.compile.outcome == 'success'
+        run:
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Smoke test
+        id: smoke
+        if: steps.compile.outcome == 'success'
+        continue-on-error: true
+        run:
+          python3 tools/smoke_test.py \
+            --version "${{ inputs.version }}" \
+            --site-dir "dist/${{ inputs.version }}" \
+            --status "status/${{ inputs.version }}.json" \
+            --screenshot "dist/${{ inputs.version }}/smoke.png" || true
+
+      - name: Finalize status
+        if: always()
+        run:
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          version = "${{ inputs.version }}"
+          path = Path("status") / f"{version}.json"
+          status = json.loads(path.read_text()) if path.exists() else {"version": version}
+          compile_ok = "${{ steps.compile.outcome }}" == "success"
+          status["build"] = "success" if compile_ok else "failure"
+          status["run_url"] = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          status["source_sha"] = "${{ inputs.source_sha }}"
+          if not compile_ok:
+              status["failure_reason"] = (
+                  "compile/decompile did not complete; see the run log"
+              )
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n")
+          PY
+
+      - name: Upload build
+        if: steps.compile.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ inputs.version }}
+          path: dist/${{ inputs.version }}/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload failure log
+        if: steps.compile.outcome != 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fail-${{ inputs.version }}
+          path: |
+            status/${{ inputs.version }}.json
+            build/${{ inputs.version }}/inputs/inputs-report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload status
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: status-${{ inputs.version }}
+          path: status/${{ inputs.version }}.json
+          if-no-files-found: warn
+          retention-days: 14
