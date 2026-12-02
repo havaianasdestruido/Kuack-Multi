@@ -1,0 +1,22 @@
+# Entradas e saídas geradas em CI: nunca versionar o Minecraft ou builds.
+/build/
+/dist/
+/site/
+/patches/
+/logs/
+.cache/
+
+# Conteúdo licenciado/binário obtido ou produzido em tempo de build.
+*.jar
+*.class
+*.epk
+*.zip
+*.ogg
+*.png
+
+# Status local e caches de ferramentas.
+/status/local/
+__pycache__/
+*.py[cod]
+.node_modules/
+node_modules/

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Kuack Multi — Catálogo de builds</title>
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #f4f4f4;
+  --muted: #b8b8b8;
+  --panel: #777;
+  --panel-dark: #292929;
+  --slot: #202020;
+  --green: #3f9f35;
+  --green-dark: #183f17;
+  --red: #a6342c;
+  --red-dark: #461512;
+  --yellow: #f3d34a;
+}
+* { box-sizing: border-box; }
+html { min-width: 300px; background: #17120f; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 700;
+  letter-spacing: .02em;
+  background-color: #211812;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,.025) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.12) 75%),
+    linear-gradient(45deg, rgba(0,0,0,.12) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.02) 75%),
+    repeating-linear-gradient(0deg, #2b2019 0 15px, #30241b 15px 16px, #261c16 16px 31px, #35261b 31px 32px);
+  background-position: 0 0, 16px 16px, 0 0;
+  background-size: 32px 32px, 32px 32px, 64px 64px;
+  image-rendering: pixelated;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(0,0,0,.55);
+  z-index: 0;
+}
+.page { position: relative; z-index: 1; width: min(1600px, 100%); margin: 0 auto; padding: 30px 22px 24px; }
+.topbar { text-align: center; margin-bottom: 20px; }
+.logo { display: inline-flex; align-items: center; gap: 14px; margin: 0; }
+.logo svg { width: 54px; height: 54px; flex: none; filter: drop-shadow(4px 4px 0 #111); }
+.logo-text {
+  display: block;
+  font-size: clamp(26px, 4vw, 52px);
+  line-height: .95;
+  letter-spacing: .06em;
+  color: #f2f2f2;
+  text-shadow: 0 4px 0 #555, 4px 0 0 #555, -4px 0 0 #555, 0 -4px 0 #555, 5px 6px 0 #151515;
+}
+.logo-text span { color: #91d94f; }
+.subtitle { margin: 14px 0 8px; color: #ddd; font-size: 13px; text-transform: uppercase; text-shadow: 2px 2px #111; }
+.summary { color: #bfc7b6; font-size: 12px; margin: 0; }
+.mock-banner {
+  max-width: 980px;
+  margin: 16px auto;
+  padding: 11px 14px;
+  border: 2px solid #f3d34a;
+  background: #342d12;
+  color: #fff3a6;
+  text-align: center;
+  font-size: 12px;
+  box-shadow: inset 2px 2px #6d5d20, inset -2px -2px #171304;
+}
+.catalog { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.column {
+  min-width: 0;
+  padding: 8px;
+  background: var(--panel);
+  border: 4px solid;
+  border-color: #c6c6c6 #373737 #373737 #c6c6c6;
+  box-shadow: inset 3px 3px 0 #929292, inset -3px -3px 0 #555, 7px 7px 0 rgba(0,0,0,.45);
+}
+.column-header { margin: -8px -8px 9px; padding: 13px 10px 12px; background: #292929; border-bottom: 4px solid #171717; text-align: center; }
+.column-title { margin: 0; color: #fff; font-size: 15px; line-height: 1.25; text-transform: uppercase; text-shadow: 2px 2px #111; }
+.column[data-column="primary"] .column-title { color: #b7ed84; }
+.column[data-column="heavy"] .column-title { color: #ffe08a; }
+.column-subtitle { margin: 7px 0 0; color: #aaa; font-size: 10px; line-height: 1.35; font-weight: 400; }
+.counter { display: inline-block; margin-top: 9px; padding: 3px 8px; background: #111; border: 2px inset #777; color: #fff; font-size: 11px; }
+.version-list { display: grid; gap: 7px; }
+.version-card { position: relative; min-width: 0; }
+.version-link, .pending-face {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 61px;
+  padding: 9px 10px;
+  color: #fff;
+  text-decoration: none;
+  background: #343434;
+  border: 3px solid;
+  border-color: #666 #111 #111 #666;
+  box-shadow: inset 2px 2px #484848, inset -2px -2px #222;
+}
+.version-link:hover { background: #3f5135; border-color: #b8d59e #152211 #152211 #b8d59e; color: #ffffb0; }
+.is-pending .version-link:hover { background: #343434; border-color: #888 #222 #222 #888; color: #ddd; }
+.version-link:focus-visible, .run-link:focus-visible { outline: 3px solid #ffff55; outline-offset: 3px; z-index: 8; }
+.version-number { min-width: 0; overflow-wrap: anywhere; font-size: clamp(19px, 2vw, 27px); line-height: 1; letter-spacing: .03em; text-shadow: 3px 3px #151515; }
+.badges { display: grid; justify-items: end; gap: 5px; }
+.build-badge, .smoke-badge { white-space: nowrap; text-transform: uppercase; text-shadow: 2px 2px #111; }
+.build-badge { padding: 5px 6px; border: 2px solid; font-size: 9px; }
+.is-pass .build-badge { background: var(--green); border-color: #86d36b var(--green-dark) var(--green-dark) #86d36b; }
+.is-fail .build-badge { background: var(--red); border-color: #df7569 var(--red-dark) var(--red-dark) #df7569; }
+.is-pending .build-badge { background: #555; border-color: #888 #222 #222 #888; color: #ccc; }
+.smoke-badge { color: #bbb; font-size: 8px; font-weight: 400; }
+.smoke-pass { color: #9ce384; }
+.smoke-fail { color: #ff968b; }
+.run-link { display: block; margin: 4px 3px 0; color: #ddd; font-size: 9px; text-align: right; text-underline-offset: 3px; }
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(320px, 80vw);
+  padding: 9px 11px;
+  border: 2px solid #c6c6c6;
+  background: rgba(16,16,16,.97);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 4px 4px #000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+[data-tooltip]:hover::after, [data-tooltip]:focus-visible::after, [data-tooltip]:focus-within::after { opacity: 1; visibility: visible; }
+.footer { margin-top: 22px; text-align: center; color: #aaa; font-size: 10px; line-height: 1.8; text-shadow: 2px 2px #111; }
+.footer strong { color: #eee; }
+.noscript { color: #ddd; }
+@media (max-width: 1199px) { .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) {
+  .page { padding: 20px 10px; }
+  .catalog { grid-template-columns: 1fr; gap: 16px; }
+  .logo { gap: 8px; }
+  .logo svg { width: 40px; height: 40px; }
+  .logo-text { font-size: 28px; }
+  .version-number { font-size: 25px; }
+  .column { box-shadow: inset 3px 3px 0 #929292, inset -3px -3px 0 #555, 4px 4px 0 rgba(0,0,0,.45); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .version-link:hover { transform: translateY(-1px); }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="topbar">
+<h1 class="logo"><svg viewBox="0 0 16 16" role="img" aria-label="Kuack" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+  <path fill="#171717" d="M4 0h8v2h2v2h1v6h-2v2h-2v4H4v-3H2V9H0V4h2V2h2z"/>
+  <path fill="#e6c72d" d="M4 2h7v2h2v5h-2v2H5v3H4v-3H2V5h2z"/>
+  <path fill="#f5df47" d="M5 3h5v5H4V5h1z"/>
+  <path fill="#fff" d="M9 3h2v2H9z"/><path fill="#151515" d="M10 3h1v2h-1z"/>
+  <path fill="#e87c24" d="M1 6h5v3H1z"/><path fill="#ff9c32" d="M1 6h4v1H1z"/>
+  <path fill="#b69b1d" d="M7 10h4v1H7z"/>
+</svg><span class="logo-text">KUACK <span>MULTI</span></span></h1>
+<p class="subtitle">Catálogo de builds do Kuack-1.8 · Minecraft Java 1.4—1.18.x</p>
+<p class="summary">65 versões · 2 builds verdes · 2 builds vermelhas</p>
+<div class="mock-banner" role="note">MOCK DA FASE 00 — alguns selos são exemplos visuais; nenhum build ou smoke test foi executado.</div>
+<div class="catalog">
+<section class="column" data-column="primary" aria-labelledby="column-primary">
+<header class="column-header">
+<h2 class="column-title" id="column-primary">Principal</h2>
+<p class="column-subtitle">planejadas; desenvolvimento primário</p>
+<span class="counter">10 VERSÕES</span>
+</header>
+<div class="version-list">
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.9.log" aria-label="Minecraft 1.8.9 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8.9 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8.9 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8.9</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-pass"><a class="version-link" href="./1.8.8/" aria-label="Minecraft 1.8.8 | Build: pass | Smoke test: pass | base do Kuack-1.8" title="Minecraft 1.8.8 | Build: pass | Smoke test: pass | base do Kuack-1.8" data-tooltip="Minecraft 1.8.8 | Build: pass | Smoke test: pass | base do Kuack-1.8"><span class="version-number">1.8.8</span><span class="badges"><span class="build-badge">BUILD OK</span><span class="smoke-badge smoke-pass">SMOKE PASS</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.7.log" aria-label="Minecraft 1.8.7 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8.7 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8.7 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8.7</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.6.log" aria-label="Minecraft 1.8.6 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8.6 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8.6 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8.6</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.5.log" aria-label="Minecraft 1.8.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8.5 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8.5</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.4.log" aria-label="Minecraft 1.8.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8.4 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8.4</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.3.log" aria-label="Minecraft 1.8.3 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8.3 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8.3 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8.3</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.2.log" aria-label="Minecraft 1.8.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.1.log" aria-label="Minecraft 1.8.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.8.log" aria-label="Minecraft 1.8 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.8 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.8 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.8</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+</div>
+</section>
+<section class="column" data-column="secondary" aria-labelledby="column-secondary">
+<header class="column-header">
+<h2 class="column-title" id="column-secondary">Secundárias</h2>
+<p class="column-subtitle">com suporte; desenvolvidas em segundo plano</p>
+<span class="counter">1 VERSÃO</span>
+</header>
+<div class="version-list">
+<article class="version-card is-pass"><a class="version-link" href="./1.5.2/" aria-label="Minecraft 1.5.2 | Build: pass | Smoke test: skipped" title="Minecraft 1.5.2 | Build: pass | Smoke test: skipped" data-tooltip="Minecraft 1.5.2 | Build: pass | Smoke test: skipped"><span class="version-number">1.5.2</span><span class="badges"><span class="build-badge">BUILD OK</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+</div>
+</section>
+<section class="column" data-column="heavy" aria-labelledby="column-heavy">
+<header class="column-header">
+<h2 class="column-title" id="column-heavy">Testadas, só em PC forte</h2>
+<p class="column-subtitle">funcionam bem com muitos recursos</p>
+<span class="counter">1 VERSÃO</span>
+</header>
+<div class="version-list">
+<article class="version-card is-fail"><a class="version-link" href="./logs/1.12.2.log" aria-label="Minecraft 1.12.2 | Build: fail | Smoke test: skipped | roda bem só em PC forte | MOCK: exemplo de falha de compilação; nenhum build foi executado.; abrir log" title="Minecraft 1.12.2 | Build: fail | Smoke test: skipped | roda bem só em PC forte | MOCK: exemplo de falha de compilação; nenhum build foi executado." data-tooltip="Minecraft 1.12.2 | Build: fail | Smoke test: skipped | roda bem só em PC forte | MOCK: exemplo de falha de compilação; nenhum build foi executado."><span class="version-number">1.12.2</span><span class="badges"><span class="build-badge">BUILD FALHOU</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+</div>
+</section>
+<section class="column" data-column="untested" aria-labelledby="column-untested">
+<header class="column-header">
+<h2 class="column-title" id="column-untested">Não testadas</h2>
+<p class="column-subtitle">sem teste confirmado; padrão para versões novas</p>
+<span class="counter">53 VERSÕES</span>
+</header>
+<div class="version-list">
+<article class="version-card is-fail"><a class="version-link" href="./logs/1.18.2.log" aria-label="Minecraft 1.18.2 | Build: fail | Smoke test: skipped | camada Eaglercraft não portada | MOCK: camada Eaglercraft não portada; nenhum build foi executado.; abrir log" title="Minecraft 1.18.2 | Build: fail | Smoke test: skipped | camada Eaglercraft não portada | MOCK: camada Eaglercraft não portada; nenhum build foi executado." data-tooltip="Minecraft 1.18.2 | Build: fail | Smoke test: skipped | camada Eaglercraft não portada | MOCK: camada Eaglercraft não portada; nenhum build foi executado."><span class="version-number">1.18.2</span><span class="badges"><span class="build-badge">BUILD FALHOU</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.18.1.log" aria-label="Minecraft 1.18.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.18.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.18.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.18.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.18.log" aria-label="Minecraft 1.18 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.18 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.18 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.18</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.17.1.log" aria-label="Minecraft 1.17.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.17.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.17.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.17.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.17.log" aria-label="Minecraft 1.17 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.17 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.17 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.17</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.16.5.log" aria-label="Minecraft 1.16.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.16.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.16.5 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.16.5</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.16.4.log" aria-label="Minecraft 1.16.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.16.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.16.4 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.16.4</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.16.3.log" aria-label="Minecraft 1.16.3 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.16.3 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.16.3 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.16.3</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.16.2.log" aria-label="Minecraft 1.16.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.16.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.16.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.16.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.16.1.log" aria-label="Minecraft 1.16.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.16.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.16.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.16.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.16.log" aria-label="Minecraft 1.16 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.16 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.16 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.16</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.15.2.log" aria-label="Minecraft 1.15.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.15.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.15.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.15.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.15.1.log" aria-label="Minecraft 1.15.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.15.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.15.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.15.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.15.log" aria-label="Minecraft 1.15 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.15 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.15 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.15</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.14.4.log" aria-label="Minecraft 1.14.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.14.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.14.4 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.14.4</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.14.3.log" aria-label="Minecraft 1.14.3 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.14.3 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.14.3 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.14.3</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.14.2.log" aria-label="Minecraft 1.14.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.14.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.14.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.14.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.14.1.log" aria-label="Minecraft 1.14.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.14.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.14.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.14.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.14.log" aria-label="Minecraft 1.14 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.14 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.14 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.14</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.13.2.log" aria-label="Minecraft 1.13.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.13.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.13.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.13.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.13.1.log" aria-label="Minecraft 1.13.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.13.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.13.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.13.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.13.log" aria-label="Minecraft 1.13 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.13 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.13 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.13</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.12.1.log" aria-label="Minecraft 1.12.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.12.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.12.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.12.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.12.log" aria-label="Minecraft 1.12 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.12 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.12 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.12</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.11.2.log" aria-label="Minecraft 1.11.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.11.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.11.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.11.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.11.1.log" aria-label="Minecraft 1.11.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.11.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.11.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.11.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.11.log" aria-label="Minecraft 1.11 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.11 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.11 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.11</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.10.2.log" aria-label="Minecraft 1.10.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.10.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.10.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.10.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.10.1.log" aria-label="Minecraft 1.10.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.10.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.10.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.10.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.10.log" aria-label="Minecraft 1.10 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.10 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.10 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.10</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.9.4.log" aria-label="Minecraft 1.9.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.9.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.9.4 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.9.4</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.9.3.log" aria-label="Minecraft 1.9.3 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.9.3 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.9.3 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.9.3</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.9.2.log" aria-label="Minecraft 1.9.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.9.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.9.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.9.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.9.1.log" aria-label="Minecraft 1.9.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.9.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.9.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.9.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.9.log" aria-label="Minecraft 1.9 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.9 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.9 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.9</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.7.10.log" aria-label="Minecraft 1.7.10 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.7.10 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.7.10 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.7.10</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.7.9.log" aria-label="Minecraft 1.7.9 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.7.9 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.7.9 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.7.9</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.7.8.log" aria-label="Minecraft 1.7.8 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.7.8 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.7.8 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.7.8</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.7.7.log" aria-label="Minecraft 1.7.7 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.7.7 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.7.7 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.7.7</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.7.6.log" aria-label="Minecraft 1.7.6 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.7.6 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.7.6 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.7.6</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.7.5.log" aria-label="Minecraft 1.7.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.7.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.7.5 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.7.5</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.7.4.log" aria-label="Minecraft 1.7.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.7.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.7.4 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.7.4</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.7.2.log" aria-label="Minecraft 1.7.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.7.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.7.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.7.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.6.4.log" aria-label="Minecraft 1.6.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.6.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.6.4 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.6.4</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.6.2.log" aria-label="Minecraft 1.6.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.6.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.6.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.6.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.6.1.log" aria-label="Minecraft 1.6.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.6.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.6.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.6.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.5.1.log" aria-label="Minecraft 1.5.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.5.1 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.5.1 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.5.1</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.5.log" aria-label="Minecraft 1.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.5 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.5</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.4.7.log" aria-label="Minecraft 1.4.7 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.4.7 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.4.7 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.4.7</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.4.6.log" aria-label="Minecraft 1.4.6 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.4.6 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.4.6 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.4.6</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.4.5.log" aria-label="Minecraft 1.4.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.4.5 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.4.5 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.4.5</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.4.4.log" aria-label="Minecraft 1.4.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.4.4 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.4.4 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.4.4</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+<article class="version-card is-not_run"><a class="version-link pending-face" href="./logs/1.4.2.log" aria-label="Minecraft 1.4.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" title="Minecraft 1.4.2 | Build: not_run | Smoke test: skipped | log ainda não gerado" data-tooltip="Minecraft 1.4.2 | Build: not_run | Smoke test: skipped | log ainda não gerado"><span class="version-number">1.4.2</span><span class="badges"><span class="build-badge">NÃO INICIADO</span><span class="smoke-badge ">SMOKE SKIPPED</span></span></a></article>
+</div>
+</section>
+</div>
+<footer class="footer">
+<div><strong>TAB</strong> navega · <strong>ENTER</strong> abre uma build ou um log · foco destacado em amarelo</div>
+<div>Build verde abre o jogo. Build vermelha abre o log e, quando disponível, o run do Actions.</div>
+<div>A coluna vem somente da curadoria manual em meta/versions.json; smoke test não promove versões.</div>
+<div>Índice gerado em 2026-12-02 14:04 UTC · links relativos · sem frameworks</div>
+</footer>
+</main>
+</body>
+</html>

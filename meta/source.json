@@ -1,0 +1,9 @@
+{
+  "repository": "havaianasdestruido/Kuack-1.8",
+  "head_ref": "main",
+  "baseline_tag": "upstream-baseline",
+  "upstream_repository": "https://git.eaglercraft.rip/eaglercraft/eaglercraft-1.8.git",
+  "upstream_ref": "upstream-github/main",
+  "fallback_baseline": "a9dae04f6d88edaaa6c3a33443151b8c11fe9609",
+  "fallback_reason": "Importação integral anterior às alterações do fork. O merge-base do mirror GitHub de 2024 não contém net.minecraft.* e produziria incorretamente 1476 arquivos Java novos; o fallback gera os 72 arquivos Java esperados e passa pela verificação de round-trip."
+}
