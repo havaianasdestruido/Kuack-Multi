@@ -182,9 +182,15 @@ def compile_client(tree, inputs, dist, status, log):
     config_path = os.path.join(config_dir, "build-config.json")
     with open(config_path, "w", encoding="utf-8") as fh:
         json.dump(build_config(tree, inputs, dist), fh, indent=2)
+    bridge_jar = os.path.join(tree, "buildtools", "TeaVMBridge.jar")
+    # IMPORTANTE: TeaVMBridge.jar NÃO entra no -cp. O BuildTools cria um
+    # URLClassLoader (parent = classloader do sistema) só com os jars do
+    # TeaVM; se o bridge já estiver no sistema, o loader delega ao parent e
+    # carrega TeaVMBridgeImpl sem os jars do TeaVM -> NoClassDefFoundError
+    # (org/teavm/tooling/builder/BuildException). Ele é só -D, como no
+    # workflow oficial do Kuack-1.8.
     cp = os.pathsep.join([jar] + sorted(glob.glob(
-        os.path.join(tree, "buildtools", "deps", "*.jar"))) +
-        [os.path.join(tree, "buildtools", "TeaVMBridge.jar")])
+        os.path.join(tree, "buildtools", "deps", "*.jar"))))
     # wrapper de diagnóstico: imprime a causa real quando o TeaVM falha
     wrapper_src = os.path.join(HERE, "java", "KuackCompile.java")
     wrapper_out = os.path.join(os.path.dirname(config_dir), "java-classes")
@@ -201,8 +207,7 @@ def compile_client(tree, inputs, dist, status, log):
     # -Xmx4g: o TeaVM (ADVANCED) estoura o heap padrão em vários cenários
     heap = os.environ.get("KUACK_JAVA_HEAP", "6g")
     proc = run(["java", "-Xmx" + heap,
-                "-Deaglercraft.TeaVMBridge=" + os.path.join(
-                    tree, "buildtools", "TeaVMBridge.jar"),
+                "-Deaglercraft.TeaVMBridge=" + bridge_jar,
                 "-cp", cp, main_class,
                 "-y", config_path], log=log)
     if log is not None:
@@ -230,12 +235,11 @@ def compile_client(tree, inputs, dist, status, log):
             # system, então com os jars no parent a resolução de classes
             # (ex.: org.teavm.tooling.builder.BuildException) nunca falha.
             maven_dir = os.path.join(config_dir, "bt-maven")
-            diag_cp = cp + os.pathsep + os.path.join(maven_dir, "*")
+            diag_cp = cp
             log.write("[build] mavenLocal=%s (%d jar(s))\n" % (
                 maven_dir, len(glob.glob(os.path.join(maven_dir, "*.jar")))))
             diag = run(["java", "-Xmx" + heap,
-                        "-Deaglercraft.TeaVMBridge=" + os.path.join(
-                            tree, "buildtools", "TeaVMBridge.jar"),
+                        "-Deaglercraft.TeaVMBridge=" + bridge_jar,
                         "-cp", diag_cp, "KuackCompile", "--teavm", config_path],
                        log=log)
             extra = [ln.strip().replace("[kuack] ", "") for ln in
