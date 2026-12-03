@@ -196,7 +196,12 @@ def card_state(version, meta, status):
         if run_url:
             parts.append("run: %s" % run_url)
         return "fail", "./logs/%s.log" % version, "; ".join(parts)
-    parts.append("build ainda não executado")
+    if build == "skipped":
+        parts.append("sem build automatizado")
+    else:
+        parts.append("build ainda não executado")
+    if reason:
+        parts.append(reason)
     return "pending", None, "; ".join(parts)
 
 

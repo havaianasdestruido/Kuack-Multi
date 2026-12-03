@@ -1,0 +1,222 @@
+{
+  "_doc": [
+    "Registro manual das bases Eaglercraft por versão (Fase 1). Curadoria manual,",
+    "como meta/versions.json: só você edita.",
+    "",
+    "Versão sem entrada (ou com base null) não tem camada de navegador: o job",
+    "registra 'não suportada' com o motivo e não trava as demais.",
+    "",
+    "path_map: regras aplicadas aos caminhos dos patches do Kuack-1.8 (primeira",
+    "que casa). 'prefix' = troca de prefixo; 'match' = regex com 'replace'",
+    "(template). Mapa explícito por arquivo: overrides/<versao>/classes.json.",
+    "",
+    "build.type: eagler-buildtools-1.8 | gradle | none (com motivo).",
+    "assets.mode: head-overlay (1.8.8) | skip (com motivo).",
+    "source_roots: raízes de fonte da base (para deduzir o package de",
+    "arquivos novos). package_rewrites: [de, para] aplicados ao arquivo",
+    "inteiro depois de aplicado (ex.: v1_8 -> sem v1_8).",
+    "check_roots: source sets que entram no build web (a guarda de",
+    "compilação só considera classes dessas raízes + a mesma source set)."
+  ],
+  "default": {
+    "base": null,
+    "reason": "Sem camada Eaglercraft para esta versão (base oficial só para 1.5.2 e 1.8.8; portas comunitárias para 1.14.4 e 1.7.10)."
+  },
+  "1.8.8": {
+    "base": {
+      "type": "kuack-baseline",
+      "repo": "https://github.com/havaianasdestruido/Kuack-1.8.git",
+      "baseline": "a9dae04f6d88edaaa6c3a33443151b8c11fe9609",
+      "origin": "EaglercraftX 1.8 oficial (upstream 3kh0/eaglercraft-1.8) no commit de importação do fonte",
+      "path_map": [],
+      "overlay_from_head": [
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/EaglercraftVersion.java",
+        "sources/resources",
+        "sources/setup"
+      ],
+      "assets": {
+        "mode": "head-overlay",
+        "reason": "assets e templates de build são específicos da 1.8.8: vêm do próprio Kuack-1.8 (HEAD), não de patch"
+      },
+      "build": {
+        "type": "eagler-buildtools-1.8",
+        "java": "17",
+        "smoke_title": "Kuack",
+        "inputs": "in-repo: sources/ do Kuack-1.8 (sem MCP/client.jar/assets index)"
+      }
+    }
+  },
+  "1.5.2": {
+    "base": {
+      "type": "git",
+      "repo": "https://github.com/AspectFX/eaglercraft.git",
+      "ref": "08b3c9000e5d1990d85995627857af52720f2493",
+      "origin": "cópia do repositório oficial do Eaglercraft 1.5.2 (mensagem assinada por lax1dude em LAX1DUDE_SIGNATURE.txt); código do jogo em net.minecraft.src (MCP 1.5.2)",
+      "sparse": [
+        "src",
+        "javascript",
+        "sp-server/src/ipc",
+        "gradle"
+      ],
+      "path_map": [
+        {
+          "match": "^sources/main/java/net/minecraft/.+/([^/]+)\\.java$",
+          "replace": "src/main/java/net/minecraft/src/\\1.java"
+        },
+        {
+          "prefix": "sources/main/java/net/lax1dude/eaglercraft/v1_8/",
+          "replace": "src/main/java/net/lax1dude/eaglercraft/"
+        },
+        {
+          "prefix": "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/",
+          "replace": "src/teavm/java/net/lax1dude/eaglercraft/"
+        },
+        {
+          "prefix": "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/",
+          "replace": "src/lwjgl/java/net/lax1dude/eaglercraft/"
+        }
+      ],
+      "assets": {
+        "mode": "skip",
+        "reason": "a base 1.5.2 usa o assets.epk do próprio repositório e não tem importação de packs embutidos"
+      },
+      "build": {
+        "type": "gradle",
+        "java": "8",
+        "tasks": [
+          "teavmc"
+        ],
+        "dist": "javascript",
+        "web": [
+          "index.html",
+          "classes.js",
+          "classes_server.js",
+          "assets.epk",
+          "eagswebrtc.js",
+          "worker_bootstrap.js",
+          "wait.mp3"
+        ],
+        "smoke_title": "eagler",
+        "outputs": [
+          "classes.js"
+        ]
+      },
+      "source_roots": [
+        "src/main/java",
+        "src/teavm/java",
+        "src/lwjgl/java"
+      ],
+      "package_rewrites": [
+        [
+          "net.lax1dude.eaglercraft.v1_8",
+          "net.lax1dude.eaglercraft"
+        ]
+      ],
+      "check_roots": [
+        "src/main/java",
+        "src/teavm/java"
+      ]
+    }
+  },
+  "1.7.10": {
+    "base": {
+      "type": "git",
+      "repo": "https://github.com/Eagler-Versions/eaglercraft-1.7.10-workspace.git",
+      "ref": "e2634a6395fa4d399345d58e9d39d0213ae9b919",
+      "origin": "porta comunitária (Eagler-Versions), não oficial; camada em net.lax1dude.eaglercraft.v1_8; código do jogo em MCP 1.7.10",
+      "sparse": [],
+      "path_map": [
+        {
+          "prefix": "sources/",
+          "replace": "src/"
+        }
+      ],
+      "assets": {
+        "mode": "skip",
+        "reason": "packs e assets do Kuack são específicos da 1.8"
+      },
+      "build": {
+        "type": "none",
+        "java": "17",
+        "reason": "o workspace comunitário não tem gradle/ (wrapper nem catálogo libs.versions.toml) e gradle.properties fixa org.gradle.java.home=/usr/lib/jvm/temurin-17-jdk: não compila como está"
+      },
+      "source_roots": [
+        "src/main/java",
+        "src/teavm/java",
+        "src/lwjgl/java"
+      ],
+      "package_rewrites": [
+        [
+          "net.lax1dude.eaglercraft.v1_8",
+          "net.lax1dude.eaglercraft"
+        ]
+      ]
+    }
+  },
+  "1.14.4": {
+    "base": {
+      "type": "git",
+      "repo": "https://github.com/Eagler-Versions/eaglercraft-1.14-workspace.git",
+      "ref": "c17626af9fdec6c68099d80429c5ff59b6648be0",
+      "origin": "porta comunitária (Eagler-Versions, portada por EYMENWSMC), não oficial; código do jogo em Mojmap",
+      "sparse": [],
+      "path_map": [
+        {
+          "prefix": "sources/main/java/net/lax1dude/eaglercraft/v1_8/",
+          "replace": "src/main/java/net/lax1dude/eaglercraft/"
+        },
+        {
+          "prefix": "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/",
+          "replace": "src/teavm/java/net/lax1dude/eaglercraft/"
+        },
+        {
+          "prefix": "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/",
+          "replace": "src/lwjgl/java/net/lax1dude/eaglercraft/"
+        },
+        {
+          "prefix": "sources/main/java/net/minecraft/",
+          "replace": "src/main/java/net/minecraft/"
+        }
+      ],
+      "assets": {
+        "mode": "skip",
+        "reason": "packs e assets do Kuack são específicos da 1.8; o EPK da base 1.14.4 é montado de desktopRuntime/resources"
+      },
+      "build": {
+        "type": "gradle",
+        "java": "17",
+        "tasks": [
+          "target_teavm_javascript:assembleMainComponents"
+        ],
+        "dist": "target_teavm_javascript/javascript",
+        "web": [
+          "index.html",
+          "classes.js",
+          "assets.epk",
+          "favicon.png"
+        ],
+        "lang": "lang",
+        "smoke_title": "EaglercraftX 1.8",
+        "outputs": [
+          "classes.js",
+          "assets.epk"
+        ]
+      },
+      "source_roots": [
+        "src/main/java",
+        "src/teavm/java",
+        "src/lwjgl/java"
+      ],
+      "package_rewrites": [
+        [
+          "net.lax1dude.eaglercraft.v1_8",
+          "net.lax1dude.eaglercraft"
+        ]
+      ],
+      "check_roots": [
+        "src/main/java",
+        "src/teavm/java"
+      ]
+    }
+  }
+}

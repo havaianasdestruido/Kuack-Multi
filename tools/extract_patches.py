@@ -150,6 +150,24 @@ FILE_THEMES = {
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
+    # ---- adicoes: analytics/GTM (opt-in) + hooks nas telas ----
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java": "adicoes",
+    "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "adicoes",
+    "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiNetworkSettingsButton.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenBackupWorldSelection.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenCreateWorldSelection.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenLANConnect.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java": "adicoes",
+    "sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiGameOver.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java": "adicoes",
 }
 
 THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
@@ -280,16 +298,22 @@ THEME_INFO = {
             "(profiler de frame opt-in, `?profiler=1`), título da janela "
             "(`server:user | ping`, `PlatformApplication.setWindowTitle`), "
             "importação de resource packs embutidos (`Minecraft`), propriedade "
-            "`kuack.resources` (`PlatformAssets`) e hooks de diagnóstico por "
-            "plataforma (`PlatformRuntime`)."
+            "`kuack.resources` (`PlatformAssets`), hooks de diagnóstico por "
+            "plataforma (`PlatformRuntime`) e analytics/GTM opt-in "
+            "(`GoogleAnalytics`, `PlatformAnalytics` desktop/TeaVM + hooks de "
+            "evento nas telas de menu, mundo e multiplayer)."
         ),
         "portability": (
             "Misto: o profiler de frame e o título da janela são genéricos; os "
-            "hooks de plataforma são específicos da camada Eaglercraft."
+            "hooks de plataforma e o envio de eventos dependem da camada "
+            "Eaglercraft de cada versão."
         ),
         "mixed": (
-            "`Minecraft` (título da janela + importação de packs aqui; gamepad, "
-            "diagnósticos e rede junto)."
+            "`Minecraft` (título da janela + importação de packs + eventos de "
+            "analytics aqui; gamepad, diagnósticos e rede junto). Os hooks de "
+            "analytics também entram em arquivos de outros temas "
+            "(`GuiMainMenu`, `GuiOptions`, `GuiVideoSettings`, "
+            "`GuiPerformancePresets`, `NetHandlerPlayClient`)."
         ),
     },
 }
@@ -327,18 +351,28 @@ def resolve_ref(repo, candidates):
     return None
 
 
-def ensure_repo(kuack, workdir):
-    """Retorna o caminho do clone do Kuack-1.8 (local ou recém-clonado)."""
+def ensure_repo(kuack, workdir, sha=None):
+    """Retorna o caminho do clone do Kuack-1.8 (local ou recém-clonado).
+
+    Clone completo (sem --filter): a extração diffa a baseline com o HEAD e
+    precisa de todos os blobs; o clone parcial depende de busca preguiçosa
+    em cada operação e já falhou em rede instável.
+    """
     if os.path.isdir(kuack) and os.path.isdir(os.path.join(kuack, ".git")):
-        return kuack
+        return kuack, False
     if os.path.isdir(kuack):
         # diretório existente sem .git: assume-se que já é o checkout
-        return kuack
+        return kuack, False
     dest = os.path.join(workdir, "Kuack-1.8")
     if not os.path.isdir(dest):
-        print("[extract] clonando %s (blobless)..." % kuack)
-        run(["git", "clone", "--filter=blob:none", "--no-checkout", kuack, dest])
-    return dest
+        print("[extract] clonando %s..." % kuack)
+        run(["git", "clone", "--quiet", kuack, dest])
+        if sha:
+            proc = git(dest, "cat-file", "-e", sha + "^{commit}", check=False)
+            if proc.returncode != 0:
+                git(dest, "fetch", "--quiet", "origin", sha)
+            git(dest, "checkout", "--quiet", "--detach", sha)
+    return dest, True
 
 
 def ensure_baselines(repo):
@@ -389,6 +423,22 @@ def numstat(repo, base, paths):
             added, deleted, path = parts
             stats[path] = (added, deleted)
     return stats
+
+
+def name_status(repo, base, paths):
+    """{path: 'A'|'M'|'D'|'R'|'C'} (primeira letra do --name-status)."""
+    proc = git(repo, "diff", "--name-status", "-M", base, "HEAD", "--", *paths)
+    result = {}
+    for line in proc.stdout.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 2:
+            result[parts[-1]] = parts[0][0]
+    return result
+
+
+def layer_of(path):
+    """Camada do arquivo: 'mc' (net.minecraft.*, portável) ou 'eagler'."""
+    return "mc" if path.startswith("sources/main/java/net/minecraft/") else "eagler"
 
 
 def last_commits(repo, base, paths):
@@ -481,9 +531,10 @@ def classify_assets(repo, mc_base):
 
 
 def md_table(rows):
-    out = ["| Arquivo | + | − |", "|---|---|---|"]
+    out = ["| Arquivo | Camada | + | − |", "|---|---|---|---|"]
     for path, added, deleted in rows:
-        out.append("| `%s` | %s | %s |" % (path, added, deleted))
+        layer = "MC" if layer_of(path) == "mc" else "Eagler"
+        out.append("| `%s` | %s | %s | %s |" % (path, layer, added, deleted))
     return "\n".join(out)
 
 
@@ -498,6 +549,8 @@ def main():
                     help="diretório de trabalho (clone); padrão: temporário")
     ap.add_argument("--baseline-mc", default=None)
     ap.add_argument("--baseline-eagler", default=None)
+    ap.add_argument("--sha", default=None,
+                    help="commit do Kuack-1.8 a extrair (padrão: HEAD do clone)")
     args = ap.parse_args()
 
     tmp = tempfile.mkdtemp(prefix="kuack-extract-")
@@ -506,9 +559,14 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(os.path.join(args.out, "assets"), exist_ok=True)
 
-    repo = ensure_repo(args.kuack, workdir)
+    repo, fresh = ensure_repo(args.kuack, workdir, args.sha)
     head_sha = git(repo, "rev-parse", "HEAD").stdout.strip()
     print("[extract] Kuack-1.8 HEAD: %s" % head_sha)
+    if args.sha and head_sha != args.sha:
+        if fresh:
+            raise RuntimeError("clone não ficou em %s" % args.sha)
+        print("[extract] AVISO: repo local em %s, pedido %s (usando como está)"
+              % (head_sha[:12], args.sha[:12]), file=sys.stderr)
 
     mc_base, eagler_base = ensure_baselines(repo)
     if args.baseline_mc:
@@ -538,6 +596,9 @@ def main():
     stats = {}
     stats.update(numstat(repo, mc_base, MC_PATHS))
     stats.update(numstat(repo, eagler_base, EAGLER_PATHS))
+    fstatus = {}
+    fstatus.update(name_status(repo, mc_base, MC_PATHS))
+    fstatus.update(name_status(repo, eagler_base, EAGLER_PATHS))
 
     # --- divisão por tema -------------------------------------------------
     by_theme = {t: [] for t in THEMES}
@@ -562,6 +623,37 @@ def main():
         with open(out_path, "w", encoding="utf-8") as fh:
             fh.write(body)
         print("[extract] patches/%s.patch: %d arquivos" % (theme, len(files)))
+
+    # --- índice legível por máquina (patches/index.json) -------------------
+    # Separa (a) net.minecraft.* genérico/portável de (b) camada
+    # Eaglercraft/TeaVM/LWJGL específica de versão. tools/apply_patches.py
+    # usa este índice para aplicar por arquivo e registrar a camada.
+    index = {
+        "kuack_sha": head_sha,
+        "baseline_mc": mc_base,
+        "baseline_eagler": eagler_base,
+        "layers": {
+            "mc": "net.minecraft.* (genérico, portável entre versões)",
+            "eagler": "camada Eaglercraft/TeaVM/LWJGL (específica da 1.8)",
+        },
+        "themes": {},
+        "excluded": [{"path": p, "reason": r} for p, r in excluded],
+    }
+    for theme in THEMES:
+        entries = []
+        for path in by_theme[theme]:
+            added, deleted = stats.get(path, ("?", "?"))
+            entries.append({
+                "path": path,
+                "layer": layer_of(path),
+                "status": fstatus.get(path, "?"),
+                "added": added,
+                "deleted": deleted,
+            })
+        index["themes"][theme] = {"files": entries}
+    with open(os.path.join(args.out, "index.json"), "w", encoding="utf-8") as fh:
+        json.dump(index, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
 
     # --- assets -----------------------------------------------------------
     asset_entries, assets_patch = classify_assets(repo, mc_base)
@@ -640,6 +732,24 @@ def main():
                  "para o SHA do upstream acima; a ferramenta prefere essa tag "
                  "quando ela existe.")
     lines.append("")
+    lines.append("## Camadas")
+    lines.append("")
+    lines.append("Cada arquivo é classificado em uma de duas camadas "
+                 "(`patches/index.json` traz isso por arquivo):")
+    lines.append("")
+    lines.append("- **MC** — `sources/main/java/net/minecraft/**`: código do "
+                 "jogo, genérico e portável entre versões (por equivalência).")
+    lines.append("- **Eagler** — `net/lax1dude/eaglercraft/**` em "
+                 "`sources/main`, `sources/lwjgl` e `sources/teavm`: camada "
+                 "Eaglercraft/TeaVM/LWJGL, específica da 1.8.")
+    lines.append("")
+    lines.append("| Tema | MC | Eagler |")
+    lines.append("|---|---|---|")
+    for theme in THEMES:
+        files = by_theme[theme]
+        n_mc = sum(1 for p in files if layer_of(p) == "mc")
+        lines.append("| `%s` | %d | %d |" % (theme, n_mc, len(files) - n_mc))
+    lines.append("")
     lines.append("## Temas")
     lines.append("")
     for theme in THEMES:
@@ -698,13 +808,18 @@ def main():
     lines.append("")
     lines.append("## Notas")
     lines.append("")
-    lines.append("- **SodiumMC (TODO.md):** não há classes do Sodium no diff — "
-                 "a única menção é um comentário em `ChunkUpdateManager` "
-                 "(\"as Sodium's task scheduler does\"). O que foi portado é o "
-                 "*agendamento* de chunks estilo Sodium, incluído em "
-                 "`performance.patch`. Nenhum mod baked-in separado foi "
-                 "encontrado; se o TODO.md estiver desatualizado, vale corrigi-lo "
-                 "no Kuack-1.8.")
+    lines.append("- **SodiumMC (TODO.md):** o TODO.md do Kuack-1.8 marca "
+                 "\"add SodiumMC baked-in\" como feito, mas **não há classes "
+                 "do Sodium no diff** — a única menção é um comentário em "
+                 "`ChunkUpdateManager` (\"as Sodium's task scheduler does\"). "
+                 "O que existe é o *agendamento* de chunks estilo Sodium, "
+                 "incluído em `performance.patch`. Nenhum mod baked-in "
+                 "separado foi encontrado; o item do TODO parece descrever "
+                 "mais do que foi feito.")
+    lines.append("- **Upstream congelado:** o workflow `sync.yml` do Kuack-1.8 "
+                 "(merge do upstream do Eaglercraft) foi removido no commit "
+                 "`0d1a96d`. Enquanto ele não voltar, as baselines acima não "
+                 "andam e a extração é estável.")
     lines.append("- **Recompressão de assets do Minecraft** (OGG/PNG/ImgBot): "
                  "só compressão, sem mudança de conteúdo — excluída dos "
                  "patches. Se quiser, a compressão pode virar um passo de build "

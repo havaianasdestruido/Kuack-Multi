@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -30,7 +31,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout Kuack-multi
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Descobrir o run de build
         id: run
@@ -40,40 +41,71 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$WANTED" ]; then
-            echo "id=$WANTED" >> "$GITHUB_OUTPUT"
+            ID="$WANTED"
           else
             ID=$(gh run list --workflow "Build Kuack-multi" --status completed \
               --limit 1 --json databaseId --jq '.[0].databaseId')
-            echo "id=$ID" >> "$GITHUB_OUTPUT"
           fi
-          echo "run de build: ${{ steps.run.outputs.id }}"
+          if [ -z "$ID" ] || [ "$ID" = "null" ]; then
+            echo "nenhum run de build encontrado" >&2
+            exit 1
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "run de build: $ID"
 
-      - name: Baixar artifacts do run
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/artifacts"
-          gh run download "${{ steps.run.outputs.id }}" \
-            --pattern "{site,fail}-*" --dir "$RUNNER_TEMP/artifacts"
+      - name: Baixar artifacts dos builds
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/artifacts
+          pattern: "{site,fail}-*"
+          merge-multiple: false
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Baixar catálogo e status das versões sem build
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/artifacts
+          pattern: "{status-none,catalog}"
+          merge-multiple: false
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
 
       - name: Montar site/
         run: |
           set -euo pipefail
+          A="$RUNNER_TEMP/artifacts"
           mkdir -p status
-          for d in "$RUNNER_TEMP"/artifacts/*/; do
-            if [ -f "$d/status.json" ]; then
-              cp "$d/status.json" "status/$(basename "$d" | sed 's/^\(site\|fail\)-//').json"
+          for d in "$A"/site-*/ "$A"/fail-*/; do
+            if [ ! -f "$d/status.json" ]; then
+              continue
             fi
+            v=$(basename "$d" | sed 's/^\(site\|fail\)-//')
+            cp "$d/status.json" "status/$v.json"
           done
-          python3 tools/assemble_site.py \
-            --artifacts "$RUNNER_TEMP/artifacts" --out site
+          if [ -d "$A/status-none" ]; then
+            for d in "$A"/status-none/*/; do
+              if [ ! -f "$d/status.json" ]; then
+                continue
+              fi
+              cp "$d/status.json" "status/$(basename "$d").json"
+            done
+          fi
+          VERSIONS=meta/versions.json
+          if [ -f "$A/catalog/versions.json" ]; then
+            VERSIONS="$A/catalog/versions.json"
+          fi
+          python3 tools/assemble_site.py --artifacts "$A" --out site \
+            --versions "$VERSIONS" --status-dir status \
+            --extra-logs "$A/status-none" --last-sha meta/last_sha.txt
 
       - name: Upload do site para o Pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
+          include-hidden-files: true
 
       - name: Publicar no GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

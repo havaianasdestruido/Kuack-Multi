@@ -1,5 +1,6 @@
 # Artefatos de build (regenerados a cada sync; nunca versionados à mão)
 patches/*.patch
+patches/index.json
 patches/assets/assets.patch
 
 # Saída de build / site montado

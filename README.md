@@ -6,8 +6,8 @@ como um Kanban no estilo de uma tela do jogo.
 
 **Este repositório não contém código do Kuack-1.8 nem do Minecraft.** Ele faz
 checkout do Kuack-1.8 em tempo de build, extrai as alterações do usuário como
-patches temáticos e as aplica sobre cada versão do Minecraft (baixada das
-fontes oficiais, com hash verificado). Nenhum jar, asset ou código decompilado
+patches temáticos e as aplica sobre a base Eaglercraft de cada versão
+(repositório fixado por SHA em `meta/bases.json`). Nenhum jar, asset ou código
 do Minecraft é commitado aqui.
 
 ## Autonomia total
@@ -19,8 +19,8 @@ push no Kuack-1.8
   -> (gatilho) repository_dispatch / cron de 4h no Kuack-multi
   -> sync.yml: compara o SHA com meta/last_sha.txt
   -> extrai os patches (tools/extract_patches.py) e commita PATCHES.md
-  -> build.yml: matriz com um job por versão (baixar -> decompilar ->
-     aplicar -> compilar -> smoke test -> artifact)
+  -> build.yml: matriz com um job por versão que tem build (extrair patches ->
+     preparar base -> aplicar -> compilar -> smoke test -> artifact)
   -> job final: monta site/ e publica no GitHub Pages
 ```
 
@@ -29,11 +29,17 @@ push no Kuack-1.8
 ```
 .github/workflows/   sync.yml (detecta mudança), build.yml (matriz + deploy),
                      pages.yml (re-publicação manual)
-tools/               extract_patches.py, fetch_inputs.py, apply_patches.py,
-                     gen_index.py, smoke_test.py, assemble_site.py
+tools/               extract_patches.py (Fase 0), apply_patches.py (motor),
+                     prepare_base.py, build_version.py, write_status.py,
+                     verify_patches.py (prova da 1.8.8), discover_versions.py,
+                     smoke_test.py, assemble_site.py, gen_index.py,
+                     fetch_inputs.py (entradas oficiais; só para bases que
+                     exigem decompilação — nenhuma das atuais)
 overrides/<versao>/  adaptações específicas de versão (nunca reescrevem o
-                     patch base)
+                     patch base): *.patch, classes.json, skip.json, force.json
 meta/versions.json   curadoria manual: coluna de cada versão (ver abaixo)
+meta/bases.json      base Eaglercraft de cada versão (repo, SHA, mapeamento de
+                     caminhos, build, título do smoke test)
 meta/last_sha.txt    último SHA do Kuack-1.8 processado
 status/              (gerado pelo CI) status/<versao>.json
 patches/             patches/<tema>.patch (artefato de build) +
@@ -103,7 +109,10 @@ entra automaticamente como `untested`.
 ## Fases
 
 - **Fase 0 (feita):** extrair os patches do Kuack-1.8 (`PATCHES.md`).
-- **Fase 1:** portar por versão (decompilar, aplicar, adaptar por equivalência).
+- **Fase 1 (em andamento):** portar por versão (preparar a base, aplicar,
+  adaptar por equivalência, compilar). As bases atuais já vêm com o fonte
+  (1.8.8 = `sources/` do Kuack-1.8; 1.5.2 e 1.14.4 = portas Eaglercraft), então
+  não há decompilação no pipeline.
 - **Fase 2:** seguir o Kuack-1.8 automaticamente (gatilho + fallback).
 - **Fase 3:** build em matriz com smoke test.
 - **Fase 4:** site estático no GitHub Pages.

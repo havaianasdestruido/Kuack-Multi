@@ -1,0 +1,12 @@
+{
+  "sources/main/java/net/lax1dude/eaglercraft/v1_8/minecraft/ChunkUpdateManager.java": "classe do Eaglercraft 1.8 sem equivalente no workspace 1.14 (nenhuma classe com esse nome)",
+  "sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearest.java": "Mojmap 1.14.4: entity/ai/goal/NearestAttackableTargetGoal; o patch usa campos e métodos do MCP 1.8 (field_179442_b, func_179438_f) e EntityAINearestAttackableTarget.findNearest",
+  "sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearestPlayer.java": "sem equivalente direto no Mojmap 1.14.4 (alvo em jogadores virou predicado de NearestAttackableTargetGoal); o patch usa nomes do MCP 1.8",
+  "sources/main/java/net/minecraft/server/management/PlayerManager.java": "Mojmap 1.14.4 renomeou para server/management/PlayerList e reescreveu o filtro de chunks (player.loadedChunks → PlayerChunkMap)",
+  "sources/main/java/net/minecraft/util/LongHashMap.java": "1.14.4 usa fastutil (Long2ObjectOpenHashMap); a classe não existe no workspace",
+  "sources/main/java/net/minecraft/world/biome/BiomeCache.java": "classe ausente no workspace 1.14 (nenhuma referência no fonte)",
+  "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java": "tela de singleplayer do Eaglercraft 1.8; o workspace 1.14 tem as suas próprias telas",
+  "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java": "tela de singleplayer do Eaglercraft 1.8; o workspace 1.14 tem as suas próprias telas",
+  "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java": "workspace 1.14 usa client/gui/screen/ShareToLanScreen (Mojmap), com outra API",
+  "sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java": "Mojmap 1.14.4: client/gui/screen/EditWorldScreen, com outra API"
+}
