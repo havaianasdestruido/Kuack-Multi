@@ -1,5 +1,9 @@
 name: Diagnóstico (wrapper Java temporário)
 on:
+  push:
+    paths:
+      - 'tools/java/**'
+      - '.github/workflows/kc-diag.yml'
   workflow_dispatch:
 permissions:
   contents: write
