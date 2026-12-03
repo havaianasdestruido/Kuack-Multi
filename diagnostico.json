@@ -1,0 +1,601 @@
+{
+  "generated_at": "2026-12-03 19:28 UTC",
+  "work": "/home/runner/work/Kuack-Multi/Kuack-Multi/out",
+  "status_dir": "/home/runner/work/Kuack-Multi/Kuack-Multi/out/status",
+  "versoes": [
+    {
+      "version": "1.4.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.4.4",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.4.5",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.4.6",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.4.7",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.5",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.5.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.5.2",
+      "build": "unsupported",
+      "published": false,
+      "smoke": "skipped",
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.6.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.6.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.6.4",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.3",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.4",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.5",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.6",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.7",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.8",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.9",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.7.10",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.8",
+      "build": "ok",
+      "published": true,
+      "smoke": "pass",
+      "dist_existe": true,
+      "dist_index": true,
+      "incluida": true
+    },
+    {
+      "version": "1.8.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.8.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.8.3",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.8.4",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.8.5",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.8.6",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.8.7",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.8.8",
+      "build": "ok",
+      "published": true,
+      "smoke": "pass",
+      "dist_existe": true,
+      "dist_index": true,
+      "incluida": true
+    },
+    {
+      "version": "1.8.9",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.9",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.9.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.9.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.9.3",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.9.4",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.10",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.10.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.10.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.11",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.11.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.11.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.12",
+      "build": "unsupported",
+      "published": false,
+      "smoke": "skipped",
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.12.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.12.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.13",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.13.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.13.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.14",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.14.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.14.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.14.3",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.14.4",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.15",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.15.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.15.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.16",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.16.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.16.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.16.3",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.16.4",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.16.5",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.17",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.17.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.18",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.18.1",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    },
+    {
+      "version": "1.18.2",
+      "build": null,
+      "published": null,
+      "smoke": null,
+      "dist_existe": false,
+      "dist_index": false,
+      "incluida": false
+    }
+  ]
+}
