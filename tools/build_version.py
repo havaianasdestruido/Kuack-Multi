@@ -183,12 +183,24 @@ def compile_client(tree, inputs, dist, status, log):
     cp = os.pathsep.join([jar] + sorted(glob.glob(
         os.path.join(tree, "buildtools", "deps", "*.jar"))) +
         [os.path.join(tree, "buildtools", "TeaVMBridge.jar")])
-    proc = run(["java",
+    # wrapper de diagnóstico: imprime a causa real quando o TeaVM falha
+    wrapper_src = os.path.join(HERE, "java", "KuackCompile.java")
+    wrapper_out = os.path.join(os.path.dirname(config_dir), "java-classes")
+    main_class = ("net.lax1dude.eaglercraft.v1_8.buildtools.gui.headless."
+                  "CompileLatestClientHeadless")
+    if os.path.isfile(wrapper_src):
+        os.makedirs(wrapper_out, exist_ok=True)
+        build = run(["javac", "-d", wrapper_out, wrapper_src], log=log)
+        if build.returncode == 0:
+            cp = cp + os.pathsep + wrapper_out
+            main_class = "KuackCompile"
+        else:
+            log.write("[build] AVISO: wrapper não compilou; usando a main original\n")
+    # -Xmx4g: o TeaVM (ADVANCED) estoura o heap padrão em vários cenários
+    proc = run(["java", "-Xmx4g",
                 "-Deaglercraft.TeaVMBridge=" + os.path.join(
                     tree, "buildtools", "TeaVMBridge.jar"),
-                "-cp", cp,
-                "net.lax1dude.eaglercraft.v1_8.buildtools.gui.headless."
-                "CompileLatestClientHeadless",
+                "-cp", cp, main_class,
                 "-y", config_path], log=log)
     if log is not None:
         # log cru completo (o compacto é derivado disso): aqui não truncamos
