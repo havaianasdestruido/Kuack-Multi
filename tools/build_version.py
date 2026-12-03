@@ -404,12 +404,15 @@ def main():
             return 0
 
         if entry.get("mode") == "patched":
-            # sem fonte do frame: não há compilador para esta versão ainda.
-            status["build"] = "fail"
+            # Sem fonte do frame não existe compilador para esta versão: é
+            # limitação (não suportada), não falha do pipeline. Fica claro no
+            # cartão e não bloqueia nada — nenhuma versão depende de outra.
+            status["build"] = "unsupported"
+            status["reason_code"] = "FRAME_MISSING"
             status["detail"] = (
-                "modo patched: aplicação por equivalência ainda não implementada "
-                "para %s (fonte frame ausente); patches disponíveis em patches/"
-                % version)
+                "não suportada: sem fonte Eaglercraft/TeaVM para %s; os %d "
+                "patches do Kuack ficam em patches/ para quando houver base"
+                % (version, len(status.get("patches") or {})))
             tree = os.path.join(args.work, "tree")
             if os.path.isdir(os.path.join(args.inputs, "frame")):
                 log.write("[build] frame de payload presente; árvore mínima\n")
