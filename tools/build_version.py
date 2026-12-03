@@ -227,7 +227,8 @@ def compile_client(tree, inputs, dist, status, log):
                                             "TeaVM"))]
         detail = " | ".join(dict.fromkeys(signals[-3:]))[:600] or (
             lines[-1].strip() if lines else "sem saída")
-        if "Failed to run TeaVM" in output and main_class == "KuackCompile":
+        if "Failed to run TeaVM" in output and main_class == "KuackCompile" \
+                and os.environ.get("KUACK_TEAVM_DIAG") == "1":
             log.write("\n[build] BuildTools falhou na etapa TeaVM; refazendo "
                       "só o TeaVM para obter a causa real\n")
             # Na re-execução pomos os jars do TeaVM também no classpath do

@@ -29,7 +29,7 @@ def compact(text):
     lines = text.splitlines()
     # fase final do build (TeaVM): é onde o erro real aparece, então não corta
     for idx, line in enumerate(lines):
-        if "Preparing arguments for TeaVM" in line:
+        if "Preparando saída do BuildTools" in line:
             return lines[idx:]
     hits = [i for i, line in enumerate(lines) if ERROR_RE.search(line)]
     if not hits:
