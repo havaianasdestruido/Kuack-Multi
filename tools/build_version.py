@@ -257,6 +257,9 @@ def compile_client(tree, inputs, dist, status, log):
     return True, "dist/ completo (%s)" % ", ".join(DIST_REQUIRED + ["lang/"])
 
 
+SMOKE_NOTES = []
+
+
 def smoke(dist, status, policy):
     if not dist or not os.path.isfile(os.path.join(dist, "index.html")):
         return "skipped", "sem build para testar"
@@ -268,8 +271,18 @@ def smoke(dist, status, policy):
          "--title-text", policy.get("smoke_title_text", "Kuack"),
          "--retries", str(policy.get("smoke_retries", 1))],
         capture_output=True, text=True)
+    # a saída do smoke vai para o log: sem isso uma falha de infraestrutura
+    # (import, Playwright ausente) aparece como "skipped" sem motivo
+    for label, chunk in (("stdout", proc.stdout), ("stderr", proc.stderr)):
+        if chunk and chunk.strip():
+            log_line = "[smoke:%s] %s\n" % (label, chunk.strip()[-1500:])
+            SMOKE_NOTES.append(log_line.strip())
     result = load(out) or {}
-    return result.get("smoke", "skipped"), result.get("detail", proc.stdout[-400:])
+    if not result:
+        tail = (proc.stderr or proc.stdout or "").strip()[-300:]
+        return "skipped", "smoke_test.py não gerou resultado (rc=%s): %s" % (
+            proc.returncode, tail or "sem saída")
+    return result.get("smoke", "skipped"), result.get("detail", "")
 
 
 def main():
@@ -443,6 +456,8 @@ def main():
             status["smoke"] = smoke_state
             status["smoke_detail"] = smoke_detail
             log.write("[build] smoke: %s (%s)\n" % (smoke_state, smoke_detail))
+            for note in SMOKE_NOTES:
+                log.write(note + "\n")
         elif not ok and "java" in (status.get("detail") or ""):
             # falha de ambiente, não do código: registra como pulado para o
             # motivo no cartão não enganar
