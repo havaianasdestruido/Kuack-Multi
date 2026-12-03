@@ -5,11 +5,11 @@
   "reason_code": "READY",
   "fingerprint": "c52ad42c97bf30fb",
   "reason": "camada de navegador oficial disponível",
-  "updated_at": "2026-12-03T16:43:46.748058+00:00",
+  "updated_at": "2026-12-03T17:02:07.053072+00:00",
   "build": "ok",
   "published": false,
   "smoke": "skipped",
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47153503735",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47157008072",
   "page": null,
   "log": "logs/1.8.8.log",
   "inputs": {
@@ -472,5 +472,5 @@
     "ok": 104
   },
   "detail": "build ok mas smoke=skipped: não publicado (política require_smoke_pass)",
-  "smoke_detail": ""
+  "smoke_detail": "smoke_test.py não gerou resultado (rc=2): usage: smoke_test.py [-h] --dir DIR --out OUT [--timeout-ms TIMEOUT_MS]\n                     [--retries RETRIES] [--screenshot SCREENSHOT]\nsmoke_test.py: error: unrecognized arguments: --title-text Kuack"
 }
