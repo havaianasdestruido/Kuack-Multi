@@ -33,7 +33,7 @@ jobs:
       sha: ${{ steps.sha.outputs.sha }}
     steps:
       - name: Checkout Kuack-multi
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Obter SHA do HEAD do Kuack-1.8
         id: sha
@@ -62,8 +62,19 @@ jobs:
           set -euo pipefail
           python3 tools/extract_patches.py \
             --kuack https://github.com/havaianasdestruido/Kuack-1.8.git \
+            --sha "${{ steps.sha.outputs.sha }}" \
             --out patches --patches-md PATCHES.md --workdir "$RUNNER_TEMP"
           echo "${{ steps.sha.outputs.sha }}" > meta/last_sha.txt
+
+      - name: Descobrir versões novas no manifesto
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          # versão nova na faixa 1.4–1.18.x entra como "untested"; a coluna
+          # (primary/secondary/heavy) só muda por curadoria manual
+          python3 tools/discover_versions.py --versions meta/versions.json \
+            --bases meta/bases.json --out "$RUNNER_TEMP/discover.json" \
+            --meta-out meta/versions.json
 
       - name: Commitar catálogos gerados
         if: steps.changed.outputs.changed == 'true'
@@ -71,7 +82,8 @@ jobs:
           set -euo pipefail
           git config user.name "kuack-multi-bot"
           git config user.email "kuack-multi-bot@users.noreply.github.com"
-          git add PATCHES.md patches/assets/manifest.json meta/last_sha.txt
+          git add PATCHES.md patches/assets/manifest.json meta/last_sha.txt \
+            meta/versions.json
           git commit -m "sync: patches do Kuack-1.8 ${{ steps.sha.outputs.sha }}" || true
           git push
 
@@ -82,3 +94,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       kuack_sha: ${{ needs.sync.outputs.sha }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

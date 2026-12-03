@@ -2,17 +2,34 @@
 
 Gerado por `tools/extract_patches.py` a partir do HEAD do Kuack-1.8. Os arquivos `patches/<tema>.patch` são artefatos de build (regenerados a cada sync); este catálogo é versionado.
 
-- Kuack-1.8 HEAD: `0a513f633b4510509bb5d2dbff30ff9f991f9b2b`
+- Kuack-1.8 HEAD: `b9ec5e7f3482a99ed0356ea02a482569d585c8e6`
 - Baseline Minecraft (import do fonte 1.8.8): `a9dae04f6d88edaaa6c3a33443151b8c11fe9609`
 - Baseline Eaglercraft (upstream): `4cb71c5033b9e42245963464976aaa9a799703b4`
-- Arquivos Java alterados: **72** (+3895/−385)
-- Gerado em: 2026-12-02T13:53:30.162279+00:00
+- Arquivos Java alterados: **89** (+4256/−387)
+- Gerado em: 2026-12-03T01:38:45.914280+00:00
 
 ## Como as baselines foram escolhidas
 
 O upstream do Eaglercraft (`3kh0/eaglercraft-1.8`) não contém `net/minecraft` — o código do jogo foi importado de uma vez no commit `a9dae04` (que substituiu o antigo sistema de `patches/` por fonte completo). Por isso a camada Minecraft é difada contra esse commit e a camada Eaglercraft/TeaVM/LWJGL contra o upstream. Como a camada Eaglercraft era idêntica nas duas baselines no momento da importação, a soma das duas camadas equivale ao diff único `baseline..HEAD` em `sources/main`, `sources/lwjgl` e `sources/teavm`.
 
 Sugestão: crie a tag `upstream-baseline` no Kuack-1.8 apontando para o SHA do upstream acima; a ferramenta prefere essa tag quando ela existe.
+
+## Camadas
+
+Cada arquivo é classificado em uma de duas camadas (`patches/index.json` traz isso por arquivo):
+
+- **MC** — `sources/main/java/net/minecraft/**`: código do jogo, genérico e portável entre versões (por equivalência).
+- **Eagler** — `net/lax1dude/eaglercraft/**` em `sources/main`, `sources/lwjgl` e `sources/teavm`: camada Eaglercraft/TeaVM/LWJGL, específica da 1.8.
+
+| Tema | MC | Eagler |
+|---|---|---|
+| `performance` | 30 | 2 |
+| `presets` | 6 | 2 |
+| `input` | 3 | 6 |
+| `rede` | 5 | 3 |
+| `i18n` | 0 | 3 |
+| `rendering` | 3 | 1 |
+| `adicoes` | 7 | 17 |
 
 ## Temas
 
@@ -24,40 +41,40 @@ Otimizações algorítmicas e de alocação em `net.minecraft.*`: listas O(n²) 
 
 **Arquivos mistos:** `EntityRenderer` (hoist do lightmap aqui; gates de preset e seções do profiler de frame junto), `RenderGlobal` (isChunkLoaded sem alocação aqui; gates de céu/estrelas de preset junto), `EffectRenderer` (camada de partículas aqui; teto de partículas de preset junto), `ChunkUpdateManager` (agendamento aqui; teto de rebuilds de preset junto), `Profiler` (hook do profiler de frame, no-op quando desligado).
 
-| Arquivo | + | − |
-|---|---|---|
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/minecraft/ChunkUpdateManager.java` | 113 | 62 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/vector/Matrix4f.java` | 35 | 2 |
-| `sources/main/java/net/minecraft/block/BlockNote.java` | 7 | 1 |
-| `sources/main/java/net/minecraft/block/BlockRedstoneTorch.java` | 42 | 26 |
-| `sources/main/java/net/minecraft/client/gui/GuiUtilRenderComponents.java` | 15 | 4 |
-| `sources/main/java/net/minecraft/client/multiplayer/ChunkProviderClient.java` | 8 | 5 |
-| `sources/main/java/net/minecraft/client/particle/EffectRenderer.java` | 245 | 24 |
-| `sources/main/java/net/minecraft/client/particle/EntityFX.java` | 1 | 0 |
-| `sources/main/java/net/minecraft/client/renderer/BlockModelRenderer.java` | 30 | 8 |
-| `sources/main/java/net/minecraft/client/renderer/EntityRenderer.java` | 62 | 8 |
-| `sources/main/java/net/minecraft/client/renderer/RenderGlobal.java` | 14 | 3 |
-| `sources/main/java/net/minecraft/client/renderer/ViewFrustum.java` | 5 | 3 |
-| `sources/main/java/net/minecraft/client/renderer/chunk/RenderChunk.java` | 5 | 1 |
-| `sources/main/java/net/minecraft/client/renderer/entity/RenderGuardian.java` | 23 | 16 |
-| `sources/main/java/net/minecraft/client/renderer/texture/Stitcher.java` | 26 | 3 |
-| `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityBeaconRenderer.java` | 10 | 8 |
-| `sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearest.java` | 2 | 3 |
-| `sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearestPlayer.java` | 2 | 3 |
-| `sources/main/java/net/minecraft/entity/ai/EntityAINearestAttackableTarget.java` | 27 | 3 |
-| `sources/main/java/net/minecraft/entity/ai/EntityAITasks.java` | 18 | 4 |
-| `sources/main/java/net/minecraft/entity/monster/EntityEnderman.java` | 1 | 3 |
-| `sources/main/java/net/minecraft/entity/player/EntityPlayerMP.java` | 10 | 2 |
-| `sources/main/java/net/minecraft/profiler/Profiler.java` | 6 | 0 |
-| `sources/main/java/net/minecraft/server/management/PlayerManager.java` | 13 | 7 |
-| `sources/main/java/net/minecraft/util/ClassInheritanceMultiMap.java` | 49 | 10 |
-| `sources/main/java/net/minecraft/util/LongHashMap.java` | 7 | 12 |
-| `sources/main/java/net/minecraft/util/MathHelper.java` | 24 | 9 |
-| `sources/main/java/net/minecraft/world/World.java` | 59 | 33 |
-| `sources/main/java/net/minecraft/world/WorldServer.java` | 42 | 9 |
-| `sources/main/java/net/minecraft/world/biome/BiomeCache.java` | 12 | 2 |
-| `sources/main/java/net/minecraft/world/chunk/Chunk.java` | 3 | 3 |
-| `sources/main/java/net/minecraft/world/gen/ChunkProviderServer.java` | 12 | 2 |
+| Arquivo | Camada | + | − |
+|---|---|---|---|
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/minecraft/ChunkUpdateManager.java` | Eagler | 113 | 62 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/vector/Matrix4f.java` | Eagler | 35 | 2 |
+| `sources/main/java/net/minecraft/block/BlockNote.java` | MC | 7 | 1 |
+| `sources/main/java/net/minecraft/block/BlockRedstoneTorch.java` | MC | 42 | 26 |
+| `sources/main/java/net/minecraft/client/gui/GuiUtilRenderComponents.java` | MC | 15 | 4 |
+| `sources/main/java/net/minecraft/client/multiplayer/ChunkProviderClient.java` | MC | 8 | 5 |
+| `sources/main/java/net/minecraft/client/particle/EffectRenderer.java` | MC | 245 | 24 |
+| `sources/main/java/net/minecraft/client/particle/EntityFX.java` | MC | 1 | 0 |
+| `sources/main/java/net/minecraft/client/renderer/BlockModelRenderer.java` | MC | 30 | 8 |
+| `sources/main/java/net/minecraft/client/renderer/EntityRenderer.java` | MC | 62 | 8 |
+| `sources/main/java/net/minecraft/client/renderer/RenderGlobal.java` | MC | 14 | 3 |
+| `sources/main/java/net/minecraft/client/renderer/ViewFrustum.java` | MC | 5 | 3 |
+| `sources/main/java/net/minecraft/client/renderer/chunk/RenderChunk.java` | MC | 5 | 1 |
+| `sources/main/java/net/minecraft/client/renderer/entity/RenderGuardian.java` | MC | 23 | 16 |
+| `sources/main/java/net/minecraft/client/renderer/texture/Stitcher.java` | MC | 26 | 3 |
+| `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityBeaconRenderer.java` | MC | 10 | 8 |
+| `sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearest.java` | MC | 2 | 3 |
+| `sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearestPlayer.java` | MC | 2 | 3 |
+| `sources/main/java/net/minecraft/entity/ai/EntityAINearestAttackableTarget.java` | MC | 27 | 3 |
+| `sources/main/java/net/minecraft/entity/ai/EntityAITasks.java` | MC | 18 | 4 |
+| `sources/main/java/net/minecraft/entity/monster/EntityEnderman.java` | MC | 1 | 3 |
+| `sources/main/java/net/minecraft/entity/player/EntityPlayerMP.java` | MC | 10 | 2 |
+| `sources/main/java/net/minecraft/profiler/Profiler.java` | MC | 6 | 0 |
+| `sources/main/java/net/minecraft/server/management/PlayerManager.java` | MC | 13 | 7 |
+| `sources/main/java/net/minecraft/util/ClassInheritanceMultiMap.java` | MC | 49 | 10 |
+| `sources/main/java/net/minecraft/util/LongHashMap.java` | MC | 7 | 12 |
+| `sources/main/java/net/minecraft/util/MathHelper.java` | MC | 24 | 9 |
+| `sources/main/java/net/minecraft/world/World.java` | MC | 59 | 33 |
+| `sources/main/java/net/minecraft/world/WorldServer.java` | MC | 42 | 9 |
+| `sources/main/java/net/minecraft/world/biome/BiomeCache.java` | MC | 12 | 2 |
+| `sources/main/java/net/minecraft/world/chunk/Chunk.java` | MC | 3 | 3 |
+| `sources/main/java/net/minecraft/world/gen/ChunkProviderServer.java` | MC | 12 | 2 |
 
 ### `presets` — Presets de performance + UI
 
@@ -67,16 +84,16 @@ Presets de performance (Bacteria, Abacus, Arduino Uno R3, Toaster, Balanced, Hig
 
 **Arquivos mistos:** `GameSettings` (presets + campos de gamepad + campos de spoof + `disableBlur`), `GuiVideoSettings` (botão de presets + opção Disable Blur; as opções de gamepad saíram daqui para Controls).
 
-| Arquivo | + | − |
-|---|---|---|
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/PerformancePresets.java` | 263 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/ext/deferred/EaglerDeferredPipeline.java` | 1 | 1 |
-| `sources/main/java/net/minecraft/client/gui/GuiMainMenu.java` | 5 | 4 |
-| `sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java` | 164 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` | 9 | 3 |
-| `sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java` | 6 | 0 |
-| `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher.java` | 8 | 2 |
-| `sources/main/java/net/minecraft/client/settings/GameSettings.java` | 278 | 1 |
+| Arquivo | Camada | + | − |
+|---|---|---|---|
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/PerformancePresets.java` | Eagler | 263 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/ext/deferred/EaglerDeferredPipeline.java` | Eagler | 1 | 1 |
+| `sources/main/java/net/minecraft/client/gui/GuiMainMenu.java` | MC | 16 | 4 |
+| `sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java` | MC | 166 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` | MC | 11 | 3 |
+| `sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java` | MC | 6 | 0 |
+| `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher.java` | MC | 8 | 2 |
+| `sources/main/java/net/minecraft/client/settings/GameSettings.java` | MC | 278 | 1 |
 
 ### `input` — Input / gamepad
 
@@ -86,17 +103,17 @@ Suporte completo a gamepad: `Gamepad` (ações lógicas + presets Legacy Console
 
 **Arquivos mistos:** `Minecraft` (gamepad aqui; hooks do profiler de frame, título da janela, importação de packs e poll de rede junto), `GameSettings` (campos de gamepad junto com presets/spoof/blur).
 
-| Arquivo | + | − |
-|---|---|---|
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | 52 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Display.java` | 38 | 7 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Gamepad.java` | 339 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Keyboard.java` | 8 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Mouse.java` | 8 | 0 |
-| `sources/main/java/net/minecraft/client/Minecraft.java` | 309 | 5 |
-| `sources/main/java/net/minecraft/client/gui/GuiControls.java` | 25 | 4 |
-| `sources/main/java/net/minecraft/client/gui/GuiKeyBindingList.java` | 2 | 2 |
-| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | 182 | 1 |
+| Arquivo | Camada | + | − |
+|---|---|---|---|
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | Eagler | 52 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Display.java` | Eagler | 38 | 7 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Gamepad.java` | Eagler | 339 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Keyboard.java` | Eagler | 8 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Mouse.java` | Eagler | 8 | 0 |
+| `sources/main/java/net/minecraft/client/Minecraft.java` | MC | 325 | 5 |
+| `sources/main/java/net/minecraft/client/gui/GuiControls.java` | MC | 25 | 4 |
+| `sources/main/java/net/minecraft/client/gui/GuiKeyBindingList.java` | MC | 2 | 2 |
+| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | Eagler | 182 | 1 |
 
 ### `rede` — Rede
 
@@ -106,16 +123,16 @@ Spoofing opt-in da marca auto-reportada (`ConnectionHandshake`, `NetHandlerPlayC
 
 **Arquivos mistos:** `GameSettings` (campos `spoofVanillaBrand`/`spoofOfficialEaglerBrand` junto com presets/gamepad/blur), `Minecraft` (poll de rede no `runTick` junto com gamepad/diagnósticos/título/packs).
 
-| Arquivo | + | − |
-|---|---|---|
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/socket/ConnectionHandshake.java` | 2 | 1 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/SingleplayerServerController.java` | 11 | 1 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java` | 23 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java` | 57 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiOptions.java` | 7 | 1 |
-| `sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java` | 10 | 1 |
-| `sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java` | 3 | 1 |
-| `sources/main/java/net/minecraft/server/management/ServerConfigurationManager.java` | 3 | 1 |
+| Arquivo | Camada | + | − |
+|---|---|---|---|
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/socket/ConnectionHandshake.java` | Eagler | 2 | 1 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/SingleplayerServerController.java` | Eagler | 11 | 1 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java` | Eagler | 23 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java` | MC | 57 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiOptions.java` | MC | 20 | 1 |
+| `sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java` | MC | 10 | 1 |
+| `sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java` | MC | 6 | 1 |
+| `sources/main/java/net/minecraft/server/management/ServerConfigurationManager.java` | MC | 3 | 1 |
 
 ### `i18n` — i18n
 
@@ -123,11 +140,11 @@ Detecção automática do idioma do sistema/navegador como idioma padrão do cli
 
 **Portabilidade:** `SystemLanguage` é genérico. Os adaptadores (`DesktopClientConfigAdapter`, `TeaVMClientConfigAdapter`) são específicos da camada Eaglercraft de cada versão.
 
-| Arquivo | + | − |
-|---|---|---|
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/lwjgl/DesktopClientConfigAdapter.java` | 13 | 1 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/internal/SystemLanguage.java` | 261 | 0 |
-| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/TeaVMClientConfigAdapter.java` | 44 | 6 |
+| Arquivo | Camada | + | − |
+|---|---|---|---|
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/lwjgl/DesktopClientConfigAdapter.java` | Eagler | 13 | 1 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/internal/SystemLanguage.java` | Eagler | 261 | 0 |
+| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/TeaVMClientConfigAdapter.java` | Eagler | 44 | 6 |
 
 ### `rendering` — Rendering
 
@@ -135,30 +152,47 @@ Filtro mipmap com correção gamma via LUT (`TextureUtil` delega para `MipmapGam
 
 **Portabilidade:** Genérico para o pipeline de textura pré-1.13 (1.8–1.12). Em 1.13+ o sistema de atlas/texturas mudou (flattening); portar por equivalência ou pular com motivo.
 
-| Arquivo | + | − |
-|---|---|---|
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/InstancedFontRenderer.java` | 2 | 1 |
-| `sources/main/java/net/minecraft/client/renderer/texture/GeneratedGammaTables.java` | 373 | 0 |
-| `sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java` | 184 | 0 |
-| `sources/main/java/net/minecraft/client/renderer/texture/TextureUtil.java` | 3 | 50 |
+| Arquivo | Camada | + | − |
+|---|---|---|---|
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/InstancedFontRenderer.java` | Eagler | 2 | 1 |
+| `sources/main/java/net/minecraft/client/renderer/texture/GeneratedGammaTables.java` | MC | 373 | 0 |
+| `sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java` | MC | 184 | 0 |
+| `sources/main/java/net/minecraft/client/renderer/texture/TextureUtil.java` | MC | 3 | 50 |
 
 ### `adicoes` — Adições / plataforma
 
-Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame opt-in, `?profiler=1`), título da janela (`server:user | ping`, `PlatformApplication.setWindowTitle`), importação de resource packs embutidos (`Minecraft`), propriedade `kuack.resources` (`PlatformAssets`) e hooks de diagnóstico por plataforma (`PlatformRuntime`).
+Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame opt-in, `?profiler=1`), título da janela (`server:user | ping`, `PlatformApplication.setWindowTitle`), importação de resource packs embutidos (`Minecraft`), propriedade `kuack.resources` (`PlatformAssets`), hooks de diagnóstico por plataforma (`PlatformRuntime`) e analytics/GTM opt-in (`GoogleAnalytics`, `PlatformAnalytics` desktop/TeaVM + hooks de evento nas telas de menu, mundo e multiplayer).
 
-**Portabilidade:** Misto: o profiler de frame e o título da janela são genéricos; os hooks de plataforma são específicos da camada Eaglercraft.
+**Portabilidade:** Misto: o profiler de frame e o título da janela são genéricos; os hooks de plataforma e o envio de eventos dependem da camada Eaglercraft de cada versão.
 
-**Arquivos mistos:** `Minecraft` (título da janela + importação de packs aqui; gamepad, diagnósticos e rede junto).
+**Arquivos mistos:** `Minecraft` (título da janela + importação de packs + eventos de analytics aqui; gamepad, diagnósticos e rede junto). Os hooks de analytics também entram em arquivos de outros temas (`GuiMainMenu`, `GuiOptions`, `GuiVideoSettings`, `GuiPerformancePresets`, `NetHandlerPlayClient`).
 
-| Arquivo | + | − |
-|---|---|---|
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` | 6 | 0 |
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java` | 2 | 2 |
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` | 13 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java` | 4 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java` | 215 | 0 |
-| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` | 11 | 0 |
-| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` | 13 | 0 |
+| Arquivo | Camada | + | − |
+|---|---|---|---|
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java` | Eagler | 17 | 0 |
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` | Eagler | 6 | 0 |
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java` | Eagler | 2 | 2 |
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` | Eagler | 13 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java` | Eagler | 4 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java` | Eagler | 215 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java` | Eagler | 180 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiNetworkSettingsButton.java` | Eagler | 2 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenBackupWorldSelection.java` | Eagler | 6 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java` | Eagler | 3 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenCreateWorldSelection.java` | Eagler | 4 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java` | Eagler | 3 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenLANConnect.java` | Eagler | 2 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java` | Eagler | 4 | 0 |
+| `sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java` | MC | 2 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java` | MC | 6 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiGameOver.java` | MC | 5 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java` | MC | 9 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java` | MC | 21 | 1 |
+| `sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java` | MC | 5 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java` | MC | 11 | 1 |
+| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java` | Eagler | 34 | 0 |
+| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` | Eagler | 11 | 0 |
+| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` | Eagler | 13 | 0 |
 
 ## Excluídos dos patches portáveis
 
@@ -168,7 +202,8 @@ Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame
 
 Diff de `sources/resources` e `sources/setup` contra a baseline Minecraft. Binários (packs `.zip`, `.png`, `.mdl`) não são commitados: são buscados do checkout do Kuack-1.8 em tempo de build (ver `patches/assets/manifest.json`). `patches/assets/assets.patch` contém só os arquivos texto incluídos.
 
-- Incluídos: **101**
+- Incluídos: **104**
+  - `sources/resources/SignedClientTemplate.txt` (M, 8272 → 8494 bytes, Add Google Tag Manager tag to all HTML pages including offli)
   - `sources/resources/assets/eagler/CREDITS.txt` (M, 32184 → 32710 bytes, Bundle Nitro 8x resource pack)
   - `sources/resources/assets/eagler/glsl/deferred/accel_particle_forward.fsh` (M, 8578 → 8844 bytes, Optimise the built-in PBR/deferred shader hot loops)
   - `sources/resources/assets/eagler/glsl/deferred/forward_core.fsh` (M, 15638 → 16023 bytes, Optimise the built-in PBR/deferred shader hot loops)
@@ -195,7 +230,9 @@ Diff de `sources/resources` e `sources/setup` contra a baseline Minecraft. Biná
   - `sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip` (A, None → 6526376 bytes, Add bundled Xray Ultimate and 1994 Retro resource packs (dis)
   - `sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip` (A, None → 2046717 bytes, Bundle Nitro 8x resource pack)
   - `sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip` (A, None → 8969 bytes, Replace bundled xray pack with 1.8-compatible Xray_1.8 resou)
-  - `sources/setup/workspace_template/javascript/index.html` (M, 2000 → 1986 bytes, Update HTML page titles to Kuack 1.8)
+  - `sources/setup/workspace_template/javascript/OfflineDownloadTemplate.txt` (M, 4953 → 5175 bytes, Add Google Tag Manager tag to all HTML pages including offli)
+  - `sources/setup/workspace_template/javascript/SignedClientTemplate.txt` (M, 8272 → 8494 bytes, Add Google Tag Manager tag to all HTML pages including offli)
+  - `sources/setup/workspace_template/javascript/index.html` (M, 2000 → 2220 bytes, Add Google Tag Manager tag to all HTML pages including offli)
   - **74 arquivos `.lang`** em `sources/setup/workspace_template/javascript/lang/` (strings das opções de gamepad traduzidas; detalhe em `patches/assets/manifest.json`)
 - Excluídos: **1154** (assets do Minecraft em si e recompressões)
 
@@ -206,6 +243,7 @@ Packs embutidos (versão-específicos; adaptar por versão ou omitir com motivo 
 
 ## Notas
 
-- **SodiumMC (TODO.md):** não há classes do Sodium no diff — a única menção é um comentário em `ChunkUpdateManager` ("as Sodium's task scheduler does"). O que foi portado é o *agendamento* de chunks estilo Sodium, incluído em `performance.patch`. Nenhum mod baked-in separado foi encontrado; se o TODO.md estiver desatualizado, vale corrigi-lo no Kuack-1.8.
+- **SodiumMC (TODO.md):** o TODO.md do Kuack-1.8 marca "add SodiumMC baked-in" como feito, mas **não há classes do Sodium no diff** — a única menção é um comentário em `ChunkUpdateManager` ("as Sodium's task scheduler does"). O que existe é o *agendamento* de chunks estilo Sodium, incluído em `performance.patch`. Nenhum mod baked-in separado foi encontrado; o item do TODO parece descrever mais do que foi feito.
+- **Upstream congelado:** o workflow `sync.yml` do Kuack-1.8 (merge do upstream do Eaglercraft) foi removido no commit `0d1a96d`. Enquanto ele não voltar, as baselines acima não andam e a extração é estável.
 - **Recompressão de assets do Minecraft** (OGG/PNG/ImgBot): só compressão, sem mudança de conteúdo — excluída dos patches. Se quiser, a compressão pode virar um passo de build (ffmpeg/optipng) em vez de arquivos versionados.
 - **Arquivos mistos:** vários arquivos carregam mais de um tema (ver "Arquivos mistos" em cada tema). A atribuição é por arquivo (tema dominante); na aplicação por versão, `git apply --3way` + fuzz + reimplementação por equivalência tratam cada arquivo, e variações vão em `overrides/<versao>/`.

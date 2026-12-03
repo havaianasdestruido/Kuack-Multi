@@ -29,6 +29,10 @@ def main():
     ap.add_argument("--out", default="site")
     ap.add_argument("--versions", default="meta/versions.json")
     ap.add_argument("--status-dir", default="status")
+    ap.add_argument("--extra-logs", default=None,
+                    help="diretório com <versao>/build.log (ex.: status-none)")
+    ap.add_argument("--last-sha", default=None,
+                    help="arquivo com o SHA do Kuack-1.8 (cabeçalho do índice)")
     args = ap.parse_args()
 
     with open(args.versions, encoding="utf-8") as fh:
@@ -46,12 +50,18 @@ def main():
         fail_dir = os.path.join(args.artifacts, "fail-%s" % version)
         if os.path.isdir(site_dir):
             dest = os.path.join(args.out, version)
-            shutil.copytree(site_dir, dest)
+            # status.json/build.log ficam no artifact só para o índice e os logs
+            shutil.copytree(site_dir, dest,
+                            ignore=shutil.ignore_patterns(
+                                "status.json", "build.log", "smoke.json"))
             green.append(version)
         # log de TODAS as versões
         log_src = None
-        for cand in (os.path.join(fail_dir, "build.log"),
-                     os.path.join(site_dir, "build.log")):
+        cands = [os.path.join(fail_dir, "build.log"),
+                 os.path.join(site_dir, "build.log")]
+        if args.extra_logs:
+            cands.append(os.path.join(args.extra_logs, version, "build.log"))
+        for cand in cands:
             if os.path.isfile(cand):
                 log_src = cand
                 break
@@ -67,17 +77,24 @@ def main():
     open(os.path.join(args.out, ".nojekyll"), "w").close()
 
     # índice Kanban
-    subprocess.run([sys.executable, "tools/gen_index.py",
-                    "--versions", args.versions,
-                    "--status-dir", args.status_dir,
-                    "--out", os.path.join(args.out, "index.html")],
-                   check=True)
+    cmd = [sys.executable, "tools/gen_index.py",
+           "--versions", args.versions,
+           "--status-dir", args.status_dir,
+           "--out", os.path.join(args.out, "index.html")]
+    if args.last_sha and os.path.isfile(args.last_sha):
+        cmd += ["--last-sha", args.last_sha]
+    subprocess.run(cmd, check=True)
 
     for root, _dirs, files in os.walk(args.out):
         for name in files:
             total_bytes += os.path.getsize(os.path.join(root, name))
     print("[assemble] site/ montado: %d builds verdes, %.1f MB total "
           "(limite do Pages ~1 GB)" % (len(green), total_bytes / 1e6))
+    if total_bytes > 1_000_000_000:
+        print("[assemble] ERRO: site acima de 1 GB; não publico")
+        return 1
+    if total_bytes > 900_000_000:
+        print("[assemble] AVISO: site perto do limite de 1 GB")
     return 0
 
 

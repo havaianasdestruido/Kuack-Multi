@@ -1,0 +1,7 @@
+{
+  "sources/main/java/net/lax1dude/eaglercraft/v1_8/PerformancePresets.java": "arquivo novo: usa I18n.format; no MCP 1.5.2 é StatCollector.translateToLocal/translateToLocalFormatted (exige renomear métodos, não só a classe)",
+  "sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java": "arquivo novo: usa I18n.format; no MCP 1.5.2 é StatCollector.translateToLocal/translateToLocalFormatted (exige renomear métodos, não só a classe)",
+  "sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java": "arquivo novo: usa I18n.format; no MCP 1.5.2 é StatCollector.translateToLocal/translateToLocalFormatted (exige renomear métodos, não só a classe)",
+  "sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java": "arquivo novo: depende de net.lax1dude.eaglercraft.v1_8.log4j (LogManager/Logger), que não existe na base 1.5.2",
+  "sources/main/java/net/lax1dude/eaglercraft/v1_8/Gamepad.java": "arquivo novo: depende de PlatformInput, que na base 1.5.2 só existe em src/lwjgl e src/teavm (não em src/main/java)"
+}
