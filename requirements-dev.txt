@@ -1,0 +1,7 @@
+# Só para desenvolvimento/testes locais. O pipeline (tools/*.py) usa stdlib pura;
+# estas dependências são para os passos de validação do CI.
+PyYAML>=6.0        # lint dos workflows no selftest.yml
+playwright>=1.40   # smoke test (Chromium headless)
+
+# depois de instalar:
+#   python3 -m playwright install --with-deps chromium

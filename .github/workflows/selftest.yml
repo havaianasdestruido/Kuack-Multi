@@ -20,11 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Instalar dependências de teste
+        run: python3 -m pip install --quiet pyyaml
       - name: Sintaxe dos scripts e dos workflows
         run: |
           set -euo pipefail
           python3 -m py_compile tools/*.py
-          python3 -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]"
+          python3 tools/lint_workflows.py .github/workflows/*.yml docs/kuack-dispatch.yml
       - name: Testes unitários
         run: python3 -m unittest discover -s tests -v
       - name: Self-test contra o Kuack-1.8 (patches reconstroem o HEAD?)
