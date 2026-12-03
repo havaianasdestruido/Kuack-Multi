@@ -31,7 +31,7 @@ def compact(text):
     keep.update(hits[:20])
     out = []
     last = -2
-    for i in sorted(keep):
+    for i in sorted(keep | {0, 1, 2}):
         if i > last + 1:
             out.append("... (%d linhas omitidas)" % (i - last - 1))
         out.append(lines[i])

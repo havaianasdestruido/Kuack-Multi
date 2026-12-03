@@ -328,9 +328,12 @@ def main():
         if os.path.isdir(tree):
             shutil.rmtree(tree)
         if not os.path.isdir(frame_src):
+            attempts = (inputs_data.get("attempts") or [])
+            frame_attempts = [a for a in attempts if a.get("step") == "frame"]
             status["detail"] = (
-                "frame Eaglercraft não disponível (download falhou); veja "
-                "inputs.json/attempts no log")
+                "frame Eaglercraft não disponível (%s); veja o log"
+                % ("; ".join("%s: %s" % (a.get("source"), a.get("reason"))
+                             for a in frame_attempts) or "sem tentativa registrada"))
             log.write("[build] %s\n" % status["detail"])
             finish(args.status, status, log_path)
             return 0
@@ -386,6 +389,11 @@ def main():
             status["smoke"] = smoke_state
             status["smoke_detail"] = smoke_detail
             log.write("[build] smoke: %s (%s)\n" % (smoke_state, smoke_detail))
+        elif not ok and "java" in (status.get("detail") or ""):
+            # falha de ambiente, não do código: registra como pulado para o
+            # motivo no cartão não enganar
+            status["smoke"] = "skipped"
+            status["smoke_detail"] = "sem Java no runner; compilação não rodou"
 
         publish_rule = policy.get("publish_policy", {})
         if status["build"] == "ok" and (
@@ -401,6 +409,35 @@ def main():
         return 0
 
 
+def publish_status(status_path, status, log_path):
+    """Copia o resultado para publish/ (arquivos pequenos, versionados pelo job).
+
+    Motivo: no GitHub Actions NÃO é possível baixar logs de job nem artefatos
+    por API fora do runner de forma confiável; mas um job pode commitar
+    arquivos. Então o que o humano precisa ver (status + log compacto) vai
+    para publish/status e publish/logs.
+    """
+    import shutil
+    root = os.environ.get("KUACK_PUBLISH_DIR")
+    if not root:
+        return
+    os.makedirs(os.path.join(root, "status"), exist_ok=True)
+    os.makedirs(os.path.join(root, "logs"), exist_ok=True)
+    shutil.copyfile(status_path,
+                    os.path.join(root, "status", "%s.json"
+                                 % status["version"]))
+    # log compacto: cabeçalho + erros + contexto (não o log inteiro)
+    try:
+        subprocess.run([sys.executable, os.path.join(HERE, "compact_log.py"),
+                        "--glob", log_path,
+                        "--status-glob", status_path,
+                        "--out", os.path.join(root, "logs", "%s.log"
+                                              % status["version"])],
+                       check=False)
+    except OSError:
+        pass
+
+
 def finish(status_path, status, log_path):
     with open(status_path, "w", encoding="utf-8") as fh:
         json.dump(status, fh, indent=2, ensure_ascii=False)
@@ -411,6 +448,7 @@ def finish(status_path, status, log_path):
     if status.get("detail"):
         print("[build] %s" % status["detail"])
     print("[build] log: %s" % log_path)
+    publish_status(status_path, status, log_path)
 
 
 if __name__ == "__main__":

@@ -119,6 +119,7 @@ jobs:
       INPUT_VERSIONS: ${{ inputs.versions }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       PAGES_URL: https://havaianasdestruido.github.io/Kuack-Multi
+      KUACK_PUBLISH_DIR: ${{ github.workspace }}/publish
     steps:
       - uses: actions/checkout@v4
 
@@ -226,6 +227,7 @@ jobs:
         with:
           name: build-${{ matrix.shard }}-of-${{ matrix.total }}
           path: |
+            publish
             out/manifest.json
             out/*/dist
             out/status
@@ -310,6 +312,70 @@ jobs:
                   merged[version] = dest
           print("versões juntadas: %d" % len(merged))
           PY
+
+      - name: Trazer status/logs publicados pelos lotes
+        run: |
+          set -euo pipefail
+          mkdir -p out/status out/logs
+          python3 - <<'PY'
+          import glob, os, shutil
+          base = os.path.join(os.environ["RUNNER_TEMP"], "batches")
+          n = 0
+          for path in glob.glob(os.path.join(base, "**", "publish", "*", "*"),
+                                recursive=True):
+              if not os.path.isfile(path):
+                  continue
+              kind = os.path.basename(os.path.dirname(path))
+              if kind not in ("status", "logs"):
+                  continue
+              os.makedirs(os.path.join("out", kind), exist_ok=True)
+              shutil.copyfile(path, os.path.join("out", kind,
+                                                 os.path.basename(path)))
+              n += 1
+          print("arquivos de publish copiados:", n)
+          PY
+
+      - name: Commitar status/logs na branch do run (o log não é baixável por API)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          git config user.name "kuack-multi-bot"
+          git config user.email "kuack-multi-bot@users.noreply.github.com"
+          rm -rf status/logs
+          mkdir -p status
+          # status: limite de 20 arquivos por diretório no GitHub Pages
+          python3 - <<'PY'
+          import json, os, shutil
+          os.makedirs("status", exist_ok=True)
+          os.makedirs("status/logs", exist_ok=True)
+          plan = json.load(open("meta/plan.json", encoding="utf-8"))["versions"]
+          seen = {}
+          for name in sorted(os.listdir("out/status")):
+              if not name.endswith(".json"):
+                  continue
+              version = name[:-5]
+              data = json.load(open(os.path.join("out/status", name), encoding="utf-8"))
+              column = plan.get(version, {}).get("column", "untested")
+              data.setdefault("log", "logs/%s.log" % version)
+              # índice por coluna (sem estourar o limite de arquivos por diretório)
+              bucket = os.path.join("status", "by-column", column)
+              os.makedirs(bucket, exist_ok=True)
+              with open(os.path.join(bucket, name), "w", encoding="utf-8") as fh:
+                  json.dump(data, fh, indent=2, ensure_ascii=False)
+              with open(os.path.join("status", name), "w", encoding="utf-8") as fh:
+                  json.dump(data, fh, indent=2, ensure_ascii=False)
+              src_log = os.path.join("out", "logs", "%s.log" % version)
+              if os.path.isfile(src_log):
+                  shutil.copyfile(src_log, os.path.join("status", "logs", name))
+          print("status publicados:", len(seen) or "ok")
+          PY
+          git add status
+          if git diff --cached --quiet; then
+            echo "nada a commitar"
+          else
+            git commit -m "ci: status do run ${{ github.run_id }} (${GITHUB_SHA:0:7})"
+            git push
+          fi
 
       - name: Montar site/
         env:
