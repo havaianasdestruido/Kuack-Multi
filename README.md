@@ -31,8 +31,9 @@ Mojang.
 |---|---|---|
 | Extrair os patches do Kuack-1.8 | **pronto e verificado** | `tools/selftest.py` prova que os patches aplicados sobre o baseline reconstroem o HEAD byte a byte: **2 498 arquivos Java, 88 patches, 0 pulados** |
 | Árvore de build da 1.8.8 | **pronto e verificado** | frame do upstream + import do código 1.8.8 + 88 patches: árvore idêntica ao HEAD (`EaglercraftVersion` de branding e os adaptadores de analytics diferem de propósito) |
-| Compilar a 1.8.8 | **implementado; roda no CI** | `CompileLatestClientHeadless` + TeaVM (mesmo comando do `build.yml` do Kuack-1.8). Não foi executado no sandbox de desenvolvimento (sem JDK/rede) — o primeiro run do Actions é o teste real |
-| Smoke test | **implementado** | Chromium headless via Playwright, servidor HTTP local (o cliente recusa `file:`), checa canvas + WebGL + `classes.js`/`assets.epk` 200 + ausência de diálogo/erro fatal |
+| Compilar a 1.8.8 | **verde no CI** | `CompileLatestClientHeadless` + TeaVM: 2 460 arquivos Java compilados, `classes.js` (13,8 MB) + `assets.epk` (25,9 MB) gerados. Duas causas apagavam a mensagem real da falha: `TeaVMBridge.jar` no `-cp` (o `URLClassLoader` do BuildTools delegava ao parent e perdia os jars do TeaVM) e heap de 4 GB (TeaVM ADVANCED precisa de 6 GB); as duas corrigidas em `tools/build_version.py` |
+| Smoke test | **verde no CI** | Chromium headless via Playwright, servidor HTTP local (o cliente recusa `file:`), checa canvas + WebGL + `classes.js`/`assets.epk` 200 + ausência de diálogo/erro fatal. Resultado do 1.8.8: `pass` |
+| Publicação | **verde (via `gh-pages`)** | `site/` montado e publicado: catálogo + `1.8.8/` + `1.8/` + `logs/`. `deploy-pages@v4` falha porque **o Pages ainda não está habilitado** no repositório e criar o site exige admin (o `GITHUB_TOKEN` recebe 403). O workflow não falha por isso: o fallback publica o mesmo `site/` na branch `gh-pages`, e o resumo do run avisa. Habilitando em *Settings → Pages* (Source: GitHub Actions) o deploy oficial passa a funcionar sem mudar nada |
 | Site/Kanban | **pronto** | `tools/gen_index.py`, sem assets da Mojang (pixel art gerada em SVG), links relativos |
 | Portar para **1.4–1.7, 1.9–1.18** | **bloqueado (sem fonte)** | não existe camada Eaglercraft pública para essas versões. O plano marca `mode: none` com motivo `NO_EAGLER_LAYER` e o cartão fica cinza com o motivo no tooltip |
 | Compilar as versões antigas via MCP | **de propósito, não feito** | compilar o `client.jar` da Mojang com MCP/BuildTools gera um cliente **desktop**, que não é o produto (o Kuack é web). Fingir que isso é "port" seria entregar um jar que ninguém pediu |
@@ -48,8 +49,8 @@ gera `meta/plan.json` e o build tenta a versão automaticamente.
 |---|---|---|
 | 1.8.8 | `full` | camada oficial (upstream do Kuack-1.8) — prioridade 0 |
 | 1.8 | `full` | mesma camada 1.8.8 (patch de versão para versão) |
-| 1.5.2 | `full` (a confirmar) | `unverified` — os repos públicos que eu conhecia deram 404; o build tenta e marca vermelho com o motivo |
-| 1.12 | `patched` | só existe artefato (`classes.js`) publicado, sem fonte: aplica-se só o que é compilável por equivalência |
+| 1.5.2 | `full` (a confirmar) | `unverified` — os repos públicos conhecidos deram 404; o build tenta e, sem fonte, marca **não suportada** (cinza) com o motivo no tooltip |
+| 1.12 | `patched` | só existe artefato (`classes.js`) publicado, sem fonte: tentativa de equivalência; hoje resulta em **não suportada** (cinza), com os patches preservados |
 | 1.4–1.7, 1.9–1.18 | `none` | sem camada Eaglercraft; cartão cinza com o motivo |
 
 ---
