@@ -300,10 +300,28 @@ jobs:
               for version, paths in (data.get("versions") or {}).items():
                   # os caminhos do manifest são relativos à raiz do artefato
                   def resolve(rel):
+                      """Acha o caminho do manifest dentro do artefato.
+
+                      O upload-artifact preserva os caminhos a partir do
+                      ancestral comum (out/), então "out/1.8.8/dist" vira
+                      "<root>/1.8.8/dist". Tenta as duas formas e, por fim,
+                      procura pelo sufixo no artefato inteiro.
+                      """
                       if not rel:
                           return None
-                      full = os.path.join(root, rel)
-                      return full if os.path.exists(full) else None
+                      for candidate in (os.path.join(root, rel),
+                                        os.path.join(root, rel[4:]
+                                                     if rel.startswith("out/")
+                                                     else rel)):
+                          if os.path.exists(candidate):
+                              return candidate
+                      hits = glob.glob(os.path.join(root, "**", os.path.basename(rel)),
+                                       recursive=True)
+                      if rel.endswith("/dist"):
+                          version = rel.split("/")[-2]
+                          hits = glob.glob(os.path.join(root, "**", version, "dist"),
+                                           recursive=True)
+                      return hits[0] if hits else None
                   status = resolve(paths.get("status"))
                   if status:
                       os.makedirs("out/status", exist_ok=True)
