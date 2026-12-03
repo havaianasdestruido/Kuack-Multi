@@ -31,7 +31,9 @@ def compact(text):
     keep.update(hits[:20])
     out = []
     last = -2
-    for i in sorted(keep | {0, 1, 2}):
+    # a cauda sempre entra: é onde mora o erro real do TeaVM/compilador
+    tail = set(range(max(0, len(lines) - 250), len(lines)))
+    for i in sorted(keep | tail | {0, 1, 2}):
         if i > last + 1:
             out.append("... (%d linhas omitidas)" % (i - last - 1))
         out.append(lines[i])

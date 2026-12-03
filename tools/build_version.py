@@ -191,9 +191,17 @@ def compile_client(tree, inputs, dist, status, log):
                 "CompileLatestClientHeadless",
                 "-y", config_path], log=log)
     if proc.returncode != 0:
-        tail = (proc.stderr or proc.stdout or "").strip().splitlines()
-        return False, "BuildTools falhou: %s" % (tail[-1] if tail else
-                                                 "sem saída")
+        output = (proc.stdout or "") + "\n" + (proc.stderr or "")
+        lines = output.splitlines()
+        # o BuildTools termina com a linha-resumo; o erro de verdade está nas
+        # linhas de exceção/log do TeaVM
+        signals = [ln.strip() for ln in lines
+                   if any(k in ln for k in ("Exception", "Caused by", "error:",
+                                            "Error:", "COMPILATION FAILED",
+                                            "TeaVM"))]
+        detail = " | ".join(dict.fromkeys(signals[-3:]))[:600] or (
+            lines[-1].strip() if lines else "sem saída")
+        return False, "BuildTools falhou: %s" % detail
     missing = [name for name in DIST_REQUIRED
                if not os.path.isfile(os.path.join(dist, name))]
     if not os.path.isdir(os.path.join(dist, "lang")):
