@@ -1,14 +1,82 @@
 # Relatório do gate/build
 
-- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: COMPILATION FAILED: Failed to run TeaVM! Check log
+- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: TeaVM JARs will be downloaded from repository: https://repo1.maven.org/maven2/ | Preparing arguments for TeaVM... | COMPILATION FAILED: Failed to run TeaVM! Check log
 
 ## out/1.8.8/build.log
 ```
 ... (1 linhas omitidas)
 Kuack-multi build 1.8.8
-2026-12-03T01:38:03.824105+00:00
+2026-12-03T01:45:30.686415+00:00
 
-... (69 linhas omitidas)
+[build] árvore do frame em 4cb71c5
+$ git init -q
+
+[build] import do código do jogo aplicado (4cb71c5..a9dae04, 5119 arquivos)
+[build] import: True (import 4cb71c5..a9dae04 (30.6 MB de diff))
+$ /opt/hostedtoolcache/Python/3.12.16/x64/bin/python3 /home/runner/work/Kuack-Multi/Kuack-Multi/tools/apply_patches.py --version 1.8.8 --src out/1.8.8/tree --patches patches --status out/1.8.8/apply.json
+[apply] adicoes     applied   applied=24 adapted=0 skipped=0
+[apply] performance applied   applied=32 adapted=0 skipped=0
+[apply] rendering   applied   applied=4 adapted=0 skipped=0
+[apply] presets     applied   applied=8 adapted=0 skipped=0
+[apply] input       applied   applied=9 adapted=0 skipped=0
+[apply] network     applied   applied=8 adapted=0 skipped=0
+[apply] i18n        applied   applied=3 adapted=0 skipped=0
+[apply] status em out/1.8.8/apply.json
+[apply] total: 88 aplicados, 0 adaptados, 0 pulados
+
+[build] sobreposto do Kuack: sources/resources, sources/setup, buildtools
+$ java -Deaglercraft.TeaVMBridge=out/1.8.8/tree/buildtools/TeaVMBridge.jar -cp out/1.8.8/tree/buildtools/BuildTools.jar:out/1.8.8/tree/buildtools/deps/asm-signature.jar:out/1.8.8/tree/buildtools/deps/commons-csv-1.9.0-javadoc.jar:out/1.8.8/tree/buildtools/deps/commons-csv-1.9.0.jar:out/1.8.8/tree/buildtools/deps/commons-io-2.11.0-javadoc.jar:out/1.8.8/tree/buildtools/deps/commons-io-2.11.0.jar:out/1.8.8/tree/buildtools/deps/eclipse-formatter.jar:out/1.8.8/tree/buildtools/deps/java-diff-utils-4.11-javadoc.jar:out/1.8.8/tree/buildtools/deps/java-diff-utils-4.11.jar:out/1.8.8/tree/buildtools/deps/json-20220320-javadoc.jar:out/1.8.8/tree/buildtools/deps/json-20220320.jar:out/1.8.8/tree/buildtools/TeaVMBridge.jar net.lax1dude.eaglercraft.v1_8.buildtools.gui.headless.CompileLatestClientHeadless -y /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/build-config.json
+
+Launching client compiler...
+Copyright (c) 2022-2023 lax1dude
+
+Loading config file: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/build-config.json
+
+Loaded config successfully:
+
+ - Repository Folder: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree
+ - Mod Coder Pack: /home/runner/work/Kuack-Multi/Kuack-Multi/.cache/inputs/1.8.8/mcp.zip
+ - Minecraft 1.8.8: /home/runner/work/Kuack-Multi/Kuack-Multi/.cache/inputs/1.8.8/client.jar
+ - Assets Index 1.8: /home/runner/work/Kuack-Multi/Kuack-Multi/.cache/inputs/1.8.8/assets.json
+ - Temporary Directory: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp
+ - Output Directory: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/dist
+ - FFmpeg Executable: ffmpeg
+ - Maven Repo URL: https://repo1.maven.org/maven2/
+ - Maven Local Dir: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven
+ - Production Index: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/buildtools/production-index.html
+ - Production Favicon: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/buildtools/production-favicon.png
+ - Generate Offline: false
+ - Offline Template: null
+ - Inject in Offline: [ ]
+ - Minifying: true
+ - Write Source Map: false
+ - Keep Temp Files: false
+ - Add Scripts: [ ]
+ - Remove Scripts: [ ]
+
+Using in-repo patched Minecraft source from 'sources/main/java/net/minecraft'
+
+Packing resources from 'sources/resources'...
+Packing languages from 'out/1.8.8/tree/sources/setup/workspace_template/javascript/lang'...
+
+TeaVM JARs will be downloaded from repository: https://repo1.maven.org/maven2/
+
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-core/0.9.2/teavm-core-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-cli/0.9.2/teavm-cli-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-tooling/0.9.2/teavm-tooling-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-platform/0.9.2/teavm-platform-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-classlib/0.9.2/teavm-classlib-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-interop/0.9.2/teavm-interop-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-jso/0.9.2/teavm-jso-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-jso-apis/0.9.2/teavm-jso-apis-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-jso-impl/0.9.2/teavm-jso-impl-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-relocated-libs-asm/0.9.2/teavm-relocated-libs-asm-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-relocated-libs-asm-analysis/0.9.2/teavm-relocated-libs-asm-analysis-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-relocated-libs-asm-commons/0.9.2/teavm-relocated-libs-asm-commons-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-relocated-libs-asm-tree/0.9.2/teavm-relocated-libs-asm-tree-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-relocated-libs-asm-util/0.9.2/teavm-relocated-libs-asm-util-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-relocated-libs-hppc/0.9.2/teavm-relocated-libs-hppc-0.9.2.jar
+downloading: https://repo1.maven.org/maven2/org/teavm/teavm-relocated-libs-rhino/0.9.2/teavm-relocated-libs-rhino-0.9.2.jar
 downloading: https://repo1.maven.org/maven2/org/ow2/asm/asm/9.5/asm-9.5.jar
 downloading: https://repo1.maven.org/maven2/org/ow2/asm/asm-analysis/9.5/asm-analysis-9.5.jar
 downloading: https://repo1.maven.org/maven2/org/ow2/asm/asm-commons/9.5/asm-commons-9.5.jar

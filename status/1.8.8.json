@@ -5,11 +5,11 @@
   "reason_code": "READY",
   "fingerprint": "c52ad42c97bf30fb",
   "reason": "camada de navegador oficial disponível",
-  "updated_at": "2026-12-03T01:38:03.824115+00:00",
+  "updated_at": "2026-12-03T01:45:30.686425+00:00",
   "build": "fail",
   "published": false,
   "smoke": "skipped",
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47013035354",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47013956368",
   "page": null,
   "log": "logs/1.8.8.log",
   "inputs": {
@@ -471,5 +471,5 @@
     "hash_mismatch": 0,
     "ok": 104
   },
-  "detail": "BuildTools falhou: COMPILATION FAILED: Failed to run TeaVM! Check log"
+  "detail": "BuildTools falhou: TeaVM JARs will be downloaded from repository: https://repo1.maven.org/maven2/ | Preparing arguments for TeaVM... | COMPILATION FAILED: Failed to run TeaVM! Check log"
 }
