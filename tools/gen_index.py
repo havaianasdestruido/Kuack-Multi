@@ -330,7 +330,11 @@ JS = """
 
 def render(versions, statuses, last_sha, generated_at):
     by_column = {key: [] for key, _, _ in COLUMNS}
-    for version, meta in versions.items():
+    all_versions = dict(versions)
+    for version in statuses:
+        if version not in all_versions:
+            all_versions[version] = {"column": "untested", "note": ""}
+    for version, meta in all_versions.items():
         column = (meta or {}).get("column", "untested")
         if column not in by_column:
             column = "untested"

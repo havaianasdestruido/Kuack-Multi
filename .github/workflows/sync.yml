@@ -56,13 +56,16 @@ jobs:
             echo "sem mudança; nada a fazer"
           fi
 
-      - name: Extrair patches (se mudou)
+      - name: Extrair patches e sincronizar versões (se mudou)
         if: steps.changed.outputs.changed == 'true'
         run: |
           set -euo pipefail
           python3 tools/extract_patches.py \
             --kuack https://github.com/havaianasdestruido/Kuack-1.8.git \
+            --sha "${{ steps.sha.outputs.sha }}" \
             --out patches --patches-md PATCHES.md --workdir "$RUNNER_TEMP"
+          python3 tools/discover_versions.py \
+            --versions meta/versions.json --write-meta > /dev/null
           echo "${{ steps.sha.outputs.sha }}" > meta/last_sha.txt
 
       - name: Commitar catálogos gerados
@@ -71,7 +74,7 @@ jobs:
           set -euo pipefail
           git config user.name "kuack-multi-bot"
           git config user.email "kuack-multi-bot@users.noreply.github.com"
-          git add PATCHES.md patches/assets/manifest.json meta/last_sha.txt
+          git add PATCHES.md patches/assets/manifest.json meta/last_sha.txt meta/versions.json
           git commit -m "sync: patches do Kuack-1.8 ${{ steps.sha.outputs.sha }}" || true
           git push
 

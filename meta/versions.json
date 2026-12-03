@@ -59,11 +59,23 @@
     "column": "untested",
     "note": ""
   },
-  "1.7.10": {
+  "1.7.6": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.7": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.8": {
     "column": "untested",
     "note": ""
   },
   "1.7.9": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.7.10": {
     "column": "untested",
     "note": ""
   },
@@ -119,6 +131,10 @@
     "column": "untested",
     "note": ""
   },
+  "1.9.3": {
+    "column": "untested",
+    "note": ""
+  },
   "1.9.4": {
     "column": "untested",
     "note": ""
@@ -136,6 +152,10 @@
     "note": ""
   },
   "1.11": {
+    "column": "untested",
+    "note": ""
+  },
+  "1.11.1": {
     "column": "untested",
     "note": ""
   },

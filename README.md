@@ -29,8 +29,10 @@ push no Kuack-1.8
 ```
 .github/workflows/   sync.yml (detecta mudança), build.yml (matriz + deploy),
                      pages.yml (re-publicação manual)
-tools/               extract_patches.py, fetch_inputs.py, apply_patches.py,
-                     gen_index.py, smoke_test.py, assemble_site.py
+tools/               discover_versions.py, extract_patches.py, fetch_inputs.py,
+                     mappings.py, decompile.py, apply_patches.py,
+                     adapt_assets.py, build_version.py, gen_index.py,
+                     smoke_test.py, assemble_site.py
 overrides/<versao>/  adaptações específicas de versão (nunca reescrevem o
                      patch base)
 meta/versions.json   curadoria manual: coluna de cada versão (ver abaixo)
@@ -39,6 +41,7 @@ status/              (gerado pelo CI) status/<versao>.json
 patches/             patches/<tema>.patch (artefato de build) +
                      assets/manifest.json (catálogo versionado)
 PATCHES.md           catálogo gerado dos patches (o que faz, classes, portabilidade)
+tests/               suíte de testes automatizados do pipeline (unittest)
 ```
 
 ## Gatilho automático (Kuack-1.8 -> Kuack-multi)
@@ -103,7 +106,9 @@ entra automaticamente como `untested`.
 ## Fases
 
 - **Fase 0 (feita):** extrair os patches do Kuack-1.8 (`PATCHES.md`).
-- **Fase 1:** portar por versão (decompilar, aplicar, adaptar por equivalência).
+- **Fase 1 (feita):** portar por versão (`discover_versions.py`, `fetch_inputs.py`,
+  `mappings.py`, `decompile.py`, `apply_patches.py`, `adapt_assets.py`,
+  `build_version.py` + prioridades `1.8.x -> 1.5.2 -> 1.12.2 -> resto`).
 - **Fase 2:** seguir o Kuack-1.8 automaticamente (gatilho + fallback).
 - **Fase 3:** build em matriz com smoke test.
 - **Fase 4:** site estático no GitHub Pages.
