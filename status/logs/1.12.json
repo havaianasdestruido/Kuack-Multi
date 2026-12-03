@@ -1,6 +1,6 @@
 # Relatório do gate/build
 
-- **1.12**: build=fail publicado=False smoke=skipped — modo patched: aplicação por equivalência ainda não implementada para 1.12 (fonte frame ausente); patches disponíveis em patches/
+- **1.12**: build=unsupported publicado=False smoke=skipped — não suportada: sem fonte Eaglercraft/TeaVM para 1.12; os 0 patches do Kuack ficam em patches/ para quando houver base
 
 ## out/1.12/build.log
 ```
