@@ -164,7 +164,9 @@ def build_config(tree, inputs, dist):
         "forceLatestOffline": False,
         "minifying": True,
         "writeSourceMap": False,
-        "keepTemporaryFiles": False,
+        # mantém <tmp>/classes: permite refazer só o TeaVM (modo --teavm do
+        # wrapper) sem recompilar 2460 arquivos
+        "keepTemporaryFiles": True,
     }
 
 
@@ -219,6 +221,20 @@ def compile_client(tree, inputs, dist, status, log):
                                             "TeaVM"))]
         detail = " | ".join(dict.fromkeys(signals[-3:]))[:600] or (
             lines[-1].strip() if lines else "sem saída")
+        if "Failed to run TeaVM" in output and main_class == "KuackCompile":
+            log.write("\n[build] BuildTools falhou na etapa TeaVM; refazendo "
+                      "só o TeaVM para obter a causa real\n")
+            diag = run(["java", "-Xmx4g",
+                        "-Deaglercraft.TeaVMBridge=" + os.path.join(
+                            tree, "buildtools", "TeaVMBridge.jar"),
+                        "-cp", cp, "KuackCompile", "--teavm", config_path],
+                       log=log)
+            extra = [ln.strip() for ln in
+                     ((diag.stdout or "") + (diag.stderr or "")).splitlines()
+                     if "causa nível" in ln or "Exception" in ln
+                     or "Error" in ln]
+            if extra:
+                detail = "TeaVM: %s" % " | ".join(dict.fromkeys(extra[::-1]))[:600]
         return False, "BuildTools falhou: %s" % detail
     missing = [name for name in DIST_REQUIRED
                if not os.path.isfile(os.path.join(dist, name))]
