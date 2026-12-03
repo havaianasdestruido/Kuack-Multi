@@ -1,10 +1,14 @@
 name: Build Kuack-multi
 
 # Build em matriz: um job por versão, totalmente independente
-# (strategy.matrix, fail-fast: false). Cada job faz o pipeline completo:
-# baixar entradas -> decompilar -> aplicar patches -> compilar -> smoke test
-# -> artifact (site-<versao> ou fail-<versao>). Nada é compartilhado entre
-# jobs além de cache read-only e dos patches gerados.
+# (strategy.matrix, fail-fast: false). Cada job executa o pipeline completo:
+# baixar entradas (com validação SHA-1/SHA-256 e retry 1x só para rede) ->
+# decompilar -> aplicar patches + overrides -> adaptar assets/packs ->
+# compilar (TeaVM/BuildTools, sem retry) -> smoke test (Playwright HTTP) ->
+# artifact (site-<versao> ou fail-<versao>).
+#
+# Prioridade de execução (tools/discover_versions.py):
+#   1.8.8 -> demais 1.8.x -> 1.5.2 -> 1.12.2 -> resto.
 #
 # O job final `deploy` (needs: build, if: always()) monta o site e publica
 # no GitHub Pages — mesmo se algumas versões falharem.
@@ -33,28 +37,20 @@ permissions:
 
 jobs:
   list:
-    name: Listar versões
+    name: Descobrir e priorizar versões
     runs-on: ubuntu-latest
     outputs:
       versions: ${{ steps.list.outputs.versions }}
     steps:
       - uses: actions/checkout@v4
-      - name: Ler meta/versions.json
+      - name: Descobrir versões (meta/versions.json + manifesto Mojang)
         id: list
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json, os
-          with open("meta/versions.json", encoding="utf-8") as fh:
-              versions = list(json.load(fh).keys())
-          wanted = os.environ.get("WANTED", "").strip()
-          if wanted:
-              keep = [v.strip() for v in wanted.split(",") if v.strip()]
-              versions = [v for v in versions if v in keep]
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write("versions=%s\n" % json.dumps(versions))
-          print("versões:", versions)
-          PY
+          python3 tools/discover_versions.py \
+            --versions meta/versions.json \
+            --filter "$WANTED" \
+            --github-output "$GITHUB_OUTPUT"
         env:
           WANTED: ${{ inputs.versions }}
 
@@ -72,6 +68,7 @@ jobs:
     env:
       VERSION: ${{ matrix.version }}
       KUACK_SHA: ${{ inputs.kuack_sha }}
+      EAGLER_1_5_2_URL: ${{ vars.EAGLER_1_5_2_URL }}
     steps:
       - name: Checkout Kuack-multi
         uses: actions/checkout@v4
@@ -82,97 +79,233 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Cache por versão (downloads, TeaVM/Maven, fontes)
+      - name: Cache por versão (downloads, fontes, TeaVM/Maven)
         uses: actions/cache@v4
         with:
           path: |
             ~/.cache/kuack-multi/${{ matrix.version }}
-          key: ${{ runner.os }}-kuack-${{ matrix.version }}-${{ hashFiles('meta/versions.json') }}
+            ~/.cache/kuack-multi/tools
+            ~/.cache/kuack-multi/teavm-maven
+          key: ${{ runner.os }}-kuack-v2-${{ matrix.version }}-${{ hashFiles('tools/fetch_inputs.py') }}
           restore-keys: |
-            ${{ runner.os }}-kuack-${{ matrix.version }}-
+            ${{ runner.os }}-kuack-v2-${{ matrix.version }}-
+            ${{ runner.os }}-kuack-v2-
 
       - name: Clonar Kuack-1.8 e gerar patches
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/work"
+          mkdir -p "$RUNNER_TEMP/work" "$RUNNER_TEMP/build.log.d"
+          EXTRA_ARGS=()
+          if [ -n "${KUACK_SHA:-}" ]; then
+            EXTRA_ARGS+=(--sha "$KUACK_SHA")
+          fi
           python3 tools/extract_patches.py \
             --kuack https://github.com/havaianasdestruido/Kuack-1.8.git \
-            --out patches --patches-md PATCHES.md --workdir "$RUNNER_TEMP/work"
+            --out patches --patches-md "$RUNNER_TEMP/PATCHES.md" \
+            --workdir "$RUNNER_TEMP/work" "${EXTRA_ARGS[@]}" \
+            2>&1 | tee "$RUNNER_TEMP/build.log.d/01-extract.log"
 
-      - name: Baixar entradas (retry 1x só para rede/download)
+      - name: Baixar entradas e ferramentas (retry 1x só para rede; nunca para hash)
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/build.log.d"
           CACHE="$HOME/.cache/kuack-multi/$VERSION"
-          mkdir -p "$CACHE"
+          TOOLS_CACHE="$HOME/.cache/kuack-multi/tools"
+          mkdir -p "$CACHE" "$TOOLS_CACHE"
+          FETCH_TOOLS=()
+          if [ "$VERSION" != "1.8.8" ]; then
+            FETCH_TOOLS+=(--fetch-tools)
+          fi
           for attempt in 1 2; do
-            if python3 tools/fetch_inputs.py --version "$VERSION" \
-                 --out "$RUNNER_TEMP/inputs" --cache "$CACHE" \
-                 --log "$RUNNER_TEMP/build.log.d/fetch.log"; then
+            set +e
+            python3 tools/fetch_inputs.py --version "$VERSION" \
+              --out "$RUNNER_TEMP/inputs" --cache "$CACHE" \
+              --tools-cache "$TOOLS_CACHE" "${FETCH_TOOLS[@]}" \
+              --log "$RUNNER_TEMP/build.log.d/02-fetch.log"
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ]; then
               break
             fi
-            echo "tentativa $attempt falhou; aguardando para retry de rede..."
-            sleep 15
+            if [ "$rc" -eq 2 ]; then
+              echo "FALHA FATAL DE HASH para $VERSION (sem retry)" >&2
+              exit 2
+            fi
             if [ "$attempt" = "2" ]; then
-              echo "entradas não obtidas para $VERSION" >&2
+              echo "entradas não obtidas para $VERSION após retry de rede" >&2
               exit 1
             fi
+            echo "tentativa $attempt falhou (rede); aguardando 15s para retry..."
+            sleep 15
           done
 
-      - name: Decompilar e aplicar patches
+      - name: Decompilar código-fonte limpo
         run: |
           set -euo pipefail
-          # Fase 1: decompilação limpa (MCP até 1.12; Mojmap/Yarn a partir
-          # de 1.13) + aplicação dos patches base e dos overrides da versão.
-          python3 tools/apply_patches.py --version "$VERSION" \
-            --src "$RUNNER_TEMP/src" --patches patches \
-            --status "$RUNNER_TEMP/status.json" \
-            --log "$RUNNER_TEMP/build.log.d/apply.log" || true
+          python3 tools/decompile.py \
+            --version "$VERSION" \
+            --inputs "$RUNNER_TEMP/inputs" \
+            --out "$RUNNER_TEMP/src" \
+            --kuack "$RUNNER_TEMP/work/Kuack-1.8" \
+            --tools-dir "$HOME/.cache/kuack-multi/tools" \
+            --work "$RUNNER_TEMP/decompile-work" \
+            --report "$RUNNER_TEMP/decompile.json" \
+            --log "$RUNNER_TEMP/build.log.d/03-decompile.log"
 
-      - name: Compilar (BuildTools + TeaVM)
+      - name: Aplicar patches temáticos e overrides
         run: |
           set -euo pipefail
-          # Fase 1: compila o cliente web com o BuildTools do Kuack-1.8.
-          # Sem retry: falha de compilação é vermelha na primeira.
-          echo "compilando $VERSION..." | tee -a "$RUNNER_TEMP/build.log.d/compile.log"
+          python3 tools/apply_patches.py \
+            --version "$VERSION" \
+            --src "$RUNNER_TEMP/src" \
+            --patches patches \
+            --status "$RUNNER_TEMP/patches_status.json" \
+            --log "$RUNNER_TEMP/build.log.d/04-apply.log"
 
-      - name: Smoke test (Playwright + Chromium headless)
+      - name: Adaptar assets e resource packs por versão
+        run: |
+          set -euo pipefail
+          KUACK_REV="${KUACK_SHA:-HEAD}"
+          python3 tools/adapt_assets.py \
+            --version "$VERSION" \
+            --src "$RUNNER_TEMP/src" \
+            --kuack "$RUNNER_TEMP/work/Kuack-1.8" \
+            --kuack-rev "$KUACK_REV" \
+            --patches patches \
+            --report "$RUNNER_TEMP/assets_status.json" \
+            --log "$RUNNER_TEMP/build.log.d/05-assets.log"
+
+      - name: Garantir ffmpeg (para builds 1.8.x)
+        if: startsWith(matrix.version, '1.8')
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+
+      - name: Compilar cliente web (TeaVM / BuildTools — sem retry)
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.cache/kuack-multi/teavm-maven"
+          python3 tools/build_version.py \
+            --version "$VERSION" \
+            --src "$RUNNER_TEMP/src" \
+            --inputs "$RUNNER_TEMP/inputs" \
+            --dist "$RUNNER_TEMP/dist" \
+            --tmp "$RUNNER_TEMP/compile-tmp" \
+            --teavm-cache "$HOME/.cache/kuack-multi/teavm-maven" \
+            --decompile-report "$RUNNER_TEMP/decompile.json" \
+            --report "$RUNNER_TEMP/build.json" \
+            --log "$RUNNER_TEMP/build.log.d/06-compile.log"
+
+      - name: Smoke test (Playwright + Chromium headless via HTTP local)
         if: always()
         run: |
           set -euo pipefail
           if [ -s "$RUNNER_TEMP/dist/index.html" ]; then
+            if ! python3 -c "import playwright" >/dev/null 2>&1; then
+              pip install --quiet playwright
+              playwright install chromium --with-deps >/dev/null 2>&1 || playwright install chromium
+            fi
             python3 tools/smoke_test.py \
-              --url "file://$RUNNER_TEMP/dist/index.html" \
-              --out "$RUNNER_TEMP/smoke.json" || true
+              --dir "$RUNNER_TEMP/dist" \
+              --out "$RUNNER_TEMP/smoke.json" \
+              --title-text "Kuack" \
+              2>&1 | tee "$RUNNER_TEMP/build.log.d/07-smoke.log" || true
           else
-            echo '{"smoke": "skipped", "detail": "sem build para testar"}' > "$RUNNER_TEMP/smoke.json"
+            echo '{"smoke": "skipped", "detail": "sem build web para testar"}' > "$RUNNER_TEMP/smoke.json"
           fi
 
-      - name: Consolidar status/<versao>.json
+      - name: Consolidar build.log e status/<versao>.json
         if: always()
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os
+          import glob, json, os
+          from datetime import datetime, timezone
+
+          tmp = os.environ["RUNNER_TEMP"]
           version = os.environ["VERSION"]
-          status = {"version": version}
-          apply_path = os.path.join(os.environ["RUNNER_TEMP"], "status.json")
-          if os.path.isfile(apply_path):
-              with open(apply_path, encoding="utf-8") as fh:
-                  status.update(json.load(fh))
-          smoke_path = os.path.join(os.environ["RUNNER_TEMP"], "smoke.json")
-          smoke = "skipped"
-          if os.path.isfile(smoke_path):
-              with open(smoke_path, encoding="utf-8") as fh:
-                  smoke = json.load(fh).get("smoke", "skipped")
-          dist = os.path.join(os.environ["RUNNER_TEMP"], "dist", "index.html")
-          status["build"] = "ok" if os.path.isfile(dist) and os.path.getsize(dist) > 0 else "fail"
-          status["smoke"] = smoke
-          status["run_url"] = os.environ.get("GITHUB_SERVER_URL", "") + "/" + os.environ.get("GITHUB_REPOSITORY", "") + "/actions/runs/" + os.environ.get("GITHUB_RUN_ID", "")
-          with open(os.path.join(os.environ["RUNNER_TEMP"], "status.json"), "w", encoding="utf-8") as fh:
+
+          # 1) Unifica todos os logs de etapa em build.log
+          log_files = sorted(glob.glob(os.path.join(tmp, "build.log.d", "*.log")))
+          with open(os.path.join(tmp, "build.log"), "w", encoding="utf-8") as out:
+              if not log_files:
+                  out.write("nenhum log gerado\n")
+              for lf in log_files:
+                  out.write(f"===== {os.path.basename(lf)} =====\n")
+                  with open(lf, encoding="utf-8", errors="replace") as fh:
+                      out.write(fh.read().rstrip() + "\n\n")
+
+          def load_opt(path):
+              if os.path.isfile(path):
+                  with open(path, encoding="utf-8") as fh:
+                      return json.load(fh)
+              return {}
+
+          inputs = load_opt(os.path.join(tmp, "inputs", "inputs.json"))
+          decompile = load_opt(os.path.join(tmp, "decompile.json"))
+          patches = load_opt(os.path.join(tmp, "patches_status.json"))
+          assets = load_opt(os.path.join(tmp, "assets_status.json"))
+          build_rep = load_opt(os.path.join(tmp, "build.json"))
+          smoke_rep = load_opt(os.path.join(tmp, "smoke.json"))
+
+          dist_ok = os.path.isfile(os.path.join(tmp, "dist", "index.html")) and \
+                    os.path.getsize(os.path.join(tmp, "dist", "index.html")) > 0
+
+          reason = ""
+          if not dist_ok:
+              reason = (
+                  build_rep.get("reason")
+                  or decompile.get("error")
+                  or inputs.get("hash_error")
+                  or (decompile.get("browser_layer") or {}).get("reason")
+                  or "falha no pipeline (ver log)"
+              )
+
+          status = {
+              "version": version,
+              "updated_at": datetime.now(timezone.utc).isoformat(),
+              "build": "ok" if dist_ok else "fail",
+              "reason": reason,
+              "smoke": smoke_rep.get("smoke", "skipped"),
+              "smoke_detail": smoke_rep.get("detail", ""),
+              "run_url": (
+                  os.environ.get("GITHUB_SERVER_URL", "")
+                  + "/"
+                  + os.environ.get("GITHUB_REPOSITORY", "")
+                  + "/actions/runs/"
+                  + os.environ.get("GITHUB_RUN_ID", "")
+              ),
+              "inputs": {
+                  "version_source": inputs.get("version_source", ""),
+                  "mappings_source": inputs.get("mappings_source", ""),
+                  "mappings_format": inputs.get("mappings_format", ""),
+                  "hashes": inputs.get("hashes", {}),
+              },
+              "decompile": {
+                  "status": decompile.get("status", "skipped"),
+                  "source": decompile.get("source", ""),
+                  "remapper": decompile.get("remapper", ""),
+                  "decompiler": decompile.get("decompiler", ""),
+                  "java_files": decompile.get("java_files", 0),
+              },
+              "browser_layer": build_rep.get("browser_layer") or decompile.get("browser_layer", {}),
+              "patches": patches.get("patches", {}),
+              "patches_summary": patches.get("summary", {}),
+              "assets": {
+                  "resource_packs": assets.get("resource_packs", []),
+                  "text_assets": assets.get("text_assets", {}),
+                  "binary_assets": assets.get("binary_assets", {}),
+                  "lang_converted_to_json": assets.get("lang_converted_to_json", 0),
+              },
+              "dist_bytes": build_rep.get("dist_bytes", 0),
+          }
+
+          with open(os.path.join(tmp, "status.json"), "w", encoding="utf-8") as fh:
               json.dump(status, fh, indent=2, ensure_ascii=False)
               fh.write("\n")
-          print("status:", status["build"], "smoke:", smoke)
+          print(f"status {version}: build={status['build']} smoke={status['smoke']} reason={reason}")
           PY
 
       - name: Determinar kind do artifact
@@ -185,7 +318,7 @@ jobs:
             echo "kind=fail" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publicar artifact (site ou fail) + status
+      - name: Publicar artifact (site ou fail) + status + build.log
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -193,8 +326,7 @@ jobs:
           path: |
             ${{ runner.temp }}/dist
             ${{ runner.temp }}/status.json
-            ${{ runner.temp }}/smoke.json
-            ${{ runner.temp }}/build.log.d
+            ${{ runner.temp }}/build.log
           if-no-files-found: warn
           retention-days: 30
 
@@ -225,7 +357,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p status
-          # status/<versao>.json a partir dos artifacts
           for d in "$RUNNER_TEMP"/artifacts/*/; do
             if [ -f "$d/status.json" ]; then
               cp "$d/status.json" "status/$(basename "$d" | sed 's/^\(site\|fail\)-//').json"

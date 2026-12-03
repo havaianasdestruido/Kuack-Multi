@@ -150,6 +150,24 @@ FILE_THEMES = {
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
+    # ---- adicoes: telemetria Google Analytics / GTM e hooks em telas ----
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java": "adicoes",
+    "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "adicoes",
+    "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiNetworkSettingsButton.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenBackupWorldSelection.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenCreateWorldSelection.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenLANConnect.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java": "adicoes",
+    "sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiGameOver.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java": "adicoes",
 }
 
 THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
@@ -496,6 +514,8 @@ def main():
                     help="caminho do PATCHES.md gerado")
     ap.add_argument("--workdir", default=None,
                     help="diretório de trabalho (clone); padrão: temporário")
+    ap.add_argument("--sha", default=None,
+                    help="SHA específico do Kuack-1.8 a usar em vez de HEAD")
     ap.add_argument("--baseline-mc", default=None)
     ap.add_argument("--baseline-eagler", default=None)
     args = ap.parse_args()
@@ -507,6 +527,8 @@ def main():
     os.makedirs(os.path.join(args.out, "assets"), exist_ok=True)
 
     repo = ensure_repo(args.kuack, workdir)
+    if args.sha:
+        git(repo, "update-ref", "HEAD", args.sha, check=False)
     head_sha = git(repo, "rev-parse", "HEAD").stdout.strip()
     print("[extract] Kuack-1.8 HEAD: %s" % head_sha)
 
