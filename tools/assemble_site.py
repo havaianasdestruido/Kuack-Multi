@@ -176,6 +176,27 @@ def main():
         print("[assemble] gen_index.py falhou", file=sys.stderr)
         return proc.returncode
 
+    # diagnóstico legível no site (não depende de baixar log do Actions):
+    # diz exatamente por que cada versão entrou ou não no site/
+    diag = []
+    for version in versions_meta:
+        status = load(os.path.join(args.status_dir, "%s.json" % version), {}) or {}
+        cand = os.path.join(args.work, version, "dist")
+        entry = {"version": version, "build": status.get("build"),
+                 "published": status.get("published"),
+                 "smoke": status.get("smoke"),
+                 "dist_existe": os.path.isdir(cand),
+                 "dist_index": os.path.isfile(os.path.join(cand, "index.html")),
+                 "incluida": version in published}
+        diag.append(entry)
+    with open(os.path.join(args.out, "diagnostico.json"), "w",
+              encoding="utf-8") as fh:
+        json.dump({"generated_at": summary["generated_at"],
+                   "work": os.path.abspath(args.work),
+                   "status_dir": os.path.abspath(args.status_dir),
+                   "versoes": diag}, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+
     total = 0
     for root, _dirs, files in os.walk(args.out):
         for name in files:
