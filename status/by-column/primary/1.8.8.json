@@ -5,11 +5,11 @@
   "reason_code": "READY",
   "fingerprint": "c52ad42c97bf30fb",
   "reason": "camada de navegador oficial disponível",
-  "updated_at": "2026-12-03T18:18:26.887023+00:00",
+  "updated_at": "2026-12-03T18:24:49.345126+00:00",
   "build": "ok",
   "published": true,
   "smoke": "pass",
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47170063482",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47173162801",
   "page": "https://havaianasdestruido.github.io/Kuack-Multi/1.8.8/",
   "log": "logs/1.8.8.log",
   "inputs": {
