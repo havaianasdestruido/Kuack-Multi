@@ -229,7 +229,7 @@ def compile_client(tree, inputs, dist, status, log):
             # sistema: o TeaVMBridge cria um URLClassLoader com parent =
             # system, então com os jars no parent a resolução de classes
             # (ex.: org.teavm.tooling.builder.BuildException) nunca falha.
-            maven_dir = os.path.join(os.path.dirname(config_dir), "bt-maven")
+            maven_dir = os.path.join(config_dir, "bt-maven")
             diag_cp = cp + os.pathsep + os.path.join(maven_dir, "*")
             log.write("[build] mavenLocal=%s (%d jar(s))\n" % (
                 maven_dir, len(glob.glob(os.path.join(maven_dir, "*.jar")))))
