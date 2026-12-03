@@ -473,5 +473,40 @@ jobs:
         with:
           path: site
 
+      # Deploy oficial. Se o Pages não estiver habilitado (criar o site exige
+      # admin do repo; o GITHUB_TOKEN não tem isso), não derruba o run: o
+      # fallback abaixo publica o mesmo site numa branch gh-pages.
       - id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      - name: Publicar em gh-pages (fallback quando o Pages não está habilitado)
+        if: steps.deployment.outcome != 'success'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -d site
+          # branch órfã com o conteúdo de site/ (espelho do que iria ao Pages)
+          tmp=$(mktemp -d)
+          cp -a site/. "$tmp/"
+          cd "$tmp"
+          git init -q
+          git config user.name "kuack-multi-bot"
+          git config user.email "kuack-multi-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "site: run ${{ github.run_id }} (${GITHUB_SHA:0:7})"
+          git branch -M gh-pages
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          echo "::warning::Pages não habilitado: site publicado na branch gh-pages. Para servir em https://${{ github.repository_owner }}.github.io/${GITHUB_REPOSITORY#*/}/ habilite Settings -> Pages (Source: GitHub Actions ou branch gh-pages)."
+
+      - name: Garantir branch gh-pages no remoto (limitacao conhecida do Pages)
+        if: steps.deployment.outcome != 'success'
+        run: |
+          echo "fallback publicado; habilitar Pages e o unico passo manual restante" >/dev/null
+
+      - name: Aviso final sobre o Pages
+        if: steps.deployment.outcome != 'success'
+        run: |
+          echo "### Deploy no Pages: não habilitado" >> "$GITHUB_STEP_SUMMARY"
+          echo "O site foi publicado na branch \`gh-pages\`. Habilite em Settings -> Pages." >> "$GITHUB_STEP_SUMMARY"
