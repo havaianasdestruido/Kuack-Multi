@@ -336,6 +336,7 @@ jobs:
           PY
 
       - name: Commitar status/logs na branch do run (o log não é baixável por API)
+        id: commit_status
         continue-on-error: true
         run: |
           set -euo pipefail
@@ -376,6 +377,22 @@ jobs:
             git commit -m "ci: status do run ${{ github.run_id }} (${GITHUB_SHA:0:7})"
             git push
           fi
+          ls -la status | head -8
+
+      - name: Resumo do run (aparece na tela do Actions)
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 tools/compact_log.py --glob "out/*/build.log" \
+            --status-glob "out/status/*.json" --out "$RUNNER_TEMP/summary.md" || true
+          {
+            echo "## Kuack-multi — resultado do build"
+            echo
+            cat "$RUNNER_TEMP/summary.md" 2>/dev/null || echo "(sem logs)"
+            echo
+            echo "Status completos: \`status/<versao>.json\` na branch \`${GITHUB_REF_NAME}\`."
+            echo "Catálogo: https://havaianasdestruido.github.io/Kuack-Multi/"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Montar site/
         env:
