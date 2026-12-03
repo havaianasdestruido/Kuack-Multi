@@ -189,8 +189,10 @@ jobs:
           git -C .cache/kuack checkout -q "$KUACK_SHA"
           ARGS=(--kuack-dir .cache/kuack --work out --shard "$SHARD/$TOTAL"
                 --jobs 2 --retries 1)
-          # saída do run anterior (cache): só recompila fingerprint diferente
-          ARGS+=(--only-changed --previous-status .cache/status)
+          # NÃO usar --only-changed aqui: o artefato é efêmero, então pular
+          # uma versão significa não ter o dist dela para publicar no site.
+          # O design é reconstruir o conjunto inteiro a cada run (job por
+          # versão, isolado). O flag continua em build_set.py para uso local.
           if [ -n "$INPUT_VERSIONS" ]; then
             ARGS+=(--versions "$INPUT_VERSIONS")
           fi
