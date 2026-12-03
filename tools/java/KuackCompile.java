@@ -142,15 +142,30 @@ public final class KuackCompile {
                             + " (use keepTemporaryFiles=true)");
         }
 
+        // os jars do TeaVM ficam em mavenLocal; a lista oficial vem de
+        // TeaVMBinaries, que precisa ser inicializada (senão os File ficam null
+        // e o classpath quebra)
+        Class<?> binaries = Class.forName(
+                "net.lax1dude.eaglercraft.v1_8.buildtools.gui.TeaVMBinaries");
+        binaries.getMethod("loadFromDirectory", File.class)
+                .invoke(null, new File(maven));
+        out.println("[kuack] TeaVMBinaries carregado de " + maven);
+        // o jar do bridge vem da propriedade -Deaglercraft.TeaVMBridge
+        Object bridgeLoaded = binaries.getMethod("tryLoadTeaVMBridge").invoke(null);
+        out.println("[kuack] TeaVMBridge localizado: " + bridgeLoaded);
+
+        File[] compilerCp = (File[]) binaries.getMethod(
+                "getTeaVMCompilerClasspath").invoke(null);
         List<String> cp = new ArrayList<>();
         cp.add(classes.getAbsolutePath());
-        File[] jars = new File(maven).listFiles(
-                (dir, name) -> name.endsWith(".jar"));
-        if (jars == null || jars.length == 0) {
-            throw new IllegalStateException("nenhum jar em mavenLocal=" + maven);
-        }
-        for (File jar : jars) {
+        for (File jar : compilerCp) {
+            if (jar == null) {
+                throw new IllegalStateException(
+                        "TeaVMBinaries devolveu entrada nula (jar não baixado em "
+                                + maven + ")");
+            }
             cp.add(jar.getAbsolutePath());
+            out.println("[kuack] cp: " + jar.getName());
         }
 
         Map<String, Object> options = new HashMap<>();
