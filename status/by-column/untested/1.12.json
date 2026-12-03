@@ -1,0 +1,50 @@
+{
+  "version": "1.12",
+  "column": "untested",
+  "mode": "patched",
+  "reason_code": "OPEN_SOURCE_FRAME",
+  "fingerprint": "abfb18c204d39d78",
+  "reason": "sem fonte Eaglercraft para esta versão; build por payload (só patches compiláveis por equivalência)",
+  "updated_at": "2026-12-03T19:11:25.304711+00:00",
+  "build": "fail",
+  "published": false,
+  "smoke": "skipped",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47181632692",
+  "page": null,
+  "log": "logs/1.12.log",
+  "inputs": {
+    "version_source": "mojang-manifest",
+    "mappings": {
+      "mode": "mcp",
+      "rev": "34",
+      "source": null,
+      "ok": false,
+      "reason": "sem zip do MCP (montagem a partir de client.jar/mapeamentos em build_inputs.py)"
+    },
+    "client_sha1": "909823f9c467f9934687f136bc95a667a0d19d7f",
+    "java_version": null,
+    "frame": null,
+    "attempts": 5
+  },
+  "packs": [
+    {
+      "name": "Nitro 8x",
+      "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+      "action": "include",
+      "reason": ""
+    },
+    {
+      "name": "Xray_1.8",
+      "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+      "action": "omit",
+      "reason": "pack declarado para 1.8.x"
+    },
+    {
+      "name": "1994 Retro",
+      "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+      "action": "include",
+      "reason": ""
+    }
+  ],
+  "detail": "modo patched: aplicação por equivalência ainda não implementada para 1.12 (fonte frame ausente); patches disponíveis em patches/"
+}

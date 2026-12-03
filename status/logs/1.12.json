@@ -1,0 +1,7 @@
+# Relatório do gate/build
+
+- **1.12**: build=fail publicado=False smoke=skipped — modo patched: aplicação por equivalência ainda não implementada para 1.12 (fonte frame ausente); patches disponíveis em patches/
+
+## out/1.12/build.log
+```
+```

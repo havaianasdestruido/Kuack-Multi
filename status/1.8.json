@@ -1,0 +1,476 @@
+{
+  "version": "1.8",
+  "column": "untested",
+  "mode": "full",
+  "reason_code": "READY",
+  "fingerprint": "c52ad42c97bf30fb",
+  "reason": "camada de navegador oficial disponível",
+  "updated_at": "2026-12-03T19:10:09.233944+00:00",
+  "build": "ok",
+  "published": true,
+  "smoke": "pass",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47181632692",
+  "page": "https://havaianasdestruido.github.io/Kuack-Multi/1.8/",
+  "log": "logs/1.8.log",
+  "inputs": {
+    "version_source": "mojang-manifest",
+    "mappings": {
+      "mode": "mcp",
+      "rev": "22",
+      "source": "9.18",
+      "ok": true,
+      "reason": ""
+    },
+    "client_sha1": "d722504db9de2b47f46cc592b8528446272ae648",
+    "java_version": null,
+    "frame": {
+      "ok": true,
+      "detail": "clone oficial de https://github.com/3kh0/eaglercraft-1.8",
+      "state": "official"
+    },
+    "attempts": 6
+  },
+  "packs": [
+    {
+      "name": "Nitro 8x",
+      "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+      "action": "include",
+      "reason": ""
+    },
+    {
+      "name": "Xray_1.8",
+      "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+      "action": "include",
+      "reason": ""
+    },
+    {
+      "name": "1994 Retro",
+      "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+      "action": "include",
+      "reason": ""
+    }
+  ],
+  "kuack_sha": "46111d76ad9fb50b590e5af524f0557ba5c18ea5",
+  "import": {
+    "ok": true,
+    "detail": "import 4cb71c5..a9dae04 (30.6 MB de diff)"
+  },
+  "patches": {
+    "adicoes": {
+      "status": "applied",
+      "files": {
+        "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiNetworkSettingsButton.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenBackupWorldSelection.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenCreateWorldSelection.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenLANConnect.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiGameOver.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        }
+      },
+      "applied": 24,
+      "adapted": 0,
+      "skipped": 0
+    },
+    "performance": {
+      "status": "applied",
+      "files": {
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/minecraft/ChunkUpdateManager.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/vector/Matrix4f.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/block/BlockNote.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/block/BlockRedstoneTorch.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiUtilRenderComponents.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/multiplayer/ChunkProviderClient.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/particle/EffectRenderer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/particle/EntityFX.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/BlockModelRenderer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/EntityRenderer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/RenderGlobal.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/ViewFrustum.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/chunk/RenderChunk.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/entity/RenderGuardian.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/texture/Stitcher.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityBeaconRenderer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearest.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/entity/ai/EntityAIFindEntityNearestPlayer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/entity/ai/EntityAINearestAttackableTarget.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/entity/ai/EntityAITasks.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/entity/monster/EntityEnderman.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/entity/player/EntityPlayerMP.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/profiler/Profiler.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/server/management/PlayerManager.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/util/ClassInheritanceMultiMap.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/util/LongHashMap.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/util/MathHelper.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/world/World.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/world/WorldServer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/world/biome/BiomeCache.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/world/chunk/Chunk.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/world/gen/ChunkProviderServer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        }
+      },
+      "applied": 32,
+      "adapted": 0,
+      "skipped": 0
+    },
+    "rendering": {
+      "status": "applied",
+      "files": {
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/InstancedFontRenderer.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/texture/GeneratedGammaTables.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/texture/TextureUtil.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        }
+      },
+      "applied": 4,
+      "adapted": 0,
+      "skipped": 0
+    },
+    "presets": {
+      "status": "applied",
+      "files": {
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/PerformancePresets.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/ext/deferred/EaglerDeferredPipeline.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiMainMenu.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/settings/GameSettings.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        }
+      },
+      "applied": 8,
+      "adapted": 0,
+      "skipped": 0
+    },
+    "input": {
+      "status": "applied",
+      "files": {
+        "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/Display.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/Gamepad.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/Keyboard.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/Mouse.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/Minecraft.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiControls.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiKeyBindingList.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        }
+      },
+      "applied": 9,
+      "adapted": 0,
+      "skipped": 0
+    },
+    "network": {
+      "status": "applied",
+      "files": {
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/socket/ConnectionHandshake.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/SingleplayerServerController.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/main/java/net/minecraft/client/gui/GuiOptions.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/minecraft/server/management/ServerConfigurationManager.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        }
+      },
+      "applied": 8,
+      "adapted": 0,
+      "skipped": 0
+    },
+    "i18n": {
+      "status": "applied",
+      "files": {
+        "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/lwjgl/DesktopClientConfigAdapter.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        },
+        "sources/main/java/net/lax1dude/eaglercraft/v1_8/internal/SystemLanguage.java": {
+          "status": "applied",
+          "detail": "arquivo novo (conteúdo do diff)"
+        },
+        "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/TeaVMClientConfigAdapter.java": {
+          "status": "applied",
+          "detail": "git apply --recount (fuzz)"
+        }
+      },
+      "applied": 3,
+      "adapted": 0,
+      "skipped": 0
+    }
+  },
+  "assets": {
+    "checked": 104,
+    "missing": 0,
+    "hash_mismatch": 0,
+    "ok": 104
+  },
+  "detail": "dist/ completo (index.html, classes.js, assets.epk, lang/)",
+  "smoke_detail": "tela de título renderizada (canvas+WebGL, classes.js e assets.epk 200)"
+}

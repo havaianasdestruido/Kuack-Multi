@@ -1,0 +1,22 @@
+# Relatório do gate/build
+
+- **1.8**: build=ok publicado=True smoke=pass — dist/ completo (index.html, classes.js, assets.epk, lang/)
+
+## out/1.8/build.log
+```
+[kuack] [stdout] Setting og:image <link> href to "favicon.png"
+[kuack] [stdout] Setting favicon <link> href to "favicon.png", MIME type "image/png" in index.html
+[kuack] [stdout] 
+[kuack] [stdout] 
+[kuack] [stdout] Running EPKCompiler on assets...
+[kuack] [stdout] 
+[kuack] [stdout] Running EPKCompiler on languages.zip...
+[kuack] [stdout] 
+[kuack] [stdout] Creating languages directory...
+[kuack] [stdout] 
+[kuack] [stdout] Releasing external ClassLoader(s)...
+[kuack] [stdout] 
+[kuack] [stdout] 
+[kuack] [stdout] Client build successful! Check the output directory for your files
+[kuack] ===== fim =====
+```

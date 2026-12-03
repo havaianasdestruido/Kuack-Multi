@@ -5,11 +5,11 @@
   "reason_code": "PROBE_FRAME",
   "fingerprint": "2f0ccd919d7fb519",
   "reason": "camada de navegador a confirmar disponível",
-  "updated_at": "2026-12-03T19:00:55.930836+00:00",
-  "build": "fail",
+  "updated_at": "2026-12-03T19:10:06.216641+00:00",
+  "build": "unsupported",
   "published": false,
   "smoke": "skipped",
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47178056359",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47181632692",
   "page": null,
   "log": "logs/1.5.2.log",
   "inputs": {
@@ -46,6 +46,6 @@
       "reason": ""
     }
   ],
-  "kuack_sha": "08589798161c1bc58158de107ef5f5c878246e96",
-  "detail": "frame Eaglercraft não disponível (sem tentativa registrada); veja o log"
+  "kuack_sha": "46111d76ad9fb50b590e5af524f0557ba5c18ea5",
+  "detail": "camada de navegador não suportada para 1.5.2 (estado: unverified)"
 }
