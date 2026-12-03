@@ -359,8 +359,7 @@ jobs:
           set -euo pipefail
           git config user.name "kuack-multi-bot"
           git config user.email "kuack-multi-bot@users.noreply.github.com"
-          rm -rf status/logs
-          mkdir -p status
+          mkdir -p status/logs
           # status: limite de 20 arquivos por diretório no GitHub Pages
           python3 - <<'PY'
           import json, os, shutil

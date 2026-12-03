@@ -174,8 +174,12 @@ def main():
         kept = []
         for v in pending:
             prev = load(os.path.join(prev_dir, "%s.json" % v), {}) or {}
+            # "ok" só conta como estável se o smoke já passou: build sem
+            # smoke (skipped) continua sendo reexecutado até o teste rodar
+            stable = prev.get("build") == "unsupported" or (
+                prev.get("build") == "ok" and prev.get("smoke") == "pass")
             if prev.get("fingerprint") == entries[v].get("fingerprint") \
-                    and prev.get("build") in ("ok", "unsupported"):
+                    and stable:
                 print("[set] %s: fingerprint igual e build %s; pulando"
                       % (v, prev.get("build")))
                 continue
