@@ -242,6 +242,13 @@ jobs:
     if: always() && needs.gate.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # contents: write é preciso porque o GITHUB_TOKEN herda o nível do
+    # workflow; sem isso o commit de status/logs leva 403 (o log de job não é
+    # baixável por API, então o status precisa ir para a branch).
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -375,7 +382,13 @@ jobs:
             echo "nada a commitar"
           else
             git commit -m "ci: status do run ${{ github.run_id }} (${GITHUB_SHA:0:7})"
-            git push
+            for attempt in 1 2 3; do
+              if git push; then break; fi
+              echo "push falhou (tentativa $attempt); sincronizando e tentando de novo"
+              git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+              sleep $((attempt * 5))
+            done
+            git log --oneline -1
           fi
           ls -la status | head -8
           echo "commit=$(git rev-parse --short HEAD) branch=$(git rev-parse --abbrev-ref HEAD)"
