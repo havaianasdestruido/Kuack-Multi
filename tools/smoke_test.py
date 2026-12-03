@@ -64,7 +64,8 @@ def write(path, data):
         fh.write("\n")
 
 
-def attempt(directory, timeout_ms, screenshot):
+def attempt(directory, timeout_ms, screenshot, title_text=None,
+            require_title=False):
     """Uma tentativa. Retorna dict com smoke/detail/checks."""
     result = {"checks": {}, "console": [], "dialogs": []}
     try:
@@ -140,6 +141,10 @@ def attempt(directory, timeout_ms, screenshot):
             "title": state.get("title", ""),
             "http_errors": responses.get("_erros", []),
             "no_dialogs": not result["dialogs"],
+            # informativo: o título muda depois do carregamento, então não
+            # reprova por padrão (só com smoke_require_title na política)
+            "title_match": bool(title_text) and title_text.lower() in
+            str(state.get("title", "")).lower(),
         }
         fatal = [c["text"] for c in result["console"]
                  if c["type"] in ("error", "pageerror")
@@ -162,6 +167,11 @@ def attempt(directory, timeout_ms, screenshot):
             result.update(smoke="fail",
                           detail="erros fatais no console: %s"
                                  % "; ".join(fatal[:3])[:300])
+        elif require_title and title_text and title_text.lower() not in \
+                str(result["checks"].get("title", "")).lower():
+            result.update(smoke="fail",
+                          detail="título da página não contém %r: %r"
+                                 % (title_text, result["checks"].get("title")))
         elif not result["checks"]["loader_gone"]:
             result.update(smoke="fail",
                           detail="tela de carregamento não saiu em %d ms"
@@ -185,6 +195,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--timeout-ms", type=int, default=120000)
     ap.add_argument("--retries", type=int, default=1)
+    ap.add_argument("--title-text", default=None,
+                    help="texto que o título da página deve conter (informativo)")
+    ap.add_argument("--require-title", action="store_true",
+                    help="reprova se o título não contiver --title-text")
     ap.add_argument("--screenshot", default=None)
     args = ap.parse_args()
 
@@ -198,7 +212,8 @@ def main():
         return 0
 
     for attempt_no in range(args.retries + 1):
-        result = attempt(args.dir, args.timeout_ms, args.screenshot)
+        result = attempt(args.dir, args.timeout_ms, args.screenshot,
+                         args.title_text, args.require_title)
         result["attempt"] = attempt_no + 1
         result["duration_s"] = round(time.time() - started, 1)
         result["checked_at"] = datetime.now(timezone.utc).isoformat()

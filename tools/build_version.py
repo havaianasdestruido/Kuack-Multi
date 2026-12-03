@@ -268,8 +268,9 @@ def smoke(dist, status, policy):
         [sys.executable, os.path.join(HERE, "smoke_test.py"),
          "--dir", os.path.abspath(dist), "--out", out,
          "--timeout-ms", str(policy.get("smoke_timeout_ms", 120000)),
-         "--title-text", policy.get("smoke_title_text", "Kuack"),
-         "--retries", str(policy.get("smoke_retries", 1))],
+         "--title-text", str(policy.get("smoke_title_text", "Kuack")),
+         "--retries", str(policy.get("smoke_retries", 1))] + (
+        ["--require-title"] if policy.get("smoke_require_title") else []),
         capture_output=True, text=True)
     # a saída do smoke vai para o log: sem isso uma falha de infraestrutura
     # (import, Playwright ausente) aparece como "skipped" sem motivo
