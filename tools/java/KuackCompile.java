@@ -25,6 +25,25 @@ public final class KuackCompile {
         System.out.println("[kuack] wrapper de diagnóstico ativo; alvo: " + TARGET);
         System.out.println("[kuack] heap máximo: "
                 + (Runtime.getRuntime().maxMemory() / (1024 * 1024)) + " MB");
+        // o BuildTools imprime o erro de verdade em stderr; se o harness do
+        // Actions não propagar stderr para o log, duplicamos em stdout
+        final java.io.PrintStream originalErr = System.err;
+        System.setErr(new java.io.PrintStream(new java.io.OutputStream() {
+            private final StringBuilder line = new StringBuilder();
+
+            @Override
+            public synchronized void write(int b) {
+                originalErr.write(b);
+                originalErr.flush();
+                if (b == '\n') {
+                    System.out.print("[stderr] " + line);
+                    System.out.flush();
+                    line.setLength(0);
+                } else {
+                    line.append((char) b);
+                }
+            }
+        }, true));
         try {
             Class<?> cls = Class.forName(TARGET);
             Method main = cls.getMethod("main", String[].class);
