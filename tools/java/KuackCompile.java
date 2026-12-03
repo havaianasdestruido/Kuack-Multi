@@ -194,6 +194,8 @@ public final class KuackCompile {
         for (Throwable t = cause; t != null && depth < 10; t = t.getCause(), depth++) {
             out.println("[kuack] causa nível " + depth + ": "
                     + t.getClass().getName() + ": " + t.getMessage());
+            out.println("[kuack] CAUSA: " + t.getClass().getName()
+                    + " -> " + t.getMessage());
             for (StackTraceElement el : t.getStackTrace()) {
                 out.println("[kuack]     at " + el);
             }

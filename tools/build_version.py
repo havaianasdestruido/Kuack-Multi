@@ -199,7 +199,8 @@ def compile_client(tree, inputs, dist, status, log):
         else:
             log.write("[build] AVISO: wrapper não compilou; usando a main original\n")
     # -Xmx4g: o TeaVM (ADVANCED) estoura o heap padrão em vários cenários
-    proc = run(["java", "-Xmx4g",
+    heap = os.environ.get("KUACK_JAVA_HEAP", "6g")
+    proc = run(["java", "-Xmx" + heap,
                 "-Deaglercraft.TeaVMBridge=" + os.path.join(
                     tree, "buildtools", "TeaVMBridge.jar"),
                 "-cp", cp, main_class,
@@ -224,15 +225,14 @@ def compile_client(tree, inputs, dist, status, log):
         if "Failed to run TeaVM" in output and main_class == "KuackCompile":
             log.write("\n[build] BuildTools falhou na etapa TeaVM; refazendo "
                       "só o TeaVM para obter a causa real\n")
-            diag = run(["java", "-Xmx4g",
+            diag = run(["java", "-Xmx" + heap,
                         "-Deaglercraft.TeaVMBridge=" + os.path.join(
                             tree, "buildtools", "TeaVMBridge.jar"),
                         "-cp", cp, "KuackCompile", "--teavm", config_path],
                        log=log)
-            extra = [ln.strip() for ln in
+            extra = [ln.strip().replace("[kuack] ", "") for ln in
                      ((diag.stdout or "") + (diag.stderr or "")).splitlines()
-                     if "causa nível" in ln or "Exception" in ln
-                     or "Error" in ln]
+                     if "CAUSA:" in ln or "causa nível" in ln]
             if extra:
                 detail = "TeaVM: %s" % " | ".join(dict.fromkeys(extra[::-1]))[:600]
         return False, "BuildTools falhou: %s" % detail

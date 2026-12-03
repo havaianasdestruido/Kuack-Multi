@@ -120,6 +120,8 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       PAGES_URL: https://havaianasdestruido.github.io/Kuack-Multi
       KUACK_PUBLISH_DIR: ${{ github.workspace }}/publish
+      # o TeaVM ADVANCED estoura 4 GB; 6 GB é o que cabe num runner padrão
+      KUACK_JAVA_HEAP: ${{ vars.KUACK_JAVA_HEAP || '6g' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -132,6 +134,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Garantir ffmpeg (o BuildTools empacota áudio com ele)
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -n 1
 
       - name: Baixar patches do run (read-only, sem estado compartilhado)
         uses: actions/download-artifact@v4
