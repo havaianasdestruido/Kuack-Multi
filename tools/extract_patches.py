@@ -142,6 +142,24 @@ FILE_THEMES = {
     "sources/main/java/net/minecraft/client/renderer/texture/GeneratedGammaTables.java": "rendering",
     "sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java": "rendering",
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/InstancedFontRenderer.java": "rendering",
+    # ---- analytics: eventos GA4 (Google Analytics) via GTM ----
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java": "analytics",
+    "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "analytics",
+    "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "analytics",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiNetworkSettingsButton.java": "analytics",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenBackupWorldSelection.java": "analytics",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java": "analytics",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenCreateWorldSelection.java": "analytics",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java": "analytics",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenLANConnect.java": "analytics",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java": "analytics",
+    "sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java": "analytics",
+    "sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java": "analytics",
+    "sources/main/java/net/minecraft/client/gui/GuiGameOver.java": "analytics",
+    "sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java": "analytics",
+    "sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java": "analytics",
+    "sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java": "analytics",
+    "sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java": "analytics",
     # ---- adicoes: arquivos novos e hooks de plataforma ----
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java": "adicoes",
@@ -152,7 +170,8 @@ FILE_THEMES = {
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
 }
 
-THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
+THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering",
+          "analytics", "adicoes"]
 
 THEME_INFO = {
     "performance": {
@@ -270,6 +289,27 @@ THEME_INFO = {
             "Genérico para o pipeline de textura pré-1.13 (1.8–1.12). Em 1.13+ "
             "o sistema de atlas/texturas mudou (flattening); portar por "
             "equivalência ou pular com motivo."
+        ),
+        "mixed": "",
+    },
+    "analytics": {
+        "title": "Analytics (GA4 / GTM)",
+        "desc": (
+            "Eventos de uso enviados ao Google Analytics 4 pelo container do "
+            "Google Tag Manager: `GoogleAnalytics.logEvent` (com sanitização de "
+            "nomes/valores), a ponte por plataforma `PlatformAnalytics` "
+            "(TeaVM envia via `dataLayer`; desktop é no-op) e as chamadas nos "
+            "menus (`GuiMultiplayer`, `GuiSelectWorld`, `GuiCreateWorld`, "
+            "`GuiRenameWorld`, `GuiIngameMenu`, `GuiGameOver`, `EntityPlayerSP` "
+            "e as telas `sp/gui` do Eaglercraft)."
+        ),
+        "portability": (
+            "Os `logEvent` em `net.minecraft` são genéricos, mas dependem de "
+            "`GoogleAnalytics` e `PlatformAnalytics`, que são classes novas da "
+            "camada Eaglercraft 1.8: em outra versão só portam junto com esses "
+            "arquivos (e com o GTM no `index.html`). Tema isolado justamente "
+            "para permitir desligar o analytics por versão "
+            "(`overrides/<versao>/manifest.json` → `skip`)."
         ),
         "mixed": "",
     },
