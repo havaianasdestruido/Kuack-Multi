@@ -1,6 +1,6 @@
 # Relatório do gate/build
 
-- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: TeaVM: CAUSA: java.lang.NullPointerException -> Cannot invoke "java.io.File.toURI()" because "<local1>[<local3>]" is null | causa nível 0: java.lang.NullPointerException: Cannot inv
+- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: TeaVM: CAUSA: java.lang.ClassNotFoundException -> org.teavm.tooling.builder.BuildException | causa nível 2: java.lang.ClassNotFoundException: org.teavm.tooling.builder.BuildExceptio
 
 ## out/1.8.8/build.log
 ```
