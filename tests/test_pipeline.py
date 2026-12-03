@@ -214,3 +214,27 @@ class AssembleSiteTests(unittest.TestCase):
             cwd=repo, check=True, capture_output=True, text=True)
         self.assertTrue((out / "1.8.8" / "classes.js").is_file())
         self.assertTrue((out / "1.8.8" / "index.html").is_file())
+
+
+class GtagTests(unittest.TestCase):
+    def test_inject_gtag_troca_placeholder(self):
+        import io
+        import tempfile
+        from pathlib import Path
+        import build_version
+
+        dist = Path(tempfile.mkdtemp())
+        (dist / "index.html").write_text(
+            "<script>gtag('config', '{{GTAG}}')</script>", encoding="utf-8")
+        old = os.environ.get("GTAG")
+        os.environ["GTAG"] = "G-TEST123"
+        try:
+            n = build_version.inject_gtag(str(dist), io.StringIO())
+        finally:
+            if old is None:
+                os.environ.pop("GTAG", None)
+            else:
+                os.environ["GTAG"] = old
+        self.assertEqual(n, 1)
+        self.assertIn("G-TEST123", (dist / "index.html").read_text())
+        self.assertNotIn("{{GTAG}}", (dist / "index.html").read_text())

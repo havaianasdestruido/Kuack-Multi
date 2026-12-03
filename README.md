@@ -139,7 +139,8 @@ HEAD do Kuack-1.8 com `meta/last_sha.txt` e só roda se mudou.
 | Nome | Onde | Para que |
 |---|---|---|
 | `MULTI_DISPATCH_TOKEN` | secret no **Kuack-1.8** | gatilho instantâneo |
-| `GTM_ID` | variable/secret no **Kuack-multi** | o build do Kuack-1.8 injeta essa variável; sem ela o "Inject GA4 Measurement ID" falha. Sem `GTM_ID` o prepare usa um placeholder inerte `GTM-0000000` |
+| `GTAG` | variable/secret no **Kuack-multi** | Measurement ID do GA4. O `index.html` gerado sai com `{{GTAG}}` e o build troca pelo valor (mesma semântica do passo "Inject GA4 Measurement ID" do Kuack-1.8). Sem `GTAG` o placeholder fica no HTML e nada é medido |
+| `GTM_ID` | variable/secret no **Kuack-multi** | só repassado ao prepare para manter paridade com o Kuack-1.8; sem ele o prepare usa o placeholder inerte `GTM-0000000` |
 | `LAST_SHA` | variable no Kuack-multi | só para forçar/ignorar o `meta/last_sha.txt` |
 | `TEAVM_MAVEN_URL` | variable no Kuack-multi | espelho do Maven (padrão `https://repo1.maven.org/maven2/`) |
 

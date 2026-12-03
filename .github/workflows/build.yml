@@ -181,6 +181,9 @@ jobs:
       - name: Rodar o lote
         env:
           TEAVM_MAVEN_URL: ${{ vars.TEAVM_MAVEN_URL || 'https://repo1.maven.org/maven2/' }}
+          # Measurement ID do GA4: substitui {{GTAG}} no index.html gerado,
+          # exatamente como o passo "Inject GA4 Measurement ID" do Kuack-1.8
+          GTAG: ${{ vars.GTAG || secrets.GTAG }}
         run: |
           set -euo pipefail
           # clone blobs-less: os assets do usuário (packs, lang, index.html) são

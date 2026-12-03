@@ -260,6 +260,40 @@ def compile_client(tree, inputs, dist, status, log):
 SMOKE_NOTES = []
 
 
+def inject_gtag(dist, log):
+    """Troca {{GTAG}} no index.html gerado, igual ao passo do Kuack-1.8.
+
+    A variável é GTAG (Measurement ID GA4). Sem valor, mantém o placeholder —
+    o HTML continua funcionando, só não mede nada.
+    """
+    import re
+    if log is None:
+        import io
+        log = io.StringIO()
+    value = (os.environ.get("GTAG") or "").strip()
+    if not value:
+        log.write("[build] GTAG não definido; index.html mantém o placeholder\n")
+        return 0
+    if not re.fullmatch(r"[A-Za-z0-9_.:-]+", value):
+        log.write("[build] GTAG com caracteres não suportados; placeholder mantido\n")
+        return 0
+    total = 0
+    for name in sorted(os.listdir(dist)):
+        if not name.endswith(".html"):
+            continue
+        path = os.path.join(dist, name)
+        with open(path, encoding="utf-8") as fh:
+            html = fh.read()
+        count = html.count("{{GTAG}}")
+        if count:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(html.replace("{{GTAG}}", value))
+            total += count
+            log.write("[build] GTAG injetado em %s (%d ocorrência(s))\n"
+                      % (name, count))
+    return total
+
+
 def smoke(dist, status, policy):
     if not dist or not os.path.isfile(os.path.join(dist, "index.html")):
         return "skipped", "sem build para testar"
@@ -451,6 +485,9 @@ def main():
         status["build"] = "ok" if ok else "fail"
         status["detail"] = detail
         log.write("[build] compilação: %s (%s)\n" % (status["build"], detail))
+
+        if ok:
+            inject_gtag(dist, log)
 
         if ok and not args.skip_smoke:
             smoke_state, smoke_detail = smoke(dist, status, policy)
