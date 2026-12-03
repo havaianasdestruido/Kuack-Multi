@@ -5,11 +5,11 @@
   "reason_code": "READY",
   "fingerprint": "c52ad42c97bf30fb",
   "reason": "camada de navegador oficial disponível",
-  "updated_at": "2026-12-03T02:51:00.758654+00:00",
+  "updated_at": "2026-12-03T02:59:12.665822+00:00",
   "build": "fail",
   "published": false,
   "smoke": "skipped",
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47022790049",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47023809084",
   "page": null,
   "log": "logs/1.8.8.log",
   "inputs": {
@@ -471,6 +471,5 @@
     "hash_mismatch": 0,
     "ok": 104
   },
-  "detail": "BuildTools falhou: TeaVM: CAUSA: java.lang.ClassNotFoundException -> org.teavm.tooling.builder.BuildException | causa nível 2: java.lang.ClassNotFoundException: org.teavm.tooling.builder.BuildException | CAUSA: java.lang.NoClassDefFoundError -> org/teavm/tooling/builder/BuildException | causa nível 1: java.lang.NoClassDefFoundError: org/teavm/tooling/builder/BuildException | CAUSA: net.lax1dude.eaglercraft.v1_8.buildtools.task.teavm.TeaVMBridge$TeaVMRuntimeException -> Uncaught exception was thrown! | causa nível 0: net.lax1dude.eaglercraft.v1_8.buildtools.task.teavm.TeaVMBridge$TeaVMRuntimeException: Uncaught exceptio",
-  "smoke_detail": "sem Java no runner; compilação não rodou"
+  "detail": "BuildTools falhou: [kuack] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log | [kuack] [stdout] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log | COMPILATION FAILED: Failed to run TeaVM! Check log"
 }
