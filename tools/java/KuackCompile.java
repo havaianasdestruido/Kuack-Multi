@@ -150,6 +150,24 @@ public final class KuackCompile {
         binaries.getMethod("loadFromDirectory", File.class)
                 .invoke(null, new File(maven));
         out.println("[kuack] TeaVMBinaries carregado de " + maven);
+        java.util.zip.ZipFile probe = null;
+        for (File jar : new File(maven).listFiles(
+                (dir, name) -> name.endsWith(".jar"))) {
+            try {
+                probe = new java.util.zip.ZipFile(jar);
+                probe.size();
+                out.println("[kuack] jar ok: " + jar.getName() + " ("
+                        + jar.length() + " bytes, " + probe.size() + " entradas)");
+            } catch (Exception bad) {
+                out.println("[kuack] JAR CORROMPIDO: " + jar.getName() + " ("
+                        + jar.length() + " bytes) -> " + bad);
+            } finally {
+                if (probe != null) {
+                    probe.close();
+                    probe = null;
+                }
+            }
+        }
         // o jar do bridge vem da propriedade -Deaglercraft.TeaVMBridge
         Object bridgeLoaded = binaries.getMethod("tryLoadTeaVMBridge").invoke(null);
         out.println("[kuack] TeaVMBridge localizado: " + bridgeLoaded);

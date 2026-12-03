@@ -225,10 +225,18 @@ def compile_client(tree, inputs, dist, status, log):
         if "Failed to run TeaVM" in output and main_class == "KuackCompile":
             log.write("\n[build] BuildTools falhou na etapa TeaVM; refazendo "
                       "só o TeaVM para obter a causa real\n")
+            # Na re-execução pomos os jars do TeaVM também no classpath do
+            # sistema: o TeaVMBridge cria um URLClassLoader com parent =
+            # system, então com os jars no parent a resolução de classes
+            # (ex.: org.teavm.tooling.builder.BuildException) nunca falha.
+            maven_dir = os.path.join(os.path.dirname(config_dir), "bt-maven")
+            diag_cp = cp + os.pathsep + os.path.join(maven_dir, "*")
+            log.write("[build] mavenLocal=%s (%d jar(s))\n" % (
+                maven_dir, len(glob.glob(os.path.join(maven_dir, "*.jar")))))
             diag = run(["java", "-Xmx" + heap,
                         "-Deaglercraft.TeaVMBridge=" + os.path.join(
                             tree, "buildtools", "TeaVMBridge.jar"),
-                        "-cp", cp, "KuackCompile", "--teavm", config_path],
+                        "-cp", diag_cp, "KuackCompile", "--teavm", config_path],
                        log=log)
             extra = [ln.strip().replace("[kuack] ", "") for ln in
                      ((diag.stdout or "") + (diag.stderr or "")).splitlines()
