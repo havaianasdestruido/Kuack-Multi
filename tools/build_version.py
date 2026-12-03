@@ -391,6 +391,10 @@ def main():
             "attempts": len(inputs_data.get("attempts") or []),
         }
         status["packs"] = entry.get("packs", [])
+        for attempt in (inputs_data.get("attempts") or []):
+            log.write("[inputs] %s %s ok=%s %s\n" % (
+                attempt.get("step"), attempt.get("source") or attempt.get("url"),
+                attempt.get("ok"), attempt.get("reason") or ""))
 
         if entry.get("mode", "none") == "none":
             status["build"] = "unsupported"
@@ -433,10 +437,27 @@ def main():
         if not os.path.isdir(frame_src):
             attempts = (inputs_data.get("attempts") or [])
             frame_attempts = [a for a in attempts if a.get("step") == "frame"]
-            status["detail"] = (
-                "frame Eaglercraft não disponível (%s); veja o log"
-                % ("; ".join("%s: %s" % (a.get("source"), a.get("reason"))
-                             for a in frame_attempts) or "sem tentativa registrada"))
+            state = ((entry.get("frame") or {}).get("state")
+                     or (inputs_data.get("frame") or {}).get("state"))
+            detail = "; ".join(
+                "%s: %s" % (a.get("source"), a.get("reason") or "baixado")
+                for a in frame_attempts) or "sem tentativa registrada"
+            if state in ("missing", "unverified") and not any(
+                    a.get("ok") for a in frame_attempts):
+                # não é falha de build: não existe camada de navegador para
+                # esta versão. A versão fica "não suportada", sem bloquear
+                # as outras e sem poluir de vermelho o catálogo.
+                status["build"] = "unsupported"
+                status["reason_code"] = (entry.get("reason_code")
+                                         or "FRAME_MISSING")
+                status["detail"] = ("camada de navegador não suportada para %s "
+                                    "(estado: %s)" % (version, state))
+                log.write("[build] %s\n" % status["detail"])
+                log.write("[build] tentativas de frame: %s\n" % detail)
+                finish(args.status, status, log_path)
+                return 0
+            status["detail"] = ("frame Eaglercraft não disponível (%s); "
+                               "veja o log" % detail)
             log.write("[build] %s\n" % status["detail"])
             finish(args.status, status, log_path)
             return 0

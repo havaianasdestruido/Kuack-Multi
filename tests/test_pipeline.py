@@ -238,3 +238,13 @@ class GtagTests(unittest.TestCase):
         self.assertEqual(n, 1)
         self.assertIn("G-TEST123", (dist / "index.html").read_text())
         self.assertNotIn("{{GTAG}}", (dist / "index.html").read_text())
+
+
+class UnsupportedTests(unittest.TestCase):
+    def test_sem_frame_e_unsupported_nao_fail(self):
+        """Versão sem camada Eaglercraft não é falha de build (Fase 1)."""
+        src = open(os.path.join(ROOT, "tools", "build_version.py"),
+                   encoding="utf-8").read()
+        self.assertIn('status["build"] = "unsupported"', src)
+        marker = "camada de navegador não suportada para %s"
+        self.assertIn(marker, src)
