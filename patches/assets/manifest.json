@@ -1,10 +1,25 @@
 {
-  "generated_at": "2026-12-02T13:53:30.159026+00:00",
-  "kuack_sha": "0a513f633b4510509bb5d2dbff30ff9f991f9b2b",
+  "generated_at": "2026-12-03T00:50:58.684982+00:00",
+  "kuack_sha": "b9ec5e7f3482a99ed0356ea02a482569d585c8e6",
   "baseline_mc": "a9dae04f6d88edaaa6c3a33443151b8c11fe9609",
   "baseline_eagler": "4cb71c5033b9e42245963464976aaa9a799703b4",
   "note": "Binários (packs .zip, .png, .mdl) NÃO são commitados: são buscados do checkout do Kuack-1.8 em tempo de build. assets.patch contém só os arquivos texto incluídos.",
   "included": [
+    {
+      "path": "sources/resources/SignedClientTemplate.txt",
+      "status": "M",
+      "old_path": null,
+      "last_commit": "58292406f36e4ba58f10c46556e468b985f9d05c",
+      "last_commit_subject": "Add Google Tag Manager tag to all HTML pages including offline clients",
+      "is_minecraft_asset": false,
+      "is_recompression": false,
+      "is_text": true,
+      "action": "include",
+      "reason": "",
+      "size_before": 8272,
+      "size_after": 8494,
+      "sha256": "b872cc2d1a23588939898000c0074db587cad62d6a619dc6b9b22326e0187933"
+    },
     {
       "path": "sources/resources/assets/eagler/CREDITS.txt",
       "status": "M",
@@ -396,19 +411,49 @@
       "sha256": "1edd92ec88f2d7d8dc6d0a7dffe90e945bc533a50bae9a62c0de5fedb6875664"
     },
     {
+      "path": "sources/setup/workspace_template/javascript/OfflineDownloadTemplate.txt",
+      "status": "M",
+      "old_path": null,
+      "last_commit": "58292406f36e4ba58f10c46556e468b985f9d05c",
+      "last_commit_subject": "Add Google Tag Manager tag to all HTML pages including offline clients",
+      "is_minecraft_asset": false,
+      "is_recompression": false,
+      "is_text": true,
+      "action": "include",
+      "reason": "",
+      "size_before": 4953,
+      "size_after": 5175,
+      "sha256": "18ba6914ac035df720a2fd59cb45c47a9ea4ba9402193e3cd24b1878a21e8e9a"
+    },
+    {
+      "path": "sources/setup/workspace_template/javascript/SignedClientTemplate.txt",
+      "status": "M",
+      "old_path": null,
+      "last_commit": "58292406f36e4ba58f10c46556e468b985f9d05c",
+      "last_commit_subject": "Add Google Tag Manager tag to all HTML pages including offline clients",
+      "is_minecraft_asset": false,
+      "is_recompression": false,
+      "is_text": true,
+      "action": "include",
+      "reason": "",
+      "size_before": 8272,
+      "size_after": 8494,
+      "sha256": "b872cc2d1a23588939898000c0074db587cad62d6a619dc6b9b22326e0187933"
+    },
+    {
       "path": "sources/setup/workspace_template/javascript/index.html",
       "status": "M",
       "old_path": null,
-      "last_commit": "9d4257c066c8e9f964a414d1a0174147000b735b",
-      "last_commit_subject": "Update HTML page titles to Kuack 1.8",
+      "last_commit": "58292406f36e4ba58f10c46556e468b985f9d05c",
+      "last_commit_subject": "Add Google Tag Manager tag to all HTML pages including offline clients",
       "is_minecraft_asset": false,
       "is_recompression": false,
       "is_text": true,
       "action": "include",
       "reason": "",
       "size_before": 2000,
-      "size_after": 1986,
-      "sha256": "4c698faa9e5d9f278019f74e6a69b8c73c7c3cfd9bf3c86df7c2b1930844e7f2"
+      "size_after": 2220,
+      "sha256": "4f4355bbdab6ce443130f403fcea1ff44b96ddf71f5204c93254aa3b378c421b"
     },
     {
       "path": "sources/setup/workspace_template/javascript/lang/af_ZA.lang",
@@ -1254,16 +1299,16 @@
       "path": "sources/setup/workspace_template/javascript/lang/pt_BR.lang",
       "status": "M",
       "old_path": null,
-      "last_commit": "7c3da2a6e4a273e6cc4da93cd7d374f1951c716d",
-      "last_commit_subject": "Translate gamepad options in shipped languages",
+      "last_commit": "7d95b87b41534306f9ecc207120ed8e1e1744187",
+      "last_commit_subject": "Add missing pt_BR translations for new strings",
       "is_minecraft_asset": false,
       "is_recompression": false,
       "is_text": true,
       "action": "include",
       "reason": "",
       "size_before": 124210,
-      "size_after": 124641,
-      "sha256": "316b6e7b24f5aac4420471136ddfc505a4ee0e1c7a1e276fe4c368cea4e4aa02"
+      "size_after": 157766,
+      "sha256": "9e79ee613574168c80bb39f0562480a671fc92210778bece82814c2bd588e58e"
     },
     {
       "path": "sources/setup/workspace_template/javascript/lang/pt_PT.lang",
