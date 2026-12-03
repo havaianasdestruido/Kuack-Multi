@@ -118,7 +118,11 @@ def main():
     published = []
     for version in versions_meta:
         status = load(os.path.join(args.status_dir, "%s.json" % version), {}) or {}
-        dist = os.path.join(args.work, version)
+        # o lote publica o dist em out/<v>/dist (manifest) e o build local
+        # escreve direto em out/<v>; aceita os dois
+        dist = os.path.join(args.work, version, "dist")
+        if not os.path.isfile(os.path.join(dist, "index.html")):
+            dist = os.path.join(args.work, version)
         if status.get("build") == "ok" and status.get("published") \
                 and os.path.isfile(os.path.join(dist, "index.html")):
             copy_build(dist, os.path.join(args.out, version))

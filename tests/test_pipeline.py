@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -180,3 +181,36 @@ class AssembleTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AssembleSiteTests(unittest.TestCase):
+    def test_assemble_encontra_dist_no_layout_do_lote(self):
+        """O lote publica out/<v>/dist; o site tem que achar a build ali."""
+        import subprocess
+        from pathlib import Path
+
+        tmp_path = Path(tempfile.mkdtemp())
+        work = tmp_path / "out"
+        dist = work / "1.8.8" / "dist"
+        dist.mkdir(parents=True)
+        (dist / "index.html").write_text("<html>x</html>", encoding="utf-8")
+        (dist / "classes.js").write_text("//js", encoding="utf-8")
+        (dist / "assets.epk").write_text("epk", encoding="utf-8")
+        (dist / "lang").mkdir()
+        status_dir = work / "status"
+        status_dir.mkdir()
+        (status_dir / "1.8.8.json").write_text(
+            '{"version": "1.8.8", "build": "ok", "published": true}',
+            encoding="utf-8")
+
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        out = tmp_path / "site"
+        subprocess.run(
+            [sys.executable, os.path.join(repo, "tools", "assemble_site.py"),
+             "--work", str(work), "--status-dir", str(status_dir),
+             "--out", str(out),
+             "--versions", os.path.join(repo, "meta", "versions.json"),
+             "--plan", os.path.join(repo, "meta", "plan.json")],
+            cwd=repo, check=True, capture_output=True, text=True)
+        self.assertTrue((out / "1.8.8" / "classes.js").is_file())
+        self.assertTrue((out / "1.8.8" / "index.html").is_file())
