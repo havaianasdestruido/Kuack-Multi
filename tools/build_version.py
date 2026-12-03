@@ -268,6 +268,7 @@ def main():
             "column": entry.get("column", "untested"),
             "mode": entry.get("mode", "none"),
             "reason_code": entry.get("reason_code"),
+            "fingerprint": entry.get("fingerprint"),
             "reason": entry.get("reason"),
             "updated_at": datetime.now(timezone.utc).isoformat(),
             "build": "fail",

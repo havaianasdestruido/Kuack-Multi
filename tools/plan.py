@@ -145,6 +145,7 @@ def main():
     policy = load(args.policy)
     order = policy.get("build_order", [])
 
+    import hashlib
     plan = {"generated_at": datetime.now(timezone.utc).isoformat(),
             "source": "tools/plan.py", "versions": {}}
     counts = {"full": 0, "patched": 0, "none": 0}
@@ -173,6 +174,13 @@ def main():
             "packs": plan_packs(version, policy.get("assets", {})),
             "priority": order.index(version) if version in order else 900,
         }
+        # fingerprint do que afeta o build desta versão: se nada mudou desde o
+        # último sync, o build não recompila (economia no Actions). Mudou
+        # patches/inputs/mode/packs -> fingerprint muda -> recompila.
+        fingerprint = hashlib.sha256(json.dumps(
+            {"mode": mode, "frame": frame, "mappings": mp,
+             "packs": entry["packs"]}, sort_keys=True).encode()).hexdigest()[:16]
+        entry["fingerprint"] = fingerprint
         plan["versions"][version] = entry
         counts[mode] += 1
 

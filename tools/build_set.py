@@ -137,6 +137,10 @@ def main():
     ap.add_argument("--skip-inputs", action="store_true")
     ap.add_argument("--skip-smoke", action="store_true")
     ap.add_argument("--prepare-only", action="store_true")
+    ap.add_argument("--only-changed", action="store_true",
+                    help="pula versões cujo status já está no fingerprint atual")
+    ap.add_argument("--previous-status", default="",
+                    help="diretório com status do run anterior (cache)")
     ap.add_argument("--frame-dir", default=None,
                     help="frame local (teste offline; em CI vem do fetch)")
     args = ap.parse_args()
@@ -164,6 +168,19 @@ def main():
         if args.include_unsupported:
             pending = list(entries)
         pending.sort(key=lambda v: (entries[v].get("priority", 900), v))
+
+    if args.only_changed and args.previous_status:
+        prev_dir = args.previous_status
+        kept = []
+        for v in pending:
+            prev = load(os.path.join(prev_dir, "%s.json" % v), {}) or {}
+            if prev.get("fingerprint") == entries[v].get("fingerprint") \
+                    and prev.get("build") in ("ok", "unsupported"):
+                print("[set] %s: fingerprint igual e build %s; pulando"
+                      % (v, prev.get("build")))
+                continue
+            kept.append(v)
+        pending = kept
 
     if args.shard:
         n, k = (int(x) for x in args.shard.split("/"))

@@ -73,6 +73,22 @@ jobs:
           set -euo pipefail
           python3 tools/prepare_kuack.py --kuack-ref "$SHA" \
             --work .cache --out patches
+      - name: Compactar logs do gate (relatório curto)
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 tools/compact_log.py --glob "out/*/build.log" \
+            --status-glob "out/status/*.json" \
+            --out "$RUNNER_TEMP/gate-report.md" || true
+      - name: Upload do relatório do gate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report
+          path: ${{ runner.temp }}/gate-report.md
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Publicar patches gerados (artefato compartilhado do run)
         uses: actions/upload-artifact@v4
         with:
@@ -138,6 +154,13 @@ jobs:
           key: kuack-maven-${{ hashFiles('tools/sources.json') }}
           restore-keys: kuack-maven-
 
+      - name: Cache do status do run anterior (evita recompilar o que não mudou)
+        uses: actions/cache@v4
+        with:
+          path: .cache/status
+          key: kuack-status-${{ github.run_id }}
+          restore-keys: kuack-status-
+
       - name: Instalar Playwright + Chromium (smoke test)
         continue-on-error: true
         run: |
@@ -155,10 +178,19 @@ jobs:
           git -C .cache/kuack checkout -q "$KUACK_SHA"
           ARGS=(--kuack-dir .cache/kuack --work out --shard "$SHARD/$TOTAL"
                 --jobs 2 --retries 1)
+          # saída do run anterior (cache): só recompila fingerprint diferente
+          ARGS+=(--only-changed --previous-status .cache/status)
           if [ -n "$INPUT_VERSIONS" ]; then
             ARGS+=(--versions "$INPUT_VERSIONS")
           fi
           python3 tools/build_set.py "${ARGS[@]}"
+
+      - name: Guardar status do run para o próximo (cache)
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/status
+          cp -f out/status/*.json .cache/status/ 2>/dev/null || true
 
       - name: Manifest do lote (versão -> caminhos)
         if: always()
