@@ -1,6 +1,6 @@
 # Relatório do gate/build
 
-- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: TeaVM: [kuack] causa nível 0: java.lang.NullPointerException: Cannot invoke "java.io.File.toURI()" because "<local1>[<local3>]" is null
+- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: TeaVM: CAUSA: java.lang.NullPointerException -> Cannot invoke "java.io.File.toURI()" because "<local1>[<local3>]" is null | causa nível 0: java.lang.NullPointerException: Cannot inv
 
 ## out/1.8.8/build.log
 ```
@@ -67,7 +67,7 @@ COMPILATION FAILED: Failed to run TeaVM! Check log
 
 
 ===== fonte: saída completa do BuildTools =====
-[kuack] wrapper ativo; heap máximo: 4096 MB
+[kuack] wrapper ativo; heap máximo: 6144 MB
 [kuack] args: [-y, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/build-config.json]
 
 Launching client compiler...

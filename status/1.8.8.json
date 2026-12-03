@@ -5,11 +5,11 @@
   "reason_code": "READY",
   "fingerprint": "c52ad42c97bf30fb",
   "reason": "camada de navegador oficial disponível",
-  "updated_at": "2026-12-03T02:26:30.686539+00:00",
+  "updated_at": "2026-12-03T02:34:20.289779+00:00",
   "build": "fail",
   "published": false,
   "smoke": "skipped",
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47019553680",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47020605137",
   "page": null,
   "log": "logs/1.8.8.log",
   "inputs": {
@@ -471,6 +471,6 @@
     "hash_mismatch": 0,
     "ok": 104
   },
-  "detail": "BuildTools falhou: TeaVM: [kuack] causa nível 0: java.lang.NullPointerException: Cannot invoke \"java.io.File.toURI()\" because \"<local1>[<local3>]\" is null",
+  "detail": "BuildTools falhou: TeaVM: CAUSA: java.lang.NullPointerException -> Cannot invoke \"java.io.File.toURI()\" because \"<local1>[<local3>]\" is null | causa nível 0: java.lang.NullPointerException: Cannot invoke \"java.io.File.toURI()\" because \"<local1>[<local3>]\" is null",
   "smoke_detail": "sem Java no runner; compilação não rodou"
 }
