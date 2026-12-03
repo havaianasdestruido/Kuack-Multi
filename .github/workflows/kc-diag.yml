@@ -21,6 +21,7 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Compilar o wrapper e mostrar saída crua
+        continue-on-error: true
         run: |
           set -x
           mkdir -p probes/classes
@@ -36,6 +37,8 @@ jobs:
           echo "exit=$?"
           cat probes/out.txt
       - name: Publicar a saída
+        if: always()
+        continue-on-error: true
         run: |
           set -euo pipefail
           {
