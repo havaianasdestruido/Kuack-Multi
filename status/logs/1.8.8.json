@@ -1,69 +1,94 @@
 # Relatório do gate/build
 
-- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: [kuack] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log | [kuack] [stdout] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log | COMPILATION FAILED: Failed to ru
+- **1.8.8**: build=ok publicado=False smoke=skipped — build ok mas smoke=skipped: não publicado (política require_smoke_pass)
 
 ## out/1.8.8/build.log
 ```
 Preparing arguments for TeaVM...
 
+[TeaVMBridge] Class was loaded
 
-[stderr] COMPILATION FAILED: Failed to run TeaVM! Check log
+[TeaVMBridge] Configuring InProcessBuildStrategy:
+[TeaVMBridge]     generateSourceMaps = false
+[TeaVMBridge]     assertionsRemoved = false
+[TeaVMBridge]     entryPointName = main
+[TeaVMBridge]     mainClass = net.lax1dude.eaglercraft.v1_8.internal.teavm.MainClass
+[TeaVMBridge]     minifying = true
+[TeaVMBridge]     targetDirectory = /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/dist
+[TeaVMBridge]     targetFileName = classes.js
+[TeaVMBridge]     classPathEntries = [/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar]
+[TeaVMBridge]     optimizationLevel = ADVANCED
 
+[TeaVMBridge] Analyzing dependencies...
+[TeaVMBridge] Running compiler...
+
+[TeaVMBridge] Build complete! Took 25 seconds
+
+Writing index.html...
+
+Setting og:image <link> href to "favicon.png"
+Setting favicon <link> href to "favicon.png", MIME type "image/png" in index.html
+
+
+Running EPKCompiler on assets...
+
+Running EPKCompiler on languages.zip...
+
+Creating languages directory...
+
+Releasing external ClassLoader(s)...
+
+
+Client build successful! Check the output directory for your files
 
 [kuack] ===== últimas linhas capturadas =====
-[kuack] [stdout] 
-[kuack] [stdout] Skipping decompiled source jar extraction (using in-repo source)...
-[kuack] [stdout] Scanning source folder paths...
-[kuack] [stdout] 
-[kuack] [stdout] /usr/lib/jvm/temurin-17-jdk-amd64/bin/javac -Xlint:-unchecked -Xlint:-options -Xlint:-deprecation -source 1.8 -target 1.8 -classpath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar -sourcepath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/teavm/java -d /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes @/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/sourceFiles.txt 
-[kuack] [stdout] 
-[kuack] [stdout] Compiling 2460 source files...
-[kuack] [stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[kuack] [stdout] [stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[kuack] [stderr] import java.security.AccessController;
-[kuack] [stdout] [stderr] import java.security.AccessController;
-[kuack] [stderr]                     ^
-[kuack] [stdout] [stderr]                     ^
-[kuack] [stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[kuack] [stdout] [stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[kuack] [stderr] 				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {
-[kuack] [stdout] [stderr] 				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {
-[kuack] [stderr] 				                ^
-[kuack] [stdout] [stderr] 				                ^
-[kuack] [stderr] Note: Some input files use or override a deprecated API.
-[kuack] [stdout] [stderr] Note: Some input files use or override a deprecated API.
-[kuack] [stderr] Note: Recompile with -Xlint:deprecation for details.
-[kuack] [stdout] [stderr] Note: Recompile with -Xlint:deprecation for details.
-[kuack] [stderr] Note: Some input files use unchecked or unsafe operations.
-[kuack] [stdout] [stderr] Note: Some input files use unchecked or unsafe operations.
-[kuack] [stderr] Note: Recompile with -Xlint:unchecked for details.
-[kuack] [stdout] [stderr] Note: Recompile with -Xlint:unchecked for details.
-[kuack] [stderr] 2 warnings
-[kuack] [stdout] [stderr] 2 warnings
-[kuack] [stdout] 
 [kuack] [stdout] Java compiler completed successfully
 [kuack] [stdout] 
 [kuack] [stdout] Deleting temporary directory: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/MinecraftSrc/src_javadoc_tmp
 [kuack] [stdout] 
 [kuack] [stdout] Preparing arguments for TeaVM...
 [kuack] [stdout] 
+[kuack] [stdout] [TeaVMBridge] Class was loaded
 [kuack] [stdout] 
-[kuack] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log
-[kuack] [stdout] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log
+[kuack] [stdout] [TeaVMBridge] Configuring InProcessBuildStrategy:
+[kuack] [stdout] [TeaVMBridge]     generateSourceMaps = false
+[kuack] [stdout] [TeaVMBridge]     assertionsRemoved = false
+[kuack] [stdout] [TeaVMBridge]     entryPointName = main
+[kuack] [stdout] [TeaVMBridge]     mainClass = net.lax1dude.eaglercraft.v1_8.internal.teavm.MainClass
+[kuack] [stdout] [TeaVMBridge]     minifying = true
+[kuack] [stdout] [TeaVMBridge]     targetDirectory = /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/dist
+[kuack] [stdout] [TeaVMBridge]     targetFileName = classes.js
+[kuack] [stdout] [TeaVMBridge]     classPathEntries = [/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar]
+[kuack] [stdout] [TeaVMBridge]     optimizationLevel = ADVANCED
 [kuack] [stdout] 
+[kuack] [stdout] [TeaVMBridge] Analyzing dependencies...
+[kuack] [stdout] [TeaVMBridge] Running compiler...
+[kuack] [stdout] 
+[kuack] [stdout] [TeaVMBridge] Build complete! Took 25 seconds
+[kuack] [stdout] 
+[kuack] [stdout] Writing index.html...
+[kuack] [stdout] 
+[kuack] [stdout] Setting og:image <link> href to "favicon.png"
+[kuack] [stdout] Setting favicon <link> href to "favicon.png", MIME type "image/png" in index.html
+[kuack] [stdout] 
+[kuack] [stdout] 
+[kuack] [stdout] Running EPKCompiler on assets...
+[kuack] [stdout] 
+[kuack] [stdout] Running EPKCompiler on languages.zip...
+[kuack] [stdout] 
+[kuack] [stdout] Creating languages directory...
+[kuack] [stdout] 
+[kuack] [stdout] Releasing external ClassLoader(s)...
+[kuack] [stdout] 
+[kuack] [stdout] 
+[kuack] [stdout] Client build successful! Check the output directory for your files
 [kuack] ===== fim =====
-/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-import java.security.AccessController;
-                    ^
-/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {
-				                ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java uses or overrides a deprecated API that is marked for removal.
+Note: Recompile with -Xlint:removal for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-2 warnings
-COMPILATION FAILED: Failed to run TeaVM! Check log
 
 
 ===== fonte: saída completa do BuildTools =====
@@ -92,6 +117,8 @@ Loaded config successfully:
  - Offline Template: null
  - Inject in Offline: [ ]
  - Minifying: true
+ - Optimization Level: ADVANCED
+ - Remove Assertions: false
  - Write Source Map: false
  - Keep Temp Files: true
  - Add Scripts: [ ]
@@ -137,20 +164,15 @@ Notice: make sure to delete "/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8
 Skipping decompiled source jar extraction (using in-repo source)...
 Scanning source folder paths...
 
-/usr/lib/jvm/temurin-17-jdk-amd64/bin/javac -Xlint:-unchecked -Xlint:-options -Xlint:-deprecation -source 1.8 -target 1.8 -classpath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar -sourcepath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/teavm/java -d /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes @/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/sourceFiles.txt 
+/usr/lib/jvm/temurin-17-jdk-amd64/bin/javac -J-XX:TieredStopAtLevel=1 -Xlint:none -proc:none -g:source,lines -encoding UTF-8 -source 1.8 -target 1.8 -classpath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar -sourcepath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/teavm/java -d /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes @/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/sourceFiles.txt 
 
 Compiling 2460 source files...
-[stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[stderr] import java.security.AccessController;
-[stderr]                     ^
-[stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[stderr] 				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {
-[stderr] 				                ^
 [stderr] Note: Some input files use or override a deprecated API.
 [stderr] Note: Recompile with -Xlint:deprecation for details.
+[stderr] Note: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java uses or overrides a deprecated API that is marked for removal.
+[stderr] Note: Recompile with -Xlint:removal for details.
 [stderr] Note: Some input files use unchecked or unsafe operations.
 [stderr] Note: Recompile with -Xlint:unchecked for details.
-[stderr] 2 warnings
 
 Java compiler completed successfully
 
@@ -158,152 +180,81 @@ Deleting temporary directory: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.
 
 Preparing arguments for TeaVM...
 
+[TeaVMBridge] Class was loaded
 
-[stderr] COMPILATION FAILED: Failed to run TeaVM! Check log
+[TeaVMBridge] Configuring InProcessBuildStrategy:
+[TeaVMBridge]     generateSourceMaps = false
+[TeaVMBridge]     assertionsRemoved = false
+[TeaVMBridge]     entryPointName = main
+[TeaVMBridge]     mainClass = net.lax1dude.eaglercraft.v1_8.internal.teavm.MainClass
+[TeaVMBridge]     minifying = true
+[TeaVMBridge]     targetDirectory = /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/dist
+[TeaVMBridge]     targetFileName = classes.js
+[TeaVMBridge]     classPathEntries = [/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar]
+[TeaVMBridge]     optimizationLevel = ADVANCED
 
+[TeaVMBridge] Analyzing dependencies...
+[TeaVMBridge] Running compiler...
+
+[TeaVMBridge] Build complete! Took 25 seconds
+
+Writing index.html...
+
+Setting og:image <link> href to "favicon.png"
+Setting favicon <link> href to "favicon.png", MIME type "image/png" in index.html
+
+
+Running EPKCompiler on assets...
+
+Running EPKCompiler on languages.zip...
+
+Creating languages directory...
+
+Releasing external ClassLoader(s)...
+
+
+Client build successful! Check the output directory for your files
 
 [kuack] ===== últimas linhas capturadas =====
-[kuack] [stdout] 
-[kuack] [stdout] Skipping decompiled source jar extraction (using in-repo source)...
-[kuack] [stdout] Scanning source folder paths...
-[kuack] [stdout] 
-[kuack] [stdout] /usr/lib/jvm/temurin-17-jdk-amd64/bin/javac -Xlint:-unchecked -Xlint:-options -Xlint:-deprecation -source 1.8 -target 1.8 -classpath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar -sourcepath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/teavm/java -d /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes @/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/sourceFiles.txt 
-[kuack] [stdout] 
-[kuack] [stdout] Compiling 2460 source files...
-[kuack] [stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[kuack] [stdout] [stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[kuack] [stderr] import java.security.AccessController;
-[kuack] [stdout] [stderr] import java.security.AccessController;
-[kuack] [stderr]                     ^
-[kuack] [stdout] [stderr]                     ^
-[kuack] [stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[kuack] [stdout] [stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-[kuack] [stderr] 				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {
-[kuack] [stdout] [stderr] 				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {
-[kuack] [stderr] 				                ^
-[kuack] [stdout] [stderr] 				                ^
-[kuack] [stderr] Note: Some input files use or override a deprecated API.
-[kuack] [stdout] [stderr] Note: Some input files use or override a deprecated API.
-[kuack] [stderr] Note: Recompile with -Xlint:deprecation for details.
-[kuack] [stdout] [stderr] Note: Recompile with -Xlint:deprecation for details.
-[kuack] [stderr] Note: Some input files use unchecked or unsafe operations.
-[kuack] [stdout] [stderr] Note: Some input files use unchecked or unsafe operations.
-[kuack] [stderr] Note: Recompile with -Xlint:unchecked for details.
-[kuack] [stdout] [stderr] Note: Recompile with -Xlint:unchecked for details.
-[kuack] [stderr] 2 warnings
-[kuack] [stdout] [stderr] 2 warnings
-[kuack] [stdout] 
 [kuack] [stdout] Java compiler completed successfully
 [kuack] [stdout] 
 [kuack] [stdout] Deleting temporary directory: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/MinecraftSrc/src_javadoc_tmp
 [kuack] [stdout] 
 [kuack] [stdout] Preparing arguments for TeaVM...
 [kuack] [stdout] 
-[kuack] [stdout] 
-[kuack] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log
-[kuack] [stdout] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log
-[kuack] [stdout] 
-[kuack] ===== fim =====
-/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-import java.security.AccessController;
-                    ^
-/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {
-				                ^
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-2 warnings
-COMPILATION FAILED: Failed to run TeaVM! Check log
-
-===== fim da saída do BuildTools =====
-
-[build] BuildTools falhou na etapa TeaVM; refazendo só o TeaVM para obter a causa real
-[build] mavenLocal=/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven (27 jar(s))
-$ java -Xmx6g -Deaglercraft.TeaVMBridge=out/1.8.8/tree/buildtools/TeaVMBridge.jar -cp out/1.8.8/tree/buildtools/BuildTools.jar:out/1.8.8/tree/buildtools/deps/asm-signature.jar:out/1.8.8/tree/buildtools/deps/commons-csv-1.9.0-javadoc.jar:out/1.8.8/tree/buildtools/deps/commons-csv-1.9.0.jar:out/1.8.8/tree/buildtools/deps/commons-io-2.11.0-javadoc.jar:out/1.8.8/tree/buildtools/deps/commons-io-2.11.0.jar:out/1.8.8/tree/buildtools/deps/eclipse-formatter.jar:out/1.8.8/tree/buildtools/deps/java-diff-utils-4.11-javadoc.jar:out/1.8.8/tree/buildtools/deps/java-diff-utils-4.11.jar:out/1.8.8/tree/buildtools/deps/json-20220320-javadoc.jar:out/1.8.8/tree/buildtools/deps/json-20220320.jar:out/1.8.8/tree/buildtools/TeaVMBridge.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/java-classes:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/* KuackCompile --teavm /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/build-config.json
-bytes, 34 entradas)
-[kuack] jar ok: teavm-relocated-libs-asm-analysis-0.9.2.jar (33425 bytes, 22 entradas)
-[kuack] jar ok: asm-9.5.jar (121863 bytes, 44 entradas)
-[kuack] jar ok: teavm-cli-0.9.2.jar (20276 bytes, 14 entradas)
-[kuack] jar ok: hppc-0.9.1.jar (2241295 bytes, 1361 entradas)
-[kuack] jar ok: teavm-metaprogramming-api-0.9.2.jar (8993 bytes, 21 entradas)
-[kuack] jar ok: teavm-relocated-libs-hppc-0.9.2.jar (2198440 bytes, 1361 entradas)
-[kuack] jar ok: teavm-interop-0.9.2.jar (12732 bytes, 34 entradas)
-[kuack] jar ok: asm-analysis-9.5.jar (33978 bytes, 22 entradas)
-[kuack] jar ok: asm-commons-9.5.jar (72209 bytes, 34 entradas)
-[kuack] jar ok: teavm-core-0.9.2.jar (2325362 bytes, 1519 entradas)
-[kuack] jar ok: teavm-jso-0.9.2.jar (4119 bytes, 14 entradas)
-[kuack] jar ok: joda-time-2.12.2.jar (636782 bytes, 773 entradas)
-[kuack] jar ok: teavm-jso-impl-0.9.2.jar (102717 bytes, 62 entradas)
-[kuack] jar ok: jzlib-1.1.3.jar (71976 bytes, 36 entradas)
-[kuack] jar ok: teavm-relocated-libs-rhino-0.9.2.jar (1393600 bytes, 578 entradas)
-[kuack] jar ok: asm-util-9.5.jar (91076 bytes, 33 entradas)
-[kuack] jar ok: teavm-jso-apis-0.9.2.jar (130047 bytes, 246 entradas)
-[kuack] jar ok: teavm-metaprogramming-impl-0.9.2.jar (110205 bytes, 59 entradas)
-[kuack] jar ok: teavm-classlib-0.9.2.jar (17889347 bytes, 1443 entradas)
-[kuack] jar ok: rhino-1.7.14.jar (1383644 bytes, 577 entradas)
-[kuack] jar ok: teavm-relocated-libs-asm-util-0.9.2.jar (90323 bytes, 33 entradas)
-[kuack] jar ok: teavm-relocated-libs-asm-tree-0.9.2.jar (51113 bytes, 45 entradas)
-[kuack] jar ok: asm-tree-9.5.jar (51944 bytes, 45 entradas)
-[kuack] jar ok: teavm-relocated-libs-asm-0.9.2.jar (121088 bytes, 44 entradas)
-[kuack] jar ok: teavm-platform-0.9.2.jar (116761 bytes, 93 entradas)
-[kuack] TeaVMBridge localizado: true
-[kuack] cp: teavm-core-0.9.2.jar
-[kuack] cp: teavm-cli-0.9.2.jar
-[kuack] cp: teavm-tooling-0.9.2.jar
-[kuack] cp: teavm-interop-0.9.2.jar
-[kuack] cp: teavm-relocated-libs-asm-0.9.2.jar
-[kuack] cp: teavm-relocated-libs-asm-analysis-0.9.2.jar
-[kuack] cp: teavm-relocated-libs-asm-commons-0.9.2.jar
-[kuack] cp: teavm-relocated-libs-asm-tree-0.9.2.jar
-[kuack] cp: teavm-relocated-libs-asm-util-0.9.2.jar
-[kuack] cp: teavm-relocated-libs-hppc-0.9.2.jar
-[kuack] cp: teavm-relocated-libs-rhino-0.9.2.jar
-[kuack] cp: asm-9.5.jar
-[kuack] cp: asm-analysis-9.5.jar
-[kuack] cp: asm-commons-9.5.jar
-[kuack] cp: asm-tree-9.5.jar
-[kuack] cp: asm-util-9.5.jar
-[kuack] cp: hppc-0.9.1.jar
-[kuack] cp: rhino-1.7.14.jar
-[kuack] cp: teavm-metaprogramming-api-0.9.2.jar
-[kuack] cp: TeaVMBridge.jar
-[kuack] chamando TeaVMBridge.compileTeaVM com 21 entradas de classpath
-[TeaVMBridge] Class was loaded
-
-[TeaVMBridge] Configuring InProcessBuildStrategy:
-[TeaVMBridge]     generateSourceMaps = false
-[TeaVMBridge]     entryPointName = main
-[TeaVMBridge]     mainClass = net.lax1dude.eaglercraft.v1_8.internal.teavm.MainClass
-[TeaVMBridge]     minifying = true
-[TeaVMBridge]     targetDirectory = /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/dist
-[TeaVMBridge]     targetFileName = classes.js
-[TeaVMBridge]     classPathEntries = [/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-core-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-cli-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-tooling-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-analysis-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-commons-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-tree-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-util-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-hppc-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-rhino-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-analysis-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-commons-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-tree-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-util-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/hppc-0.9.1.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/rhino-1.7.14.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/buildtools/TeaVMBridge.jar]
-[TeaVMBridge]     optimizationLevel = ADVANCED
-
-[TeaVMBridge] Analyzing dependencies...
-[TeaVMBridge] Running compiler...
-
-[TeaVMBridge] Build complete! Took 26 seconds
-[kuack] TeaVM isolado terminou: true
-
-[kuack] ===== últimas linhas capturadas =====
 [kuack] [stdout] [TeaVMBridge] Class was loaded
 [kuack] [stdout] 
 [kuack] [stdout] [TeaVMBridge] Configuring InProcessBuildStrategy:
 [kuack] [stdout] [TeaVMBridge]     generateSourceMaps = false
+[kuack] [stdout] [TeaVMBridge]     assertionsRemoved = false
 [kuack] [stdout] [TeaVMBridge]     entryPointName = main
 [kuack] [stdout] [TeaVMBridge]     mainClass = net.lax1dude.eaglercraft.v1_8.internal.teavm.MainClass
 [kuack] [stdout] [TeaVMBridge]     minifying = true
 [kuack] [stdout] [TeaVMBridge]     targetDirectory = /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/dist
 [kuack] [stdout] [TeaVMBridge]     targetFileName = classes.js
-[kuack] [stdout] [TeaVMBridge]     classPathEntries = [/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-core-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-cli-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-tooling-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-analysis-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-commons-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-tree-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-asm-util-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-hppc-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-relocated-libs-rhino-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-analysis-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-commons-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-tree-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/asm-util-9.5.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/hppc-0.9.1.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/rhino-1.7.14.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/buildtools/TeaVMBridge.jar]
+[kuack] [stdout] [TeaVMBridge]     classPathEntries = [/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar, /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar]
 [kuack] [stdout] [TeaVMBridge]     optimizationLevel = ADVANCED
 [kuack] [stdout] 
 [kuack] [stdout] [TeaVMBridge] Analyzing dependencies...
 [kuack] [stdout] [TeaVMBridge] Running compiler...
 [kuack] [stdout] 
-[kuack] [stdout] [TeaVMBridge] Build complete! Took 26 seconds
+[kuack] [stdout] [TeaVMBridge] Build complete! Took 25 seconds
+[kuack] [stdout] 
+[kuack] [stdout] Writing index.html...
+[kuack] [stdout] 
+[kuack] [stdout] Setting og:image <link> href to "favicon.png"
+[kuack] [stdout] Setting favicon <link> href to "favicon.png", MIME type "image/png" in index.html
+[kuack] [stdout] 
+[kuack] [stdout] 
+[kuack] [stdout] Running EPKCompiler on assets...
+[kuack] [stdout] 
+[kuack] [stdout] Running EPKCompiler on languages.zip...
+[kuack] [stdout] 
+[kuack] [stdout] Creating languages directory...
+[kuack] [stdout] 
+[kuack] [stdout] Releasing external ClassLoader(s)...
+[kuack] [stdout] 
+[kuack] [stdout] 
+[kuack] [stdout] Client build successful! Check the output directory for your files
 [kuack] ===== fim =====
 ```

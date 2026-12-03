@@ -5,11 +5,11 @@
   "reason_code": "READY",
   "fingerprint": "c52ad42c97bf30fb",
   "reason": "camada de navegador oficial disponível",
-  "updated_at": "2026-12-03T02:59:12.665822+00:00",
-  "build": "fail",
+  "updated_at": "2026-12-03T16:43:46.748058+00:00",
+  "build": "ok",
   "published": false,
   "smoke": "skipped",
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47023809084",
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47153503735",
   "page": null,
   "log": "logs/1.8.8.log",
   "inputs": {
@@ -50,7 +50,7 @@
       "reason": ""
     }
   ],
-  "kuack_sha": "b9ec5e7f3482a99ed0356ea02a482569d585c8e6",
+  "kuack_sha": "6618831eabcd3aa627a7c0fdc53f3366bd7ee343",
   "import": {
     "ok": true,
     "detail": "import 4cb71c5..a9dae04 (30.6 MB de diff)"
@@ -471,5 +471,6 @@
     "hash_mismatch": 0,
     "ok": 104
   },
-  "detail": "BuildTools falhou: [kuack] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log | [kuack] [stdout] [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log | COMPILATION FAILED: Failed to run TeaVM! Check log"
+  "detail": "build ok mas smoke=skipped: não publicado (política require_smoke_pass)",
+  "smoke_detail": ""
 }
