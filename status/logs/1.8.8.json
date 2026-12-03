@@ -1,13 +1,13 @@
 # Relatório do gate/build
 
-- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: TeaVM JARs will be downloaded from repository: https://repo1.maven.org/maven2/ | Preparing arguments for TeaVM... | COMPILATION FAILED: Failed to run TeaVM! Check log
+- **1.8.8**: build=fail publicado=False smoke=skipped — BuildTools falhou: Preparing arguments for TeaVM... | [stderr] COMPILATION FAILED: Failed to run TeaVM! Check log | COMPILATION FAILED: Failed to run TeaVM! Check log
 
 ## out/1.8.8/build.log
 ```
 Preparing arguments for TeaVM...
 
 
-
+[stderr] COMPILATION FAILED: Failed to run TeaVM! Check log
 /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
 import java.security.AccessController;
                     ^
@@ -96,7 +96,7 @@ Scanning source folder paths...
 /usr/lib/jvm/temurin-17-jdk-amd64/bin/javac -Xlint:-unchecked -Xlint:-options -Xlint:-deprecation -source 1.8 -target 1.8 -classpath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/joda-time-2.12.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/jzlib-1.1.3.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-classlib-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-interop-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-apis-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-jso-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-api-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-metaprogramming-impl-0.9.2.jar:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-maven/teavm-platform-0.9.2.jar -sourcepath /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java:/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/teavm/java -d /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/classes @/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/sourceFiles.txt 
 
 Compiling 2460 source files...
-
+[stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal[stderr] import java.security.AccessController;[stderr]                     ^[stderr] /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal[stderr] 				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {[stderr] 				                ^[stderr] Note: Some input files use or override a deprecated API.[stderr] Note: Recompile with -Xlint:deprecation for details.[stderr] Note: Some input files use unchecked or unsafe operations.[stderr] Note: Recompile with -Xlint:unchecked for details.[stderr] 2 warnings
 Java compiler completed successfully
 
 Deleting temporary directory: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/bt-tmp/MinecraftSrc/src_javadoc_tmp
@@ -104,19 +104,5 @@ Deleting temporary directory: /home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.
 Preparing arguments for TeaVM...
 
 
-
-/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:34: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-import java.security.AccessController;
-                    ^
-/home/runner/work/Kuack-Multi/Kuack-Multi/out/1.8.8/tree/sources/main/java/net/lax1dude/eaglercraft/v1_8/HFormatter.java:1452: warning: [removal] AccessController in java.security has been deprecated and marked for removal
-				lineSeparator = AccessController.doPrivileged(new PrivilegedAction<String>() {
-				                ^
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-2 warnings
-COMPILATION FAILED: Failed to run TeaVM! Check log
-
-===== fim da saída do BuildTools =====
+[stderr] COMPILATION FAILED: Failed to run TeaVM! Check log
 ```
