@@ -6,7 +6,7 @@ Gerado por `tools/extract_patches.py` a partir do HEAD do Kuack-1.8. Os arquivos
 - Baseline Minecraft (import do fonte 1.8.8): `a9dae04f6d88edaaa6c3a33443151b8c11fe9609`
 - Baseline Eaglercraft (upstream): `4cb71c5033b9e42245963464976aaa9a799703b4`
 - Arquivos Java alterados: **89** (+4256/−387)
-- Gerado em: 2026-12-03T00:50:58.687185+00:00
+- Gerado em: 2026-12-03T00:56:08.382033+00:00
 
 ## Como as baselines foram escolhidas
 

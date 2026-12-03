@@ -1,0 +1,50 @@
+{
+  "version": "1.7.7",
+  "build": "unsupported",
+  "kind": "skip",
+  "build_path": "unsupported",
+  "kuack_sha": "b9ec5e7f3482a99ed0356ea02a482569d585c8e6",
+  "updated_at": "2026-12-03T00:56:35+00:00",
+  "reason": "Camada de navegador EaglercraftX (TeaVM + shim LWJGL) não portada para o Minecraft 1.7.7. Só há base oficial EaglercraftX para 1.8.8. Para habilitar um build nesta versão: adicione overrides/1.7.7/build.sh (contrato em overrides/README.md). Os patches base ficam no artifact `patches-<sha>` do run, prontos para aplicação por equivalência.",
+  "smoke": "skipped",
+  "smoke_detail": "",
+  "patches": {
+    "status": "not-applied",
+    "reason": "sem base decompilada/camada de navegador para esta versão; os patches base seguem no artifact do run para aplicação por equivalência no port"
+  },
+  "sources": {
+    "inputs_meta": {
+      "version": "1.7.7",
+      "mode": "meta",
+      "downloaded_at": "2026-12-03T00:56:35+00:00",
+      "attempts": [],
+      "in_manifest": true,
+      "version_source": "mojang-manifest",
+      "manifest_entry": {
+        "id": "1.7.7",
+        "type": "release",
+        "time": "2021-12-15T15:44:07+00:00",
+        "url": "https://piston-meta.mojang.com/v1/packages/47e228263557da73d0e2be803e5d83e5b246ae75/1.7.7.json"
+      },
+      "client": {
+        "url": "https://launcher.mojang.com/v1/objects/e520f254a2b496d61839b816d712e238b1243f30/client.jar",
+        "sha1": "e520f254a2b496d61839b816d712e238b1243f30",
+        "size": 5267555
+      },
+      "server": {
+        "url": "https://launcher.mojang.com/v1/objects/a6ffc1624da980986c6cc12a1ddc79ab1b025c62/server.jar",
+        "sha1": "a6ffc1624da980986c6cc12a1ddc79ab1b025c62",
+        "size": 9482631
+      },
+      "asset_index": {
+        "url": "https://launchermeta.mojang.com/v1/packages/545510a60f526b9aa8a38f9c0bc7a74235d21675/1.7.4.json",
+        "sha1": "545510a60f526b9aa8a38f9c0bc7a74235d21675",
+        "id": "1.7.4"
+      },
+      "official_mappings": false,
+      "mappings_source": "desconhecida (sem entrada mcp_stable para 1.7.7; port MCP seria necessário)"
+    },
+    "fetch_rc": 0
+  },
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47007252192"
+}

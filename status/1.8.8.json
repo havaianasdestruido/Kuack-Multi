@@ -1,0 +1,21 @@
+{
+  "version": "1.8.8",
+  "build": "ok",
+  "kind": "site",
+  "build_path": "eaglercraftx-teavm",
+  "kuack_sha": "b9ec5e7f3482a99ed0356ea02a482569d585c8e6",
+  "updated_at": "2026-12-03T00:59:04+00:00",
+  "reason": "47.2 MB em site/",
+  "smoke": "pass",
+  "smoke_detail": "tela de título renderizada ('Kuack 1.8')",
+  "patches": {
+    "status": "direct",
+    "reason": "build direto do Kuack-1.8 — os patches já estão inclusos na árvore (fonte da verdade)"
+  },
+  "sources": {
+    "kuack_repo": "https://github.com/havaianasdestruido/Kuack-1.8.git",
+    "inputs": "scripts/download-build-inputs.sh do Kuack-1.8 (URLs pinadas + SHA-1/SHA-256: mcp918.zip, 1.8.8.jar, 1.8.json)",
+    "compiler": "CompileLatestClientHeadless (buildtools do Kuack-1.8) + TeaVM"
+  },
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47007252192"
+}

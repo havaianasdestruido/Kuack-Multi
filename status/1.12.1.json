@@ -1,0 +1,50 @@
+{
+  "version": "1.12.1",
+  "build": "unsupported",
+  "kind": "skip",
+  "build_path": "unsupported",
+  "kuack_sha": "b9ec5e7f3482a99ed0356ea02a482569d585c8e6",
+  "updated_at": "2026-12-03T00:57:25+00:00",
+  "reason": "Camada de navegador EaglercraftX (TeaVM + shim LWJGL) não portada para o Minecraft 1.12.1. Só há base oficial EaglercraftX para 1.8.8. Para habilitar um build nesta versão: adicione overrides/1.12.1/build.sh (contrato em overrides/README.md). Os patches base ficam no artifact `patches-<sha>` do run, prontos para aplicação por equivalência.",
+  "smoke": "skipped",
+  "smoke_detail": "",
+  "patches": {
+    "status": "not-applied",
+    "reason": "sem base decompilada/camada de navegador para esta versão; os patches base seguem no artifact do run para aplicação por equivalência no port"
+  },
+  "sources": {
+    "inputs_meta": {
+      "version": "1.12.1",
+      "mode": "meta",
+      "downloaded_at": "2026-12-03T00:57:24+00:00",
+      "attempts": [],
+      "in_manifest": true,
+      "version_source": "mojang-manifest",
+      "manifest_entry": {
+        "id": "1.12.1",
+        "type": "release",
+        "time": "2023-06-07T11:49:20+00:00",
+        "url": "https://piston-meta.mojang.com/v1/packages/5b3e7d137ea360e1d418f0cf68de160acf93fbff/1.12.1.json"
+      },
+      "client": {
+        "url": "https://piston-data.mojang.com/v1/objects/83385d346cf7f97d1e447b888750fb88e9928b93/client.jar",
+        "sha1": "83385d346cf7f97d1e447b888750fb88e9928b93",
+        "size": 10178558
+      },
+      "server": {
+        "url": "https://piston-data.mojang.com/v1/objects/561c7b2d54bae80cc06b05d950633a9ac95da816/server.jar",
+        "sha1": "561c7b2d54bae80cc06b05d950633a9ac95da816",
+        "size": 30221337
+      },
+      "asset_index": {
+        "url": "https://piston-meta.mojang.com/v1/packages/a21e1ded1a24ea1548dd8db0cf30b6acb02655a9/1.12.json",
+        "sha1": "a21e1ded1a24ea1548dd8db0cf30b6acb02655a9",
+        "id": "1.12"
+      },
+      "official_mappings": false,
+      "mappings_source": "mcp_stable-35-1.12.1 (maven do Forge — registrado, não baixado em meta mode)"
+    },
+    "fetch_rc": 0
+  },
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47007252192"
+}
