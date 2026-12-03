@@ -21,8 +21,16 @@ ERROR_RE = re.compile(
 CONTEXT = 40
 
 
+PHASES = ("Preparing arguments for TeaVM", "Writing classes.js",
+          "TeaVM reported problems", "COMPILATION FAILED")
+
+
 def compact(text):
     lines = text.splitlines()
+    # fase final do build (TeaVM): é onde o erro real aparece, então não corta
+    for idx, line in enumerate(lines):
+        if "Preparing arguments for TeaVM" in line:
+            return lines[idx:]
     hits = [i for i, line in enumerate(lines) if ERROR_RE.search(line)]
     if not hits:
         return lines[-15:]
@@ -31,8 +39,7 @@ def compact(text):
     keep.update(hits[:20])
     out = []
     last = -2
-    # a cauda sempre entra: é onde mora o erro real do TeaVM/compilador
-    tail = set(range(max(0, len(lines) - 250), len(lines)))
+    tail = set(range(max(0, len(lines) - 150), len(lines)))
     for i in sorted(keep | tail | {0, 1, 2}):
         if i > last + 1:
             out.append("... (%d linhas omitidas)" % (i - last - 1))

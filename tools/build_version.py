@@ -190,6 +190,12 @@ def compile_client(tree, inputs, dist, status, log):
                 "net.lax1dude.eaglercraft.v1_8.buildtools.gui.headless."
                 "CompileLatestClientHeadless",
                 "-y", config_path], log=log)
+    if log is not None:
+        # log cru completo (o compacto é derivado disso): aqui não truncamos
+        log.write("\n===== fonte: saída completa do BuildTools =====\n")
+        log.write(proc.stdout or "")
+        log.write(proc.stderr or "")
+        log.write("\n===== fim da saída do BuildTools =====\n")
     if proc.returncode != 0:
         output = (proc.stdout or "") + "\n" + (proc.stderr or "")
         lines = output.splitlines()
