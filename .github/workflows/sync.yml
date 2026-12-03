@@ -79,6 +79,13 @@ jobs:
     name: Build em matriz
     needs: sync
     if: needs.sync.outputs.changed == 'true'
+    # o workflow chamado publica no Pages: precisa de pages/id-token
+    # (o workflow chamador só tem contents: write)
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/build.yml
     with:
       kuack_sha: ${{ needs.sync.outputs.sha }}
+      report: false

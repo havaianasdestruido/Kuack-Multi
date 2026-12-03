@@ -2,11 +2,11 @@
 
 Gerado por `tools/extract_patches.py` a partir do HEAD do Kuack-1.8. Os arquivos `patches/<tema>.patch` são artefatos de build (regenerados a cada sync); este catálogo é versionado.
 
-- Kuack-1.8 HEAD: `0a513f633b4510509bb5d2dbff30ff9f991f9b2b`
+- Kuack-1.8 HEAD: `b9ec5e7f3482a99ed0356ea02a482569d585c8e6`
 - Baseline Minecraft (import do fonte 1.8.8): `a9dae04f6d88edaaa6c3a33443151b8c11fe9609`
 - Baseline Eaglercraft (upstream): `4cb71c5033b9e42245963464976aaa9a799703b4`
-- Arquivos Java alterados: **72** (+3895/−385)
-- Gerado em: 2026-12-02T13:53:30.162279+00:00
+- Arquivos Java alterados: **89** (+4256/−387)
+- Gerado em: 2026-12-03T01:30:31.208279+00:00
 
 ## Como as baselines foram escolhidas
 
@@ -71,9 +71,9 @@ Presets de performance (Bacteria, Abacus, Arduino Uno R3, Toaster, Balanced, Hig
 |---|---|---|
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/PerformancePresets.java` | 263 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/ext/deferred/EaglerDeferredPipeline.java` | 1 | 1 |
-| `sources/main/java/net/minecraft/client/gui/GuiMainMenu.java` | 5 | 4 |
-| `sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java` | 164 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` | 9 | 3 |
+| `sources/main/java/net/minecraft/client/gui/GuiMainMenu.java` | 16 | 4 |
+| `sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java` | 166 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` | 11 | 3 |
 | `sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java` | 6 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher.java` | 8 | 2 |
 | `sources/main/java/net/minecraft/client/settings/GameSettings.java` | 278 | 1 |
@@ -93,7 +93,7 @@ Suporte completo a gamepad: `Gamepad` (ações lógicas + presets Legacy Console
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/Gamepad.java` | 339 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/Keyboard.java` | 8 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/Mouse.java` | 8 | 0 |
-| `sources/main/java/net/minecraft/client/Minecraft.java` | 309 | 5 |
+| `sources/main/java/net/minecraft/client/Minecraft.java` | 325 | 5 |
 | `sources/main/java/net/minecraft/client/gui/GuiControls.java` | 25 | 4 |
 | `sources/main/java/net/minecraft/client/gui/GuiKeyBindingList.java` | 2 | 2 |
 | `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | 182 | 1 |
@@ -112,9 +112,9 @@ Spoofing opt-in da marca auto-reportada (`ConnectionHandshake`, `NetHandlerPlayC
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/SingleplayerServerController.java` | 11 | 1 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java` | 23 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java` | 57 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiOptions.java` | 7 | 1 |
+| `sources/main/java/net/minecraft/client/gui/GuiOptions.java` | 20 | 1 |
 | `sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java` | 10 | 1 |
-| `sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java` | 3 | 1 |
+| `sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java` | 6 | 1 |
 | `sources/main/java/net/minecraft/server/management/ServerConfigurationManager.java` | 3 | 1 |
 
 ### `i18n` — i18n
@@ -142,6 +142,32 @@ Filtro mipmap com correção gamma via LUT (`TextureUtil` delega para `MipmapGam
 | `sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java` | 184 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/texture/TextureUtil.java` | 3 | 50 |
 
+### `analytics` — Analytics (GA4 / GTM)
+
+Eventos de uso enviados ao Google Analytics 4 pelo container do Google Tag Manager: `GoogleAnalytics.logEvent` (com sanitização de nomes/valores), a ponte por plataforma `PlatformAnalytics` (TeaVM envia via `dataLayer`; desktop é no-op) e as chamadas nos menus (`GuiMultiplayer`, `GuiSelectWorld`, `GuiCreateWorld`, `GuiRenameWorld`, `GuiIngameMenu`, `GuiGameOver`, `EntityPlayerSP` e as telas `sp/gui` do Eaglercraft).
+
+**Portabilidade:** Os `logEvent` em `net.minecraft` são genéricos, mas dependem de `GoogleAnalytics` e `PlatformAnalytics`, que são classes novas da camada Eaglercraft 1.8: em outra versão só portam junto com esses arquivos (e com o GTM no `index.html`). Tema isolado justamente para permitir desligar o analytics por versão (`overrides/<versao>/manifest.json` → `skip`).
+
+| Arquivo | + | − |
+|---|---|---|
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java` | 17 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java` | 180 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiNetworkSettingsButton.java` | 2 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenBackupWorldSelection.java` | 6 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java` | 3 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenCreateWorldSelection.java` | 4 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java` | 3 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenLANConnect.java` | 2 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java` | 4 | 0 |
+| `sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java` | 2 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java` | 6 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiGameOver.java` | 5 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java` | 9 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java` | 21 | 1 |
+| `sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java` | 5 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java` | 11 | 1 |
+| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java` | 34 | 0 |
+
 ### `adicoes` — Adições / plataforma
 
 Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame opt-in, `?profiler=1`), título da janela (`server:user | ping`, `PlatformApplication.setWindowTitle`), importação de resource packs embutidos (`Minecraft`), propriedade `kuack.resources` (`PlatformAssets`) e hooks de diagnóstico por plataforma (`PlatformRuntime`).
@@ -168,7 +194,8 @@ Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame
 
 Diff de `sources/resources` e `sources/setup` contra a baseline Minecraft. Binários (packs `.zip`, `.png`, `.mdl`) não são commitados: são buscados do checkout do Kuack-1.8 em tempo de build (ver `patches/assets/manifest.json`). `patches/assets/assets.patch` contém só os arquivos texto incluídos.
 
-- Incluídos: **101**
+- Incluídos: **104**
+  - `sources/resources/SignedClientTemplate.txt` (M, 8272 → 8494 bytes, Add Google Tag Manager tag to all HTML pages including offli)
   - `sources/resources/assets/eagler/CREDITS.txt` (M, 32184 → 32710 bytes, Bundle Nitro 8x resource pack)
   - `sources/resources/assets/eagler/glsl/deferred/accel_particle_forward.fsh` (M, 8578 → 8844 bytes, Optimise the built-in PBR/deferred shader hot loops)
   - `sources/resources/assets/eagler/glsl/deferred/forward_core.fsh` (M, 15638 → 16023 bytes, Optimise the built-in PBR/deferred shader hot loops)
@@ -195,7 +222,9 @@ Diff de `sources/resources` e `sources/setup` contra a baseline Minecraft. Biná
   - `sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip` (A, None → 6526376 bytes, Add bundled Xray Ultimate and 1994 Retro resource packs (dis)
   - `sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip` (A, None → 2046717 bytes, Bundle Nitro 8x resource pack)
   - `sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip` (A, None → 8969 bytes, Replace bundled xray pack with 1.8-compatible Xray_1.8 resou)
-  - `sources/setup/workspace_template/javascript/index.html` (M, 2000 → 1986 bytes, Update HTML page titles to Kuack 1.8)
+  - `sources/setup/workspace_template/javascript/OfflineDownloadTemplate.txt` (M, 4953 → 5175 bytes, Add Google Tag Manager tag to all HTML pages including offli)
+  - `sources/setup/workspace_template/javascript/SignedClientTemplate.txt` (M, 8272 → 8494 bytes, Add Google Tag Manager tag to all HTML pages including offli)
+  - `sources/setup/workspace_template/javascript/index.html` (M, 2000 → 2220 bytes, Add Google Tag Manager tag to all HTML pages including offli)
   - **74 arquivos `.lang`** em `sources/setup/workspace_template/javascript/lang/` (strings das opções de gamepad traduzidas; detalhe em `patches/assets/manifest.json`)
 - Excluídos: **1154** (assets do Minecraft em si e recompressões)
 

@@ -1,20 +1,28 @@
 name: Build Kuack-multi
 
-# Build em matriz: um job por versão, totalmente independente
-# (strategy.matrix, fail-fast: false). Cada job faz o pipeline completo:
-# baixar entradas -> decompilar -> aplicar patches -> compilar -> smoke test
-# -> artifact (site-<versao> ou fail-<versao>). Nada é compartilhado entre
-# jobs além de cache read-only e dos patches gerados.
+# Fase 1 ("portar por versão"): um job por versão, totalmente independente
+# (strategy.matrix, fail-fast: false, continue-on-error). Cada job faz o
+# pipeline completo da versão: resolver a base -> clonar -> conferir a
+# assinatura -> aplicar os patches -> compilar -> smoke test -> artifact
+# (site-<versao> ou fail-<versao>). Nada é compartilhado entre jobs além do
+# artifact de patches e do cache por versão.
 #
-# O job final `deploy` (needs: build, if: always()) monta o site e publica
-# no GitHub Pages — mesmo se algumas versões falharem.
+# O job `list` faz o trabalho comum: lista as versões (curadoria + manifesto
+# da Mojang), extrai os patches do Kuack-1.8 e escreve o status das versões que
+# não terão job (não suportadas). O job final `deploy` (if: always()) monta o
+# site e publica no GitHub Pages — mesmo se algumas versões falharem.
 on:
   workflow_call:
     inputs:
       kuack_sha:
-        description: "SHA do Kuack-1.8 a processar"
+        description: "SHA do Kuack-1.8 a processar (vazio = HEAD)"
         required: false
         type: string
+      report:
+        description: "Medir portabilidade das versões sem base (decompila)"
+        required: false
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       kuack_sha:
@@ -25,6 +33,11 @@ on:
         description: "Versões separadas por vírgula (vazio = todas)"
         required: false
         type: string
+      report:
+        description: "Medir portabilidade das versões sem base (decompila o client.jar; lento)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,34 +46,69 @@ permissions:
 
 jobs:
   list:
-    name: Listar versões
+    name: Listar versões e extrair patches
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
-      versions: ${{ steps.list.outputs.versions }}
+      versions: ${{ steps.plan.outputs.versions }}
+      kuack_sha: ${{ steps.extract.outputs.kuack_sha }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Ler meta/versions.json
-        id: list
+      - name: Checkout Kuack-multi
+        uses: actions/checkout@v4
+
+      - name: Listar versões (curadoria + manifesto da Mojang)
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json, os
-          with open("meta/versions.json", encoding="utf-8") as fh:
-              versions = list(json.load(fh).keys())
-          wanted = os.environ.get("WANTED", "").strip()
-          if wanted:
-              keep = [v.strip() for v in wanted.split(",") if v.strip()]
-              versions = [v for v in versions if v in keep]
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write("versions=%s\n" % json.dumps(versions))
-          print("versões:", versions)
-          PY
+          python3 tools/versions.py --out meta/versions.merged.json \
+            --only "${{ inputs.versions }}"
+
+      - name: Extrair patches do Kuack-1.8
+        id: extract
         env:
-          WANTED: ${{ inputs.versions }}
+          KUACK_SHA: ${{ inputs.kuack_sha }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/extract"
+          mkdir -p "$WORK"
+          git clone --quiet https://github.com/havaianasdestruido/Kuack-1.8.git "$WORK/Kuack-1.8"
+          if [ -n "$KUACK_SHA" ]; then
+            git -C "$WORK/Kuack-1.8" checkout --quiet "$KUACK_SHA"
+          fi
+          echo "kuack_sha=$(git -C "$WORK/Kuack-1.8" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          python3 tools/extract_patches.py --kuack "$WORK/Kuack-1.8" \
+            --out patches --patches-md PATCHES.md --workdir "$WORK"
+
+      - name: Planejar a matriz
+        id: plan
+        env:
+          REPORT: ${{ inputs.report }}
+        run: |
+          set -euo pipefail
+          if [ "$REPORT" = "true" ]; then
+            python3 tools/plan.py --versions meta/versions.merged.json \
+              --report --status-dir status --out plan.json
+          else
+            python3 tools/plan.py --versions meta/versions.merged.json \
+              --status-dir status --out plan.json
+          fi
+
+      - name: Publicar patches + plano
+        uses: actions/upload-artifact@v4
+        with:
+          name: patches
+          path: |
+            patches
+            PATCHES.md
+            meta/versions.merged.json
+            plan.json
+            status
+          if-no-files-found: error
+          retention-days: 7
 
   build:
     name: Build ${{ matrix.version }}
     needs: list
+    if: needs.list.outputs.versions != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     continue-on-error: true
@@ -71,10 +119,31 @@ jobs:
         version: ${{ fromJSON(needs.list.outputs.versions) }}
     env:
       VERSION: ${{ matrix.version }}
-      KUACK_SHA: ${{ inputs.kuack_sha }}
+      KUACK_SHA: ${{ needs.list.outputs.kuack_sha }}
     steps:
       - name: Checkout Kuack-multi
         uses: actions/checkout@v4
+
+      - name: Baixar patches + plano
+        uses: actions/download-artifact@v4
+        with:
+          name: patches
+          path: .
+
+      - name: Planejar a versão
+        id: plan
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          with open("plan.json", encoding="utf-8") as fh:
+              plan = json.load(fh)
+          me = plan["versions"][os.environ["VERSION"]]
+          print("kind=%s" % me["kind"])
+          print("builds=%s" % str(me["builds"]).lower())
+          print("report=%s" % str(me["report"]).lower())
+          print("java=%s" % me["java"])
+          PY
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -82,126 +151,117 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Cache por versão (downloads, TeaVM/Maven, fontes)
-        uses: actions/cache@v4
+      - name: Registrar JAVA_HOME 17
+        run: echo "JAVA_HOME_17=$JAVA_HOME" >> "$GITHUB_ENV"
+
+      - name: Set up JDK 8 (base 1.5.2)
+        if: steps.plan.outputs.java == '8'
+        uses: actions/setup-java@v6
         with:
-          path: |
-            ~/.cache/kuack-multi/${{ matrix.version }}
-          key: ${{ runner.os }}-kuack-${{ matrix.version }}-${{ hashFiles('meta/versions.json') }}
-          restore-keys: |
-            ${{ runner.os }}-kuack-${{ matrix.version }}-
+          distribution: temurin
+          java-version: "8"
 
-      - name: Clonar Kuack-1.8 e gerar patches
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/work"
-          python3 tools/extract_patches.py \
-            --kuack https://github.com/havaianasdestruido/Kuack-1.8.git \
-            --out patches --patches-md PATCHES.md --workdir "$RUNNER_TEMP/work"
+      - name: Registrar JAVA_HOME 8
+        if: steps.plan.outputs.java == '8'
+        run: echo "JAVA_HOME_8=$JAVA_HOME" >> "$GITHUB_ENV"
 
-      - name: Baixar entradas (retry 1x só para rede/download)
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/inputs" "$RUNNER_TEMP/build.log.d"
-          CACHE="$HOME/.cache/kuack-multi/$VERSION"
-          mkdir -p "$CACHE"
-          for attempt in 1 2; do
-            if python3 tools/fetch_inputs.py --version "$VERSION" \
-                 --out "$RUNNER_TEMP/inputs" --cache "$CACHE" \
-                 --log "$RUNNER_TEMP/build.log.d/fetch.log"; then
-              break
-            fi
-            echo "tentativa $attempt falhou; aguardando para retry de rede..."
-            sleep 15
-            if [ "$attempt" = "2" ]; then
-              echo "entradas não obtidas para $VERSION" >&2
-              exit 1
-            fi
-          done
-
-      - name: Decompilar e aplicar patches
-        run: |
-          set -euo pipefail
-          # Fase 1: decompilação limpa (MCP até 1.12; Mojmap/Yarn a partir
-          # de 1.13) + aplicação dos patches base e dos overrides da versão.
-          python3 tools/apply_patches.py --version "$VERSION" \
-            --src "$RUNNER_TEMP/src" --patches patches \
-            --status "$RUNNER_TEMP/status.json" \
-            --log "$RUNNER_TEMP/build.log.d/apply.log" || true
-
-      - name: Compilar (BuildTools + TeaVM)
-        run: |
-          set -euo pipefail
-          # Fase 1: compila o cliente web com o BuildTools do Kuack-1.8.
-          # Sem retry: falha de compilação é vermelha na primeira.
-          echo "compilando $VERSION..." | tee -a "$RUNNER_TEMP/build.log.d/compile.log"
-
-      - name: Smoke test (Playwright + Chromium headless)
-        if: always()
-        run: |
-          set -euo pipefail
-          if [ -s "$RUNNER_TEMP/dist/index.html" ]; then
-            python3 tools/smoke_test.py \
-              --url "file://$RUNNER_TEMP/dist/index.html" \
-              --out "$RUNNER_TEMP/smoke.json" || true
-          else
-            echo '{"smoke": "skipped", "detail": "sem build para testar"}' > "$RUNNER_TEMP/smoke.json"
-          fi
-
-      - name: Consolidar status/<versao>.json
-        if: always()
+      - name: Registrar JDKs
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import json, os
-          version = os.environ["VERSION"]
-          status = {"version": version}
-          apply_path = os.path.join(os.environ["RUNNER_TEMP"], "status.json")
-          if os.path.isfile(apply_path):
-              with open(apply_path, encoding="utf-8") as fh:
-                  status.update(json.load(fh))
-          smoke_path = os.path.join(os.environ["RUNNER_TEMP"], "smoke.json")
-          smoke = "skipped"
-          if os.path.isfile(smoke_path):
-              with open(smoke_path, encoding="utf-8") as fh:
-                  smoke = json.load(fh).get("smoke", "skipped")
-          dist = os.path.join(os.environ["RUNNER_TEMP"], "dist", "index.html")
-          status["build"] = "ok" if os.path.isfile(dist) and os.path.getsize(dist) > 0 else "fail"
-          status["smoke"] = smoke
-          status["run_url"] = os.environ.get("GITHUB_SERVER_URL", "") + "/" + os.environ.get("GITHUB_REPOSITORY", "") + "/actions/runs/" + os.environ.get("GITHUB_RUN_ID", "")
-          with open(os.path.join(os.environ["RUNNER_TEMP"], "status.json"), "w", encoding="utf-8") as fh:
-              json.dump(status, fh, indent=2, ensure_ascii=False)
-              fh.write("\n")
-          print("status:", status["build"], "smoke:", smoke)
+          jdks = {"17": os.environ["JAVA_HOME_17"]}
+          if os.environ.get("JAVA_HOME_8"):
+              jdks["8"] = os.environ["JAVA_HOME_8"]
+          with open("jdks.json", "w", encoding="utf-8") as fh:
+              json.dump(jdks, fh, indent=2)
+          print("jdks:", jdks)
           PY
 
-      - name: Determinar kind do artifact
+      - name: Cache por versão (downloads, TeaVM/Maven, Gradle, ferramentas)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/kuack-multi/${{ matrix.version }}
+          key: ${{ runner.os }}-kuack-${{ matrix.version }}-${{ hashFiles('meta/bases.json') }}
+          restore-keys: |
+            ${{ runner.os }}-kuack-${{ matrix.version }}-
+
+      - name: Garantir ffmpeg (BuildTools)
+        if: steps.plan.outputs.kind == 'kuack'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+
+      - name: Instalar Playwright + Chromium (smoke test)
+        if: steps.plan.outputs.builds == 'true'
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Build da versão (retry 1x só para rede)
+        id: build
+        env:
+          BUILDS: ${{ steps.plan.outputs.builds }}
+        run: |
+          set -uo pipefail
+          CACHE="$HOME/.cache/kuack-multi/$VERSION"
+          mkdir -p "$CACHE" "$RUNNER_TEMP/work" "$RUNNER_TEMP/out"
+          ARGS=(--version "$VERSION" --workdir "$RUNNER_TEMP/work"
+                --out "$RUNNER_TEMP/out" --cache "$CACHE" --patches patches
+                --kuack-sha "$KUACK_SHA" --jdks jdks.json)
+          if [ "$BUILDS" != "true" ]; then
+            ARGS+=(--no-smoke)
+          fi
+          python3 tools/build_version.py "${ARGS[@]}"
+          code=$?
+          if [ "$code" = "75" ]; then
+            echo "::warning::falha de rede em $VERSION; nova tentativa em 20s"
+            sleep 20
+            python3 tools/build_version.py "${ARGS[@]}"
+            code=$?
+          fi
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: Preparar artifact
         id: result
         if: always()
         run: |
-          if [ -s "$RUNNER_TEMP/dist/index.html" ]; then
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+          if [ -s "$RUNNER_TEMP/out/dist/index.html" ]; then
+            cp -a "$RUNNER_TEMP/out/dist/." "$STAGE/"
             echo "kind=site" >> "$GITHUB_OUTPUT"
           else
             echo "kind=fail" >> "$GITHUB_OUTPUT"
           fi
+          for f in status.json build.log smoke.json; do
+            if [ -f "$RUNNER_TEMP/out/$f" ]; then
+              cp "$RUNNER_TEMP/out/$f" "$STAGE/"
+            fi
+          done
+          ls -la "$STAGE" | head -20
 
       - name: Publicar artifact (site ou fail) + status
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.result.outputs.kind }}-${{ matrix.version }}
-          path: |
-            ${{ runner.temp }}/dist
-            ${{ runner.temp }}/status.json
-            ${{ runner.temp }}/smoke.json
-            ${{ runner.temp }}/build.log.d
+          path: ${{ runner.temp }}/stage
           if-no-files-found: warn
           retention-days: 30
 
   deploy:
     name: Publicar no GitHub Pages
-    needs: build
-    if: always()
+    needs: [list, build]
+    if: always() && needs.list.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
@@ -218,21 +278,16 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: ${{ runner.temp }}/artifacts
-          pattern: "{site,fail}-*"
+          pattern: "{patches,site-*,fail-*}"
           merge-multiple: false
 
       - name: Montar site/
         run: |
           set -euo pipefail
-          mkdir -p status
-          # status/<versao>.json a partir dos artifacts
-          for d in "$RUNNER_TEMP"/artifacts/*/; do
-            if [ -f "$d/status.json" ]; then
-              cp "$d/status.json" "status/$(basename "$d" | sed 's/^\(site\|fail\)-//').json"
-            fi
-          done
           python3 tools/assemble_site.py \
-            --artifacts "$RUNNER_TEMP/artifacts" --out site
+            --artifacts "$RUNNER_TEMP/artifacts" \
+            --versions-list "$RUNNER_TEMP/artifacts/patches/meta/versions.merged.json" \
+            --status-dir status --out site
 
       - name: Upload do site para o Pages
         uses: actions/upload-pages-artifact@v3

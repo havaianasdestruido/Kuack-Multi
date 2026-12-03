@@ -1,0 +1,88 @@
+{
+  "_doc": [
+    "Base Eaglercraft usada para buildar cada versão. Curadoria manual (como versions.json).",
+    "kind: kuack = o próprio Kuack-1.8 (1.8.8) | eagler152 = Eaglercraft 1.5.2 (release oficial final)",
+    "      eagler112 = Eaglercraft 1.12 (base candidata) | none = não há base para a versão",
+    "enabled: false mantém a versão como 'não suportada' (com motivo) sem travar as demais.",
+    "sources: tentadas em ordem; cada tentativa vai para o log e para status/<versao>.json.",
+    "verify: confere a autenticidade do checkout ANTES de aplicar qualquer patch.",
+    "build: como compilar a base (task do Gradle, saída e o passo do EPK).",
+    "Nenhuma base é commitada aqui: o CI clona em tempo de build."
+  ],
+  "defaults": {
+    "kind": "none",
+    "enabled": false,
+    "reason": "sem base Eaglercraft para esta versão: a camada de navegador (shim LWJGL + TeaVM + integração em net.minecraft) não existe para ela. Na 1.8.8 são 576 de 1472 arquivos de net.minecraft tocando net.lax1dude; portar isso para outra versão é reescrita manual, não automatizável."
+  },
+  "1.8.8": {
+    "kind": "kuack",
+    "enabled": true,
+    "java": 17,
+    "note": "workspace do próprio Kuack-1.8 (fonte da verdade); build pelo BuildTools (in-repo, sem decompilar)"
+  },
+  "1.5.2": {
+    "kind": "eagler152",
+    "enabled": true,
+    "java": 8,
+    "note": "release oficial final do Eaglercraft 1.5.2 (repositório oficial apagado pelo autor; cópias assinadas em mirrors do GitHub)",
+    "sources": [
+      {
+        "name": "mirror GitHub DrWalksy/eaglercraft",
+        "url": "https://github.com/DrWalksy/eaglercraft.git",
+        "ref": "08b3c9000e5d1990d85995627857af52720f2493"
+      },
+      {
+        "name": "mirror GitHub AspectFX/eaglercraft",
+        "url": "https://github.com/AspectFX/eaglercraft.git",
+        "ref": "08b3c9000e5d1990d85995627857af52720f2493"
+      }
+    ],
+    "verify": {
+      "type": "repo-signature",
+      "tool": "tools/repo_signature.py",
+      "expected": "ba2015db643a0dd6e78bbf92f27f76ae0797feb78874edb419d14a8b54373269",
+      "on_mismatch": "fail",
+      "note": "SHA-256 do repositório publicado pelo autor em LAX1DUDE_SIGNATURE.txt; tools/repo_signature.py reimplementa o GetRepositorySignature.jar (conferido no bytecode) e roda no checkout COMPLETO, antes dos patches"
+    },
+    "build": {
+      "type": "gradle",
+      "gradle": "6.0 (wrapper do próprio repositório)",
+      "task": "teavm",
+      "dist": "javascript",
+      "epk": {
+        "cwd": "epkcompiler",
+        "jar": "CompilePackage.jar",
+        "args": ["../lwjgl-rundir/resources", "../javascript/assets.epk"]
+      },
+      "note": "README da base: \"run the gradle 'teavm' compile target\"; EPK por epkcompiler/run_unix.sh"
+    }
+  },
+  "1.12.2": {
+    "kind": "eagler112",
+    "enabled": false,
+    "candidate": true,
+    "java": 17,
+    "reason": "base candidata de terceiros (mirror não oficial do Eaglercraft 1.12): desativada até você aprovar. Para ativar, mude enabled para true.",
+    "note": "mesma arquitetura do EaglercraftX 1.8 (BuildTools/Gradle + TeaVM, pacotes net.lax1dude.eaglercraft sem o segmento v1_8), o que torna os patches da camada Eaglercraft portáveis por equivalência",
+    "sources": [
+      {
+        "name": "mirror GitHub minecraftjava121/Eaglercraft-1.12-Source",
+        "url": "https://github.com/minecraftjava121/Eaglercraft-1.12-Source.git",
+        "ref": "b1090a90d5a04819f94a31afaeed05d5f418f564"
+      }
+    ],
+    "packs_dir": "desktopRuntime/resources/assets/eagler/resourcepacks",
+    "build": {
+      "type": "gradle",
+      "gradle": "8.0 (wrapper do próprio repositório)",
+      "task": "generateJavascript",
+      "dist": "javascript",
+      "epk": {
+        "cwd": ".",
+        "jar": "desktopRuntime/CompileEPK.jar",
+        "args": ["desktopRuntime/resources", "javascript/assets.epk"]
+      },
+      "note": "scripts da base: CompileJS.sh = ./gradlew generateJavascript; CompileEPK.sh = java -jar desktopRuntime/CompileEPK.jar desktopRuntime/resources javascript/assets.epk"
+    }
+  }
+}

@@ -8,6 +8,7 @@ GUI com bordas em relevo, botões estilo Minecraft, fonte pixelada.
 
 Uso:
   python3 tools/gen_index.py --versions meta/versions.json \
+      [--versions-list meta/versions.merged.json] \
       --status-dir status --out site/index.html [--last-sha meta/last_sha.txt]
 
 Sprites: se --hud-dir for passado e contiver sprites recortados dos assets do
@@ -173,15 +174,25 @@ def load_status(status_dir):
 
 
 def card_state(version, meta, status):
-    """Retorna (estado, href, tooltip, aria) para o cartão da versão."""
+    """Retorna (estado, href, tooltip) para o cartão da versão.
+
+    estado: ok | fail | unsupported | pending
+    """
     note = (meta or {}).get("note", "")
     build = (status or {}).get("build", "pending")
     smoke = (status or {}).get("smoke", "skipped")
     run_url = (status or {}).get("run_url", "")
     reason = (status or {}).get("reason", "")
+    summary = ((status or {}).get("patches") or {}).get("summary") or {}
     parts = ["Minecraft %s" % version]
     if note:
         parts.append(note)
+    if summary.get("total"):
+        parts.append("patches: %d de %d arquivos aplicam (%d adaptados, "
+                     "%d pulados)"
+                     % (summary.get("applied", 0) + summary.get("adapted", 0),
+                        summary["total"], summary.get("adapted", 0),
+                        summary.get("skipped", 0)))
     if build == "ok":
         parts.append("build OK")
         if smoke in ("pass", "fail"):
@@ -196,6 +207,13 @@ def card_state(version, meta, status):
         if run_url:
             parts.append("run: %s" % run_url)
         return "fail", "./logs/%s.log" % version, "; ".join(parts)
+    if build == "unsupported":
+        parts.append("não suportada")
+        if reason:
+            parts.append(reason)
+        if run_url:
+            parts.append("run: %s" % run_url)
+        return "unsupported", "./logs/%s.log" % version, "; ".join(parts)
     parts.append("build ainda não executado")
     return "pending", None, "; ".join(parts)
 
@@ -299,7 +317,12 @@ a.card:focus-visible, .card:focus-visible {
 .badge { width: 14px; height: 14px; flex: none; border: 2px solid #000000; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.7); }
 .badge.ok { background: #4caf50; }
 .badge.fail { background: #e53935; }
+.badge.unsupported { background: #3f51b5; }
 .badge.pending { background: #9e9e9e; }
+.legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: #d8d8d8; text-shadow: 1px 1px 0 #3f3f3f; }
+.legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.legend .badge { width: 10px; height: 10px; }
+.legend .smoke { width: 7px; height: 7px; }
 .smoke { width: 8px; height: 8px; flex: none; border: 1px solid #000000; }
 .smoke.pass { background: #4caf50; }
 .smoke.fail { background: #e53935; }
@@ -312,6 +335,16 @@ footer a { color: #ffff00; }
   .panel { min-width: 270px; scroll-snap-align: start; }
 }
 """
+
+LEGEND = (
+    '<p class="legend" aria-label="Legenda">'
+    '<span><span class="badge ok"></span>build OK</span>'
+    '<span><span class="badge fail"></span>falhou</span>'
+    '<span><span class="badge unsupported"></span>não suportada</span>'
+    '<span><span class="badge pending"></span>pendente</span>'
+    '<span><span class="smoke pass"></span>smoke test</span>'
+    '</p>'
+)
 
 JS = """
 (function () {
@@ -386,6 +419,7 @@ def render(versions, statuses, last_sha, generated_at):
   <div class="logo-row">%s<h1>KUACK-MULTI</h1></div>
   <div><span class="splash" id="splash">%s</span></div>
   <p class="subtitle">Builds do Kuack-1.8 para Minecraft 1.4 – 1.18.2 · %d versões</p>
+  %s
 </header>
 <main class="columns">
 %s
@@ -400,6 +434,7 @@ def render(versions, statuses, last_sha, generated_at):
         sprite_svg("creeper", scale=3),
         html.escape(SPLASHES[0]),
         total,
+        LEGEND,
         "\n".join(panels),
         html.escape(sha_txt),
         html.escape(generated_at),
@@ -407,9 +442,24 @@ def render(versions, statuses, last_sha, generated_at):
     )
 
 
+def load_versions(curated_path, list_path=None):
+    """Lista mesclada (versions.py: curadoria + manifesto) ou só a curadoria."""
+    if list_path and os.path.isfile(list_path):
+        with open(list_path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        rows = data.get("versions") if isinstance(data, dict) else None
+        if isinstance(rows, list):
+            return {r["version"]: {"column": r.get("column", "untested"),
+                                   "note": r.get("note", "")} for r in rows}
+    with open(curated_path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--versions", default="meta/versions.json")
+    ap.add_argument("--versions-list", default=None,
+                    help="lista mesclada gerada por tools/versions.py")
     ap.add_argument("--status-dir", default="status")
     ap.add_argument("--out", default="site/index.html")
     ap.add_argument("--last-sha", default=None,
@@ -418,8 +468,7 @@ def main():
                     help="reservado: sprites recortados dos assets do jogo")
     args = ap.parse_args()
 
-    with open(args.versions, encoding="utf-8") as fh:
-        versions = json.load(fh)
+    versions = load_versions(args.versions, args.versions_list)
     statuses = load_status(args.status_dir)
     last_sha = ""
     sha_path = args.last_sha or "meta/last_sha.txt"

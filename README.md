@@ -19,8 +19,9 @@ push no Kuack-1.8
   -> (gatilho) repository_dispatch / cron de 4h no Kuack-multi
   -> sync.yml: compara o SHA com meta/last_sha.txt
   -> extrai os patches (tools/extract_patches.py) e commita PATCHES.md
-  -> build.yml: matriz com um job por versão (baixar -> decompilar ->
-     aplicar -> compilar -> smoke test -> artifact)
+  -> build.yml: lista as versões, extrai os patches e roda a matriz
+     (um job por versão: base -> assinatura -> aplicar -> compilar ->
+     smoke test -> artifact)
   -> job final: monta site/ e publica no GitHub Pages
 ```
 
@@ -29,11 +30,26 @@ push no Kuack-1.8
 ```
 .github/workflows/   sync.yml (detecta mudança), build.yml (matriz + deploy),
                      pages.yml (re-publicação manual)
-tools/               extract_patches.py, fetch_inputs.py, apply_patches.py,
-                     gen_index.py, smoke_test.py, assemble_site.py
+tools/               extract_patches.py  -> patches/<tema>.patch + PATCHES.md
+                     versions.py         -> lista de versões (curadoria + Mojang)
+                     plan.py             -> matriz do build + status das
+                                            versões sem job
+                     bases.py            -> base Eaglercraft por versão e
+                                            tradução de caminhos dos patches
+                     apply_patches.py    -> aplica os patches na versão
+                     assets.py           -> resource packs por versão
+                     fetch_inputs.py     -> client.jar + mapeamentos (MCP/Yarn/Mojmap)
+                     mappings.py         -> Tiny (Yarn) -> SRG
+                     decompile.py        -> decompilação limpa (só medição)
+                     repo_signature.py   -> assinatura do repositório da base
+                     build_version.py    -> build de uma versão + status.json
+                     smoke_test.py       -> Playwright (via HTTP local)
+                     gen_index.py        -> Kanban index.html
+                     assemble_site.py    -> monta site/ para o Pages
 overrides/<versao>/  adaptações específicas de versão (nunca reescrevem o
                      patch base)
 meta/versions.json   curadoria manual: coluna de cada versão (ver abaixo)
+meta/bases.json      base Eaglercraft usada por versão (ver Fase 1)
 meta/last_sha.txt    último SHA do Kuack-1.8 processado
 status/              (gerado pelo CI) status/<versao>.json
 patches/             patches/<tema>.patch (artefato de build) +
@@ -100,10 +116,45 @@ entra automaticamente como `untested`.
 - Código TeaVM: sem threads, sem APIs só de JVM.
 - Mudanças mínimas e direcionadas; distinguir bug confirmado de suspeita.
 
+## Fase 1 — portar por versão
+
+`meta/bases.json` diz qual workspace Eaglercraft cada versão usa:
+
+| kind | o que é | hoje |
+|---|---|---|
+| `kuack` | o próprio Kuack-1.8 (1.8.8) | build pelo BuildTools, in-repo |
+| `eagler152` | Eaglercraft 1.5.2 (release oficial final, em mirror) | clone + assinatura do repositório + Gradle/TeaVM |
+| `eagler112` | Eaglercraft 1.12 (mirror de terceiros) | candidata, `enabled: false` até você aprovar |
+| `none` | não existe base | versão "não suportada", com motivo |
+
+Como os patches são aplicados (por arquivo, nunca por tema inteiro):
+
+1. o caminho do patch é traduzido para a árvore da base (`tools/bases.py`);
+2. `git apply` exato. Aplicar com contexto diferente (`patch --fuzz`) é
+   **desligado por padrão**: o hunk pode cair no lugar errado e não compilar.
+   O arquivo é só medido ("candidato a fuzz") e restaurado;
+3. depois de aplicado, as linhas adicionadas são conferidas: se citam classe
+   ou membro SRG que não existe na versão, o arquivo é revertido e pulado;
+4. o que não aplica vira `overrides/<versao>/` (reimplementação por
+   equivalência) — ver `overrides/README.md`.
+
+Versões sem base não gastam CI: o job `list` já escreve o status "não
+suportada". Para **medir** a portabilidade dos patches numa versão sem base,
+rode o workflow "Build Kuack-multi" com `report: true`: o job baixa o
+`client.jar` oficial, decompila com os mapeamentos da versão (MCP até 1.12.2,
+Yarn 1.13–1.14.3, Mojmap 1.14.4+) e aplica os patches só para contar quantos
+arquivos aplicam. É lento (minutos por versão) e não gera build.
+
+> Estado atual: o pipeline está implementado, mas **nenhum build rodou no CI
+> ainda** (o ambiente de desenvolvimento não tem JDK). A aplicação dos patches
+> foi medida localmente: 1.5.2 aplica 0 de 88 arquivos; a base 1.12.2 aplica 6
+> de 88. Portar de verdade exige overrides manuais por versão.
+
 ## Fases
 
 - **Fase 0 (feita):** extrair os patches do Kuack-1.8 (`PATCHES.md`).
-- **Fase 1:** portar por versão (decompilar, aplicar, adaptar por equivalência).
+- **Fase 1 (pipeline pronto, builds ainda não validados no CI):** portar por
+  versão (base por versão, aplicar, adaptar por equivalência).
 - **Fase 2:** seguir o Kuack-1.8 automaticamente (gatilho + fallback).
 - **Fase 3:** build em matriz com smoke test.
 - **Fase 4:** site estático no GitHub Pages.
