@@ -7,6 +7,13 @@
 #
 # Pré-requisito: secret MULTI_DISPATCH_TOKEN no Kuack-1.8 (ver README.md,
 # seção "Gatilho automático", para como criar o token fine-grained).
+#
+# Notas:
+#  * repository_dispatch só dispara workflows que estejam na branch padrão
+#    do repositório DE ALVO (Kuack-Multi/main) — por isso este arquivo deve
+#    viver no Kuack-1.8 e o sync.yml do Kuack-multi precisa estar em main.
+#  * Se o endpoint de dispatch devolver 403 com token fine-grained, a
+#    alternativa é um classic PAT com escopo `repo` (ou confiar no cron).
 
 name: Notify Kuack-multi
 

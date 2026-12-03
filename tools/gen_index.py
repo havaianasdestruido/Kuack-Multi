@@ -179,6 +179,7 @@ def card_state(version, meta, status):
     smoke = (status or {}).get("smoke", "skipped")
     run_url = (status or {}).get("run_url", "")
     reason = (status or {}).get("reason", "")
+    updated = (status or {}).get("updated_at", "")
     parts = ["Minecraft %s" % version]
     if note:
         parts.append(note)
@@ -186,7 +187,18 @@ def card_state(version, meta, status):
         parts.append("build OK")
         if smoke in ("pass", "fail"):
             parts.append("smoke test: %s" % smoke)
+        if updated:
+            parts.append("atualizado %s" % updated)
         return "ok", "./%s/" % version, "; ".join(parts)
+    if build == "unsupported":
+        parts.append("não suportada")
+        if reason:
+            parts.append(reason)
+        if run_url:
+            parts.append("run: %s" % run_url)
+        if updated:
+            parts.append("atualizado %s" % updated)
+        return "unsupported", "./logs/%s.log" % version, "; ".join(parts)
     if build == "fail":
         parts.append("build falhou")
         if reason:
@@ -195,6 +207,8 @@ def card_state(version, meta, status):
             parts.append("smoke test: %s" % smoke)
         if run_url:
             parts.append("run: %s" % run_url)
+        if updated:
+            parts.append("atualizado %s" % updated)
         return "fail", "./logs/%s.log" % version, "; ".join(parts)
     parts.append("build ainda não executado")
     return "pending", None, "; ".join(parts)
@@ -299,6 +313,7 @@ a.card:focus-visible, .card:focus-visible {
 .badge { width: 14px; height: 14px; flex: none; border: 2px solid #000000; box-shadow: inset 1px 1px 0 rgba(255,255,255,0.7); }
 .badge.ok { background: #4caf50; }
 .badge.fail { background: #e53935; }
+.badge.unsupported { background: #ffb02e; }
 .badge.pending { background: #9e9e9e; }
 .smoke { width: 8px; height: 8px; flex: none; border: 1px solid #000000; }
 .smoke.pass { background: #4caf50; }
