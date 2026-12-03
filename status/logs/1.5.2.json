@@ -1,0 +1,7 @@
+# Relatório do gate/build
+
+- **1.5.2**: build=fail publicado=False smoke=skipped — frame Eaglercraft não disponível (sem tentativa registrada); veja o log
+
+## out/1.5.2/build.log
+```
+```
