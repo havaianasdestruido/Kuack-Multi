@@ -1,36 +1,43 @@
 name: Re-publicar site (manual)
 
-# Re-monta e re-publica o site a partir dos artifacts de um run de build
-# já existente, sem recompilar (útil após corrigir o gerador do índice).
-# O deploy normal acontece no job final do build.yml; este workflow é só
-# para re-publicação manual.
+# Re-monta e re-publica o site a partir dos artefatos de um run de build já
+# existente, sem recompilar. Útil depois de corrigir o gerador do índice.
+# O deploy normal acontece no job `deploy` do build.yml (mesmo grupo de
+# concorrência `pages`, cancel-in-progress: false — sem corrida entre
+# upload do artefato e deploy).
+
 on:
   workflow_dispatch:
     inputs:
       build_run_id:
-        description: "ID do run de build (vazio = run de build mais recente)"
-        required: false
+        description: "ID do run de build (vazio = o mais recente com sucesso)"
         type: string
+        default: ""
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   redeploy:
     name: Re-publicar site
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
-      - name: Checkout Kuack-multi
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Descobrir o run de build
         id: run
@@ -40,40 +47,72 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$WANTED" ]; then
-            echo "id=$WANTED" >> "$GITHUB_OUTPUT"
+            ID="$WANTED"
           else
-            ID=$(gh run list --workflow "Build Kuack-multi" --status completed \
-              --limit 1 --json databaseId --jq '.[0].databaseId')
-            echo "id=$ID" >> "$GITHUB_OUTPUT"
+            ID=$(gh run list --workflow "Build Kuack-multi" --status success \
+                   --limit 1 --json databaseId --jq '.[0].databaseId')
           fi
-          echo "run de build: ${{ steps.run.outputs.id }}"
+          test -n "$ID" || { echo "nenhum run encontrado"; exit 1; }
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "run: $ID"
 
-      - name: Baixar artifacts do run
+      - name: Baixar os artefatos do run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/artifacts"
+          mkdir -p "$RUNNER_TEMP/batches"
           gh run download "${{ steps.run.outputs.id }}" \
-            --pattern "{site,fail}-*" --dir "$RUNNER_TEMP/artifacts"
+            --pattern "build-*" --dir "$RUNNER_TEMP/batches"
 
-      - name: Montar site/
+      - name: Juntar os lotes em out/
         run: |
           set -euo pipefail
-          mkdir -p status
-          for d in "$RUNNER_TEMP"/artifacts/*/; do
-            if [ -f "$d/status.json" ]; then
-              cp "$d/status.json" "status/$(basename "$d" | sed 's/^\(site\|fail\)-//').json"
-            fi
-          done
-          python3 tools/assemble_site.py \
-            --artifacts "$RUNNER_TEMP/artifacts" --out site
+          mkdir -p out/status
+          python3 - <<'PY'
+          import glob, json, os, shutil
+          base = os.path.join(os.environ["RUNNER_TEMP"], "batches")
+          manifests = glob.glob(os.path.join(base, "**", "manifest.json"), recursive=True)
+          if not manifests:
+              raise SystemExit("nenhum manifest de lote encontrado")
+          for path in manifests:
+              root = os.path.dirname(path)
+              data = json.load(open(path, encoding="utf-8"))
+              for version, paths in (data.get("versions") or {}).items():
+                  def resolve(rel):
+                      return os.path.join(root, rel) if rel else None
+                  status = resolve(paths.get("status"))
+                  if status and os.path.isfile(status):
+                      shutil.copyfile(status, "out/status/%s.json" % version)
+                  dest = os.path.join("out", version)
+                  os.makedirs(dest, exist_ok=True)
+                  dist = resolve(paths.get("dist"))
+                  if dist and os.path.isdir(dist):
+                      shutil.copytree(dist, os.path.join(dest, "dist"),
+                                      dirs_exist_ok=True)
+                  parts = []
+                  for key in ("fetch_log", "build_log"):
+                      src = resolve(paths.get(key))
+                      if src and os.path.isfile(src):
+                          parts.append(open(src, encoding="utf-8",
+                                            errors="replace").read())
+                  open(os.path.join(dest, "build.log"), "w",
+                       encoding="utf-8").write("\n".join(parts) or "sem log\n")
+          print("out/:", sorted(os.listdir("out")))
+          PY
 
-      - name: Upload do site para o Pages
-        uses: actions/upload-pages-artifact@v3
+      - name: Montar site/
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.run.outputs.id }}
+        run: |
+          set -euo pipefail
+          python3 tools/assemble_site.py --work out --status-dir out/status --out site
+          touch site/.nojekyll
+          test -s site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
-      - name: Publicar no GitHub Pages
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4

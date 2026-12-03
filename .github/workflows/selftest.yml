@@ -1,0 +1,54 @@
+name: Testes do pipeline
+
+# Roda os testes em qualquer push/PR. Não compila Minecraft, não baixa nada:
+# é rápido e é o que impede publicar patch quebrado.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Self-test + testes unitários
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sintaxe dos scripts e dos workflows
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tools/*.py
+          python3 -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]"
+      - name: Testes unitários
+        run: python3 -m unittest discover -s tests -v
+      - name: Self-test contra o Kuack-1.8 (patches reconstroem o HEAD?)
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/havaianasdestruido/Kuack-1.8.git .cache/kuack
+          python3 tools/prepare_kuack.py --kuack-dir .cache/kuack --work .cache \
+            --out patches
+      - name: Plano por versão consistente
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          plan = json.load(open("meta/plan.json", encoding="utf-8"))["versions"]
+          versions = json.load(open("meta/versions.json", encoding="utf-8"))
+          assert set(plan) == set(versions), "plano e versions.json divergem"
+          for v, e in plan.items():
+              assert e["column"] in {"primary", "secondary", "heavy", "untested"}, v
+              assert e["mode"] in {"full", "patched", "none"}, v
+              assert all(p["action"] in {"include", "omit"} for p in e["packs"]), v
+          print("%d versões ok no plano" % len(plan))
+          PY
+      - name: Índice gera sem erro
+        run: |
+          set -euo pipefail
+          python3 tools/dev_preview.py --out preview
+          test -s preview/index.html

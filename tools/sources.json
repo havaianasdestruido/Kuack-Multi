@@ -1,0 +1,291 @@
+{
+  "_comment": [
+    "Proveniência das fontes por versão do Minecraft (Fase 1 do Kuack-multi).",
+    "Os blocos java_packages e client_main são dados factuais extraídos do",
+    "código do Kuack-1.8 (mcp918 e scripts/download-build-inputs.sh).",
+    "O bloco 'mappings' é curadoria de FONTE (qual mapeamento existe por versão).",
+    "Onde o valor diz 'unverified' ele ainda NÃO foi confirmado contra o artefato",
+    "real: tools/fetch_inputs.py tenta, valida hash/arquivo e, se não bater, tenta",
+    "a próxima fonte, registrando cada tentativa no log. Nenhum arquivo do",
+    "Minecraft é commitado — tudo cai no runner/cache."
+  ],
+  "java_packages": {
+    "1.8.8": {
+      "minecraft": "net/minecraft",
+      "eaglercraft": "net/lax1dude/eaglercraft/v1_8",
+      "lwjgl_prefix": "net/lax1dude/eaglercraft/v1_8/internal"
+    }
+  },
+  "mcp_urls": {
+    "_doc": [
+      "Fontes do MCP por revisão (mcp_stable-<rev>). O primeiro item é o espelho",
+      "fixado no Kuack-1.8 (scripts/download-build-inputs.sh) para o mcp918; a",
+      "ordem é a ordem de tentativa e cada tentativa é registrada no log. O",
+      "sha256 pinado cobre o mcp918 — os demais são validados por zip test +",
+      "presença dos arquivos de mapeamento esperados."
+    ],
+    "forge_maven": "https://maven.minecraftforge.net/net/minecraftforge/mcp/mcp_stable/{rev}-{mc}/mcp_stable-{rev}-{mc}.zip",
+    "github_mirror": "https://raw.githubusercontent.com/Spacehost-me/MCP/057b8f287af3090e0dacd4d29616050f34efd7ae/mcp{rev}{mc8}.zip",
+    "github_mirror_note": "só usado para o mcp918 (1.8.8), que é o arquivo fixado",
+    "pinned": {
+      "9.18": {
+        "sha256": "c936dffb3007110b24538da5f334c28ec83c6787a56cc4c63fd840cdff306eb0",
+        "url": "https://raw.githubusercontent.com/Spacehost-me/MCP/057b8f287af3090e0dacd4d29616050f34efd7ae/mcp918.zip",
+        "note": "mesmo arquivo do Kuack-1.8; sha256 pinado lá"
+      }
+    }
+  },
+  "client_main": {
+    "1.8.8": "net.minecraft.client.main.Main",
+    "default_pre_1_13": "net.minecraft.client.Minecraft",
+    "default_1_13_plus": "net.minecraft.client.main.Main"
+  },
+  "mappings": {
+    "1.4": {
+      "mode": "mcp",
+      "mcp": "unverified:legacy"
+    },
+    "1.4.2": {
+      "mode": "mcp",
+      "mcp": "unverified:legacy"
+    },
+    "1.4.4": {
+      "mode": "mcp",
+      "mcp": "unverified:legacy"
+    },
+    "1.4.5": {
+      "mode": "mcp",
+      "mcp": "unverified:legacy"
+    },
+    "1.4.6": {
+      "mode": "mcp",
+      "mcp": "unverified:legacy"
+    },
+    "1.4.7": {
+      "mode": "mcp",
+      "mcp": "unverified:legacy"
+    },
+    "1.5": {
+      "mode": "mcp",
+      "mcp": "unverified:9"
+    },
+    "1.5.1": {
+      "mode": "mcp",
+      "mcp": "unverified:9"
+    },
+    "1.5.2": {
+      "mode": "mcp",
+      "mcp": "9"
+    },
+    "1.6.1": {
+      "mode": "mcp",
+      "mcp": "12"
+    },
+    "1.6.2": {
+      "mode": "mcp",
+      "mcp": "12"
+    },
+    "1.6.4": {
+      "mode": "mcp",
+      "mcp": "14"
+    },
+    "1.7.2": {
+      "mode": "mcp",
+      "mcp": "16"
+    },
+    "1.7.3": {
+      "mode": "mcp",
+      "mcp": "16"
+    },
+    "1.7.4": {
+      "mode": "mcp",
+      "mcp": "17"
+    },
+    "1.7.5": {
+      "mode": "mcp",
+      "mcp": "18"
+    },
+    "1.7.6": {
+      "mode": "mcp",
+      "mcp": "unverified:17"
+    },
+    "1.7.7": {
+      "mode": "mcp",
+      "mcp": "unverified:17"
+    },
+    "1.7.8": {
+      "mode": "mcp",
+      "mcp": "unverified:18"
+    },
+    "1.7.9": {
+      "mode": "mcp",
+      "mcp": "19"
+    },
+    "1.7.10": {
+      "mode": "mcp",
+      "mcp": "20"
+    },
+    "1.8": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.1": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.2": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.3": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.4": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.5": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.6": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.7": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.8": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.8.9": {
+      "mode": "mcp",
+      "mcp": "22"
+    },
+    "1.9": {
+      "mode": "mcp",
+      "mcp": "24"
+    },
+    "1.9.1": {
+      "mode": "mcp",
+      "mcp": "25"
+    },
+    "1.9.2": {
+      "mode": "mcp",
+      "mcp": "26"
+    },
+    "1.9.3": {
+      "mode": "mcp",
+      "mcp": "unverified:27"
+    },
+    "1.9.4": {
+      "mode": "mcp",
+      "mcp": "28"
+    },
+    "1.10": {
+      "mode": "mcp",
+      "mcp": "29"
+    },
+    "1.10.1": {
+      "mode": "mcp",
+      "mcp": "29"
+    },
+    "1.10.2": {
+      "mode": "mcp",
+      "mcp": "30"
+    },
+    "1.11": {
+      "mode": "mcp",
+      "mcp": "32"
+    },
+    "1.11.1": {
+      "mode": "mcp",
+      "mcp": "32"
+    },
+    "1.11.2": {
+      "mode": "mcp",
+      "mcp": "33"
+    },
+    "1.12": {
+      "mode": "mcp",
+      "mcp": "34"
+    },
+    "1.12.1": {
+      "mode": "mcp",
+      "mcp": "35"
+    },
+    "1.12.2": {
+      "mode": "mcp",
+      "mcp": "36"
+    },
+    "1.13": {
+      "mode": "yarn"
+    },
+    "1.13.1": {
+      "mode": "yarn"
+    },
+    "1.13.2": {
+      "mode": "yarn"
+    },
+    "1.14": {
+      "mode": "yarn"
+    },
+    "1.14.1": {
+      "mode": "yarn"
+    },
+    "1.14.2": {
+      "mode": "yarn"
+    },
+    "1.14.3": {
+      "mode": "yarn"
+    },
+    "1.14.4": {
+      "mode": "mojang"
+    },
+    "1.15": {
+      "mode": "mojang"
+    },
+    "1.15.1": {
+      "mode": "mojang"
+    },
+    "1.15.2": {
+      "mode": "mojang"
+    },
+    "1.16": {
+      "mode": "mojang"
+    },
+    "1.16.1": {
+      "mode": "mojang"
+    },
+    "1.16.2": {
+      "mode": "mojang"
+    },
+    "1.16.3": {
+      "mode": "mojang"
+    },
+    "1.16.4": {
+      "mode": "mojang"
+    },
+    "1.16.5": {
+      "mode": "mojang"
+    },
+    "1.17": {
+      "mode": "mojang"
+    },
+    "1.17.1": {
+      "mode": "mojang"
+    },
+    "1.18": {
+      "mode": "mojang"
+    },
+    "1.18.1": {
+      "mode": "mojang"
+    },
+    "1.18.2": {
+      "mode": "mojang"
+    }
+  }
+}

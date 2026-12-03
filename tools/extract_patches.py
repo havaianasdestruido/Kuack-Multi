@@ -125,14 +125,14 @@ FILE_THEMES = {
     "sources/main/java/net/minecraft/client/gui/GuiControls.java": "input",
     "sources/main/java/net/minecraft/client/gui/GuiKeyBindingList.java": "input",
     # ---- rede: spoof de marca + bombeamento singleplayer por frame ----
-    "sources/main/java/net/lax1dude/eaglercraft/v1_8/socket/ConnectionHandshake.java": "rede",
-    "sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java": "rede",
-    "sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java": "rede",
-    "sources/main/java/net/minecraft/client/gui/GuiOptions.java": "rede",
-    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/SingleplayerServerController.java": "rede",
-    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java": "rede",
-    "sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java": "rede",
-    "sources/main/java/net/minecraft/server/management/ServerConfigurationManager.java": "rede",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/socket/ConnectionHandshake.java": "network",
+    "sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java": "network",
+    "sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java": "network",
+    "sources/main/java/net/minecraft/client/gui/GuiOptions.java": "network",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/SingleplayerServerController.java": "network",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java": "network",
+    "sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java": "network",
+    "sources/main/java/net/minecraft/server/management/ServerConfigurationManager.java": "network",
     # ---- i18n: detecção do idioma do sistema ----
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/internal/SystemLanguage.java": "i18n",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/lwjgl/DesktopClientConfigAdapter.java": "i18n",
@@ -152,7 +152,7 @@ FILE_THEMES = {
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
 }
 
-THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
+THEMES = ["performance", "presets", "input", "network", "i18n", "rendering", "adicoes"]
 
 THEME_INFO = {
     "performance": {
@@ -222,7 +222,7 @@ THEME_INFO = {
             "(campos de gamepad junto com presets/spoof/blur)."
         ),
     },
-    "rede": {
+    "network": {
         "title": "Rede",
         "desc": (
             "Spoofing opt-in da marca auto-reportada (`ConnectionHandshake`, "
@@ -480,10 +480,37 @@ def classify_assets(repo, mc_base):
     return entries, text_chunks
 
 
+def layer_of(path):
+    """'minecraft' (net.minecraft.*, portável) ou 'eagler' (camada de versão)."""
+    return "minecraft" if "/java/net/minecraft/" in path else "eagler"
+
+
 def md_table(rows):
-    out = ["| Arquivo | + | − |", "|---|---|---|"]
-    for path, added, deleted in rows:
-        out.append("| `%s` | %s | %s |" % (path, added, deleted))
+    """Tabela por tema, com a camada de cada arquivo.
+
+    A separação (a) net.minecraft.* genérica x (b) camada Eaglercraft/TeaVM/LWJGL
+    é o que decide a estratégia de porte: (a) reimplementa por equivalência em
+    qualquer versão, (b) só existe onde a camada de navegador daquela versão
+    existir.
+    """
+    layers = {p: layer_of(p) for p, _, _ in rows}
+    mc = [r for r in rows if layers[r[0]] == "minecraft"]
+    eg = [r for r in rows if layers[r[0]] == "eagler"]
+    out = []
+    if mc:
+        out.append("Camada (a) — `net.minecraft.*`, genérica/portável:\n")
+        out.append("| Arquivo | + | − |")
+        out.append("|---|---|---|")
+        for path, added, deleted in mc:
+            out.append("| `%s` | %s | %s |" % (path, added, deleted))
+    if eg:
+        if out:
+            out.append("")
+        out.append("Camada (b) — Eaglercraft/TeaVM/LWJGL, específica da versão:\n")
+        out.append("| Arquivo | + | − |")
+        out.append("|---|---|---|")
+        for path, added, deleted in eg:
+            out.append("| `%s` | %s | %s |" % (path, added, deleted))
     return "\n".join(out)
 
 
@@ -573,11 +600,16 @@ def main():
     for e in mc_excluded:
         ext = os.path.splitext(e["path"])[1].lower() or "(sem ext)"
         by_ext[ext] = by_ext.get(ext, 0) + 1
+    import_diff = git(repo, "diff", "--name-status", "-M", eagler_base, mc_base,
+                      "--", "sources", check=False).stdout
+    import_files = [line for line in import_diff.splitlines() if line.strip()]
+    import_count = len(import_files)
     manifest = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "kuack_sha": head_sha,
         "baseline_mc": mc_base,
         "baseline_eagler": eagler_base,
+        "import_files": import_count,
         "note": ("Binários (packs .zip, .png, .mdl) NÃO são commitados: são "
                  "buscados do checkout do Kuack-1.8 em tempo de build. "
                  "assets.patch contém só os arquivos texto incluídos."),
@@ -599,6 +631,26 @@ def main():
     with open(os.path.join(args.out, "assets", "manifest.json"), "w",
               encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+    # files.json: o que o build precisa buscar no checkout (path, status, sha256,
+    # tamanho). É o índice consumido por tools/build_version.py — o job de build
+    # não precisa carregar assets.patch inteiro nem o clone completo.
+    files_index = {
+        "generated_at": manifest["generated_at"],
+        "kuack_sha": head_sha,
+        "note": ("Assets do usuário a materializar no tree de build, por "
+                 "caminho + sha256. Binários vêm do checkout do Kuack-1.8 em "
+                 "tempo de build; nada é commitado aqui."),
+        "files": [
+            {"path": e["path"], "status": e["status"],
+             "old_path": e.get("old_path"), "sha256": e.get("sha256"),
+             "size": e.get("size_after")}
+            for e in included_assets
+        ],
+    }
+    with open(os.path.join(args.out, "assets", "files.json"), "w",
+              encoding="utf-8") as fh:
+        json.dump(files_index, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     with open(os.path.join(args.out, "assets", "assets.patch"), "w",
               encoding="utf-8") as fh:
@@ -639,6 +691,18 @@ def main():
     lines.append("Sugestão: crie a tag `upstream-baseline` no Kuack-1.8 apontando "
                  "para o SHA do upstream acima; a ferramenta prefere essa tag "
                  "quando ela existe.")
+    lines.append("")
+    lines.append("## Import do código do jogo (frame atual)")
+    lines.append("")
+    lines.append("O upstream do Eaglercraft não tem `net/minecraft`: a árvore do "
+                 "frame (upstream) é **incompleta** e o build precisa de um passo "
+                 "de import antes dos patches, exatamente como este repo. O "
+                 "`tools/build_version.py` aplica o diff `%s..%s` (só `sources/`, "
+                 "%d arquivos de import, o código 1.8.8 já compilável) por cima do "
+                 "frame antes de aplicar `patches/*.patch`. Assim os patches do "
+                 "usuário (diff `baseline..HEAD`) encaixam byte a byte, como o "
+                 "`tools/selftest.py` prova." % (eagler_base[:7], mc_base[:7],
+                                               import_count))
     lines.append("")
     lines.append("## Temas")
     lines.append("")

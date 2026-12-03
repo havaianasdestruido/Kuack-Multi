@@ -11,8 +11,10 @@ preview/
 .cache/
 *.part
 
-# Logs
+# Logs e resultados locais
 *.log
+selftest.json
+.tmp-tests/
 
 # Python
 __pycache__/

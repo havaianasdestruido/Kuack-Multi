@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""Pipeline completo de UMA versão (o que o job da matriz executa).
+
+Ordem: entradas -> árvore limpa -> patches -> assets -> compilar -> smoke test
+-> status/<versao>.json + dist/. Roda igual no CI e na máquina local:
+
+  python3 tools/build_version.py --version 1.8.8 --kuack-dir .cache/kuack \
+      --patches patches --inputs .cache/inputs/1.8.8 --work .cache/work/1.8.8 \
+      --dist out/1.8.8 --status out/status/1.8.8.json [--dry-run]
+
+Modos (meta/plan.json):
+  full     árvore do frame Eaglercraft (baseline pinada) + patches aplicados por
+           arquivo + resources/setup/buildtools do Kuack + BuildTools.jar
+           (CompileLatestClientHeadless). Só publica se o smoke test passar.
+  patched  sem fonte do frame: aplica só os patches compiláveis por equivalência
+           sobre o payload daquela versão; incompatíveis são pulados com motivo.
+  none     não há build possível: status vermelho com o motivo e link do run.
+
+Nada de binário do Minecraft sai daqui: dist/ é saída do BuildTools e o cache é
+do runner. Retry de rede é feito em fetch_inputs.py; compilação nunca tem retry.
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+DIST_REQUIRED = ["index.html", "classes.js", "assets.epk"]
+
+
+def load(path, default=None):
+    if not path or not os.path.isfile(path):
+        return default
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def run(cmd, cwd=None, log=None):
+    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    if log:
+        log.write("$ %s\n" % " ".join(cmd))
+        if proc.stdout:
+            log.write(proc.stdout[-8000:])
+        if proc.stderr:
+            log.write(proc.stderr[-8000:])
+        log.write("\n")
+    return proc
+
+
+def write_tree(repo, rev, dest):
+    os.makedirs(dest, exist_ok=True)
+    proc = subprocess.run(["git", "-C", repo, "rev-parse", rev],
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError("ref %s não existe no clone do frame" % rev)
+    archive = subprocess.run(["git", "-C", repo, "archive", proc.stdout.strip()],
+                             capture_output=True)
+    if archive.returncode != 0:
+        raise RuntimeError("git archive %s falhou" % rev)
+    tar = subprocess.run(["tar", "-x", "-C", dest], input=archive.stdout)
+    if tar.returncode != 0:
+        raise RuntimeError("tar falhou ao extrair %s" % rev)
+    return proc.stdout.strip()
+
+
+def import_mc_source(kuack_dir, tree, manifest, log):
+    """Import do código do jogo (net/minecraft + libs) por cima do frame.
+
+    O upstream do Eaglercraft NÃO contém net/minecraft: é por isso que o
+    Kuack-1.8 importou a árvore 1.8.8 completa num commit (`baseline_mc`). Este
+    passo reproduz exatamente esse import — `git diff baseline_eagler..baseline_mc
+    -- sources` aplicado sobre o frame — ANTES dos patches do usuário. Sem isso,
+    metade dos patches (a camada net.minecraft) não tem onde encaixar.
+    """
+    eagler = manifest.get("baseline_eagler")
+    mc = manifest.get("baseline_mc")
+    if not (eagler and mc):
+        return False, "manifesto sem baseline_eagler/baseline_mc"
+    diff_path = os.path.join(os.path.dirname(os.path.abspath(tree)),
+                             "import.patch")
+    proc = subprocess.run(["git", "-C", kuack_dir, "diff", "--binary",
+                           "--no-color", "--no-ext-diff", "-M", eagler, mc,
+                           "--", "sources"], capture_output=True)
+    if proc.returncode != 0:
+        return False, "git diff do import falhou no clone do Kuack"
+    with open(diff_path, "wb") as fh:
+        fh.write(proc.stdout)
+    applied = subprocess.run(
+        ["git", "apply", "--whitespace=nowarn", "--recount", diff_path],
+        cwd=tree, capture_output=True, text=True)
+    if applied.returncode != 0:
+        tail = (applied.stderr or "").strip().splitlines()
+        return False, "import não aplicou: %s" % (tail[-1] if tail else "?")
+    log.write("[build] import do código do jogo aplicado (%s..%s, %s arquivos)\n"
+              % (eagler[:7], mc[:7], manifest.get("import_files", "?")))
+    size = len(proc.stdout)
+    return True, "import %s..%s (%.1f MB de diff)" % (eagler[:7], mc[:7],
+                                                      size / 1e6)
+
+
+def overlay_kuack(kuack_dir, tree):
+    """resources/setup/buildtools do Kuack por cima do frame (assets do usuário)."""
+    copied = []
+    for rel in ("sources/resources", "sources/setup", "buildtools"):
+        src = os.path.join(kuack_dir, rel)
+        if not os.path.isdir(src):
+            continue
+        dst = os.path.join(tree, rel)
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        copied.append(rel)
+    return copied
+
+
+def materialize_assets(kuack_dir, tree, files_index, log):
+    """Busca no checkout só os assets listados em patches/assets/files.json."""
+    stats = {"checked": 0, "missing": 0, "hash_mismatch": 0, "ok": 0}
+    for entry in (files_index or {}).get("files", []):
+        stats["checked"] += 1
+        rel = entry["path"]
+        src = os.path.join(kuack_dir, rel)
+        if not os.path.isfile(src):
+            stats["missing"] += 1
+            log.write("[assets] AUSENTE no checkout: %s\n" % rel)
+            continue
+        if entry.get("size") and os.path.getsize(src) != entry["size"]:
+            stats["hash_mismatch"] += 1
+            log.write("[assets] TAMANHO diferente (HEAD mudou): %s\n" % rel)
+            continue
+        dst = os.path.join(tree, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+        stats["ok"] += 1
+    return stats
+
+
+def build_config(tree, inputs, dist):
+    """Mesmo formato do build.yml do Kuack-1.8 (CompileLatestClientHeadless)."""
+    work = os.path.join(os.path.dirname(dist), "bt-tmp")
+    os.makedirs(work, exist_ok=True)
+    maven = os.path.join(os.path.dirname(dist), "bt-maven")
+    os.makedirs(maven, exist_ok=True)
+    return {
+        "repositoryFolder": tree,
+        "modCoderPack": os.path.join(inputs, "mcp.zip"),
+        "minecraftJar": os.path.join(inputs, "client.jar"),
+        "assetsIndex": os.path.join(inputs, "assets.json"),
+        "outputDirectory": dist,
+        "temporaryDirectory": work,
+        "mavenLocal": maven,
+        "mavenURL": os.environ.get("TEAVM_MAVEN_URL", "https://repo1.maven.org/maven2/"),
+        "productionIndex": os.path.join(tree, "buildtools",
+                                        "production-index.html"),
+        "productionFavicon": os.path.join(tree, "buildtools",
+                                          "production-favicon.png"),
+        "generateOfflineDownload": False,
+        "forceLatestOffline": False,
+        "minifying": True,
+        "writeSourceMap": False,
+        "keepTemporaryFiles": False,
+    }
+
+
+def compile_client(tree, inputs, dist, status, log):
+    """BuildTools headless + TeaVM. Sem retry: falha de compilação é vermelha."""
+    if not shutil.which("java"):
+        return False, "java não encontrado no runner"
+    jar = os.path.join(tree, "buildtools", "BuildTools.jar")
+    if not os.path.isfile(jar):
+        return False, "buildtools/BuildTools.jar ausente no checkout do Kuack-1.8"
+    config_dir = os.path.dirname(os.path.abspath(dist))
+    os.makedirs(config_dir, exist_ok=True)
+    config_path = os.path.join(config_dir, "build-config.json")
+    with open(config_path, "w", encoding="utf-8") as fh:
+        json.dump(build_config(tree, inputs, dist), fh, indent=2)
+    cp = os.pathsep.join([jar] + sorted(glob.glob(
+        os.path.join(tree, "buildtools", "deps", "*.jar"))) +
+        [os.path.join(tree, "buildtools", "TeaVMBridge.jar")])
+    proc = run(["java",
+                "-Deaglercraft.TeaVMBridge=" + os.path.join(
+                    tree, "buildtools", "TeaVMBridge.jar"),
+                "-cp", cp,
+                "net.lax1dude.eaglercraft.v1_8.buildtools.gui.headless."
+                "CompileLatestClientHeadless",
+                "-y", config_path], log=log)
+    if proc.returncode != 0:
+        tail = (proc.stderr or proc.stdout or "").strip().splitlines()
+        return False, "BuildTools falhou: %s" % (tail[-1] if tail else
+                                                 "sem saída")
+    missing = [name for name in DIST_REQUIRED
+               if not os.path.isfile(os.path.join(dist, name))]
+    if not os.path.isdir(os.path.join(dist, "lang")):
+        missing.append("lang/")
+    if missing:
+        return False, "saída incompleta do BuildTools: falta %s" % ", ".join(missing)
+    return True, "dist/ completo (%s)" % ", ".join(DIST_REQUIRED + ["lang/"])
+
+
+def smoke(dist, status, policy):
+    if not dist or not os.path.isfile(os.path.join(dist, "index.html")):
+        return "skipped", "sem build para testar"
+    out = os.path.join(os.path.dirname(os.path.abspath(dist)), "smoke.json")
+    proc = subprocess.run(
+        [sys.executable, os.path.join(HERE, "smoke_test.py"),
+         "--dir", os.path.abspath(dist), "--out", out,
+         "--timeout-ms", str(policy.get("smoke_timeout_ms", 120000)),
+         "--title-text", policy.get("smoke_title_text", "Kuack"),
+         "--retries", str(policy.get("smoke_retries", 1))],
+        capture_output=True, text=True)
+    result = load(out) or {}
+    return result.get("smoke", "skipped"), result.get("detail", proc.stdout[-400:])
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--version", required=True)
+    ap.add_argument("--kuack-dir", required=True)
+    ap.add_argument("--patches", default="patches")
+    ap.add_argument("--inputs", required=True)
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--dist", required=True)
+    ap.add_argument("--status", required=True)
+    ap.add_argument("--overrides", default=None)
+    ap.add_argument("--plan", default="meta/plan.json")
+    ap.add_argument("--policy", default="meta/policy.json")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="não baixa/compila; só monta a árvore e o status")
+    ap.add_argument("--skip-smoke", action="store_true")
+    ap.add_argument("--frame-dir", default=None,
+                    help="usa este diretório como frame (teste local; em CI o "
+                         "frame vem de --inputs/frame/eaglercraft)")
+    ap.add_argument("--src-root", default=None,
+                    help="raiz com os patches (padrão: o repo atual); útil "
+                         "quando o cwd é outro")
+    args = ap.parse_args()
+
+    if args.src_root:
+        os.chdir(args.src_root)
+
+    version = args.version
+    policy = load(args.policy, {})
+    plan_all = load(args.plan, {"versions": {}}).get("versions", {})
+    entry = plan_all.get(version, {})
+    run_url = "/".join(filter(None, [
+        os.environ.get("GITHUB_SERVER_URL"),
+        os.environ.get("GITHUB_REPOSITORY"),
+        "actions/runs/" + os.environ["GITHUB_RUN_ID"]
+        if os.environ.get("GITHUB_RUN_ID") else None]))
+    print_url = os.environ.get(
+        "PAGES_URL", "https://havaianasdestruido.github.io/Kuack-Multi")
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.status)), exist_ok=True)
+    os.makedirs(args.work, exist_ok=True)
+    log_path = os.path.join(args.work, "build.log")
+    with open(log_path, "w", encoding="utf-8") as log:
+        log.write("Kuack-multi build %s\n%s\n\n"
+                  % (version, datetime.now(timezone.utc).isoformat()))
+        status = {
+            "version": version,
+            "column": entry.get("column", "untested"),
+            "mode": entry.get("mode", "none"),
+            "reason_code": entry.get("reason_code"),
+            "reason": entry.get("reason"),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "build": "fail",
+            "published": False,
+            "smoke": "skipped",
+            "run_url": run_url,
+            "page": None,
+            "log": "logs/%s.log" % version,
+        }
+        inputs_data = load(os.path.join(args.inputs, "inputs.json"), {}) or {}
+        status["inputs"] = {
+            "version_source": inputs_data.get("version_source"),
+            "mappings": inputs_data.get("mappings"),
+            "client_sha1": (inputs_data.get("client") or {}).get("sha1"),
+            "java_version": inputs_data.get("java_version"),
+            "frame": inputs_data.get("frame"),
+            "attempts": len(inputs_data.get("attempts") or []),
+        }
+        status["packs"] = entry.get("packs", [])
+
+        if entry.get("mode", "none") == "none":
+            status["build"] = "unsupported"
+            log.write("[build] modo none: %s\n" % entry.get("reason"))
+            status["detail"] = entry.get("reason")
+            finish(args.status, status, log_path)
+            return 0
+
+        if entry.get("mode") == "patched":
+            # sem fonte do frame: não há compilador para esta versão ainda.
+            status["build"] = "fail"
+            status["detail"] = (
+                "modo patched: aplicação por equivalência ainda não implementada "
+                "para %s (fonte frame ausente); patches disponíveis em patches/"
+                % version)
+            tree = os.path.join(args.work, "tree")
+            if os.path.isdir(os.path.join(args.inputs, "frame")):
+                log.write("[build] frame de payload presente; árvore mínima\n")
+            log.write("[build] %s\n" % status["detail"])
+            finish(args.status, status, log_path)
+            return 0
+
+        # ---- modo full -----------------------------------------------------
+        kuack_dir = os.path.abspath(args.kuack_dir)
+        status["kuack_sha"] = run(["git", "-C", kuack_dir, "rev-parse", "HEAD"]
+                                  ).stdout.strip()
+
+        manifest = load(os.path.join(args.patches, "assets", "manifest.json"), {}) or {}
+        baseline = manifest.get("baseline_eagler")
+        if not baseline:
+            status["detail"] = "manifesto de patches sem baseline_eagler (rode o sync)"
+            finish(args.status, status, log_path)
+            return 0
+
+        frame_src = args.frame_dir or os.path.join(args.inputs, "frame",
+                                                   "eaglercraft")
+        tree = os.path.join(args.work, "tree")
+        if os.path.isdir(tree):
+            shutil.rmtree(tree)
+        if not os.path.isdir(frame_src):
+            status["detail"] = (
+                "frame Eaglercraft não disponível (download falhou); veja "
+                "inputs.json/attempts no log")
+            log.write("[build] %s\n" % status["detail"])
+            finish(args.status, status, log_path)
+            return 0
+        log.write("[build] árvore do frame em %s\n" % baseline[:7])
+        write_tree(frame_src, baseline, tree)
+        run(["git", "init", "-q"], cwd=tree, log=log)
+        ok_import, import_detail = import_mc_source(
+            kuack_dir if os.path.isdir(os.path.join(kuack_dir, ".git")) else frame_src,
+            tree, manifest, log)
+        status["import"] = {"ok": ok_import, "detail": import_detail}
+        log.write("[build] import: %s (%s)\n" % (ok_import, import_detail))
+        if not ok_import:
+            status["build"] = "fail"
+            status["detail"] = import_detail
+            finish(args.status, status, log_path)
+            return 0
+
+        if args.dry_run:
+            log.write("[build] dry-run: sem patches/compilação\n")
+            finish(args.status, status, log_path)
+            return 0
+
+        # patches por arquivo sobre a árvore limpa
+        patch_status = os.path.join(args.work, "apply.json")
+        apply_cmd = [sys.executable, os.path.join(HERE, "apply_patches.py"),
+                     "--version", version, "--src", tree,
+                     "--patches", args.patches, "--status", patch_status]
+        if args.overrides:
+            apply_cmd += ["--overrides", args.overrides]
+        proc = run(apply_cmd, log=log)
+        status["patches"] = (load(patch_status) or {}).get("patches", {})
+        if proc.returncode != 0:
+            status["detail"] = "apply_patches.py falhou (ver log)"
+            finish(args.status, status, log_path)
+            return 0
+
+        copied = overlay_kuack(kuack_dir, tree)
+        log.write("[build] sobreposto do Kuack: %s\n" % ", ".join(copied))
+        files_index = load(os.path.join(args.patches, "assets", "files.json"), {})
+        status["assets"] = materialize_assets(kuack_dir, tree, files_index, log)
+
+        dist = os.path.abspath(args.dist)
+        if os.path.isdir(dist):
+            shutil.rmtree(dist)
+        os.makedirs(dist, exist_ok=True)
+        ok, detail = compile_client(tree, args.inputs, dist, status, log)
+        status["build"] = "ok" if ok else "fail"
+        status["detail"] = detail
+        log.write("[build] compilação: %s (%s)\n" % (status["build"], detail))
+
+        if ok and not args.skip_smoke:
+            smoke_state, smoke_detail = smoke(dist, status, policy)
+            status["smoke"] = smoke_state
+            status["smoke_detail"] = smoke_detail
+            log.write("[build] smoke: %s (%s)\n" % (smoke_state, smoke_detail))
+
+        publish_rule = policy.get("publish_policy", {})
+        if status["build"] == "ok" and (
+                not publish_rule.get("require_smoke_pass")
+                or status["smoke"] == "pass"):
+            status["published"] = True
+            status["page"] = "%s/%s/" % (print_url.rstrip("/"), version)
+        elif status["build"] == "ok":
+            status["detail"] = ("build ok mas smoke=%s: não publicado "
+                                "(política require_smoke_pass)"
+                                % status["smoke"])
+        finish(args.status, status, log_path)
+        return 0
+
+
+def finish(status_path, status, log_path):
+    with open(status_path, "w", encoding="utf-8") as fh:
+        json.dump(status, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+    print("[build] status: %s build=%s published=%s smoke=%s"
+          % (status["version"], status["build"], status["published"],
+             status["smoke"]))
+    if status.get("detail"):
+        print("[build] %s" % status["detail"])
+    print("[build] log: %s" % log_path)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

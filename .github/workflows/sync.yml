@@ -1,12 +1,20 @@
 name: Sync Kuack-1.8
 
-# Detecta mudanças no Kuack-1.8 e dispara o build em matriz.
-# Gatilhos:
-#   * repository_dispatch (kuack-updated) — workflow leve no Kuack-1.8
-#     (ver docs/kuack-dispatch.yml; precisa do secret MULTI_DISPATCH_TOKEN lá).
-#   * cron a cada 4h — fallback sem token: compara o SHA do HEAD do Kuack-1.8
-#     com meta/last_sha.txt e só roda se mudou.
-#   * workflow_dispatch — manual (opcional; nunca necessário no fluxo normal).
+# Detecta mudança no Kuack-1.8 e roda o build em matriz.
+#
+# Gatilhos (na ordem de importância):
+#   * repository_dispatch "kuack-updated" — o workflow leve que fica no
+#     Kuack-1.8 (docs/kuack-dispatch.yml; precisa do secret
+#     MULTI_DISPATCH_TOKEN lá). Latência: segundos.
+#   * cron a cada 4h — fallback SEM token: compara o HEAD do Kuack-1.8 com
+#     meta/last_sha.txt e só roda se mudou.
+#   * workflow_dispatch — manual, nunca necessário no fluxo normal.
+#
+# O sync NÃO compila: ele atualiza o ponto de equilíbrio do repositório
+# (PATCHES.md, meta/plan.json, meta/last_sha.txt, versões novas do manifesto)
+# e chama o build.yml. Se o self-test falhar, nada é commitado e o build não
+# roda (é melhor ficar vermelho aqui do que publicar patch quebrado).
+
 on:
   repository_dispatch:
     types: [kuack-updated]
@@ -15,65 +23,105 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Força reprocessamento mesmo sem mudança de SHA"
-        required: false
+        description: "Reprocessar mesmo sem mudança de SHA"
         type: boolean
         default: false
+      kuack_sha:
+        description: "SHA específico do Kuack-1.8 (vazio = HEAD)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
+  actions: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
 
 jobs:
   sync:
-    name: Detectar mudança e extrair patches
+    name: Detectar mudança, extrair patches, validar
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     outputs:
-      changed: ${{ steps.changed.outputs.changed }}
+      changed: ${{ steps.decide.outputs.changed }}
       sha: ${{ steps.sha.outputs.sha }}
     steps:
       - name: Checkout Kuack-multi
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Obter SHA do HEAD do Kuack-1.8
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Descobrir SHA do Kuack-1.8
         id: sha
+        env:
+          PAYLOAD_SHA: ${{ github.event.client_payload.sha }}
+          INPUT_SHA: ${{ inputs.kuack_sha }}
         run: |
           set -euo pipefail
-          SHA=$(git ls-remote https://github.com/havaianasdestruido/Kuack-1.8.git refs/heads/main | cut -f1)
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          echo "Kuack-1.8 HEAD: $SHA"
+          WANT="${INPUT_SHA:-${PAYLOAD_SHA:-}}"
+          if [ -z "$WANT" ]; then
+            WANT=$(git ls-remote https://github.com/havaianasdestruido/Kuack-1.8.git refs/heads/main | cut -f1)
+          fi
+          echo "sha=$WANT" >> "$GITHUB_OUTPUT"
+          echo "Kuack-1.8: $WANT"
 
-      - name: Comparar com meta/last_sha.txt
-        id: changed
+      - name: Decidir se roda (comparar com meta/last_sha.txt)
+        id: decide
+        env:
+          LAST: ${{ vars.LAST_SHA }}
+          FORCE: ${{ inputs.force }}
+          SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
-          LAST=$(cat meta/last_sha.txt 2>/dev/null || echo "")
-          if [ "$LAST" != "${{ steps.sha.outputs.sha }}" ] || [ "${{ inputs.force }}" = "true" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "mudança detectada (last=$LAST)"
-          else
+          LAST_FILE=$(cat meta/last_sha.txt 2>/dev/null || echo "")
+          LAST_SHA="${LAST:-$LAST_FILE}"
+          if [ "$LAST_SHA" = "$SHA" ] && [ "$FORCE" != "true" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "sem mudança; nada a fazer"
+            echo "sem mudança ($SHA) — nada a fazer"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "mudança detectada: ${LAST_SHA:-<nunca>} -> $SHA"
           fi
 
-      - name: Extrair patches (se mudou)
-        if: steps.changed.outputs.changed == 'true'
+      - name: Preparar (clone + self-test + patches + plano)
+        if: steps.decide.outputs.changed == 'true'
+        env:
+          GTM_ID: ${{ vars.GTM_ID || secrets.GTM_ID }}
+          KUACK_SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
-          python3 tools/extract_patches.py \
-            --kuack https://github.com/havaianasdestruido/Kuack-1.8.git \
-            --out patches --patches-md PATCHES.md --workdir "$RUNNER_TEMP"
-          echo "${{ steps.sha.outputs.sha }}" > meta/last_sha.txt
+          python3 tools/prepare_kuack.py --kuack-ref "$KUACK_SHA" \
+            --work .cache --out patches
+          echo "$KUACK_SHA" > meta/last_sha.txt
 
-      - name: Commitar catálogos gerados
-        if: steps.changed.outputs.changed == 'true'
+      - name: Descobrir versões novas no manifesto da Mojang
+        if: steps.decide.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          # Versão nova na faixa entra como untested (nunca move coluna).
+          python3 tools/discover_versions.py
+
+      - name: Commit do ponto de equilíbrio
+        if: steps.decide.outputs.changed == 'true'
         run: |
           set -euo pipefail
           git config user.name "kuack-multi-bot"
           git config user.email "kuack-multi-bot@users.noreply.github.com"
-          git add PATCHES.md patches/assets/manifest.json meta/last_sha.txt
-          git commit -m "sync: patches do Kuack-1.8 ${{ steps.sha.outputs.sha }}" || true
-          git push
+          git add PATCHES.md meta/plan.json meta/last_sha.txt meta/versions.json \
+                  patches/assets/manifest.json patches/assets/files.json
+          if git diff --cached --quiet; then
+            echo "nada a commitar"
+          else
+            git commit -m "sync: Kuack-1.8 ${{ steps.sha.outputs.sha }}"
+            git push
+          fi
 
   build:
     name: Build em matriz
@@ -82,3 +130,4 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       kuack_sha: ${{ needs.sync.outputs.sha }}
+    secrets: inherit

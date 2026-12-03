@@ -1,0 +1,83 @@
+{
+  "_doc": [
+    "Regras do build. Lido por tools/plan.py, tools/build_version.py e",
+    "tools/assemble_site.py. Valores aqui são o contrato do pipeline."
+  ],
+
+  "version_range": { "min": "1.4", "max_inclusive": "1.18.2" },
+
+  "build_modes": {
+    "_doc": [
+      "full     = compila o cliente 1.8.8 completo (frame Eaglercraft) e aplica os patches.",
+      "patched  = reaproveita um build pronto (payload) da MESMA versão e aplica os",
+      "           patches compiláveis por equivalência; o resto é pulado com motivo.",
+      "none     = não há como produzir a build (motivo em status/<versao>.json)."
+    ],
+    "priority": ["full", "patched", "none"]
+  },
+
+  "publish_policy": {
+    "_doc": [
+      "Nada é publicado sem smoke test passando: não redistribuímos build que",
+      "não sabemos que funciona. Build que não passa vira cartão vermelho com",
+      "link do log + run, nunca link de jogo."
+    ],
+    "require_smoke_pass": true,
+    "smoke_retries": 1,
+    "smoke_timeout_ms": 120000,
+    "smoke_title_text": "Kuack"
+  },
+
+  "build_order": [
+    "1.8.8", "1.5.2", "1.12.2",
+    "1.8", "1.8.9", "1.7.10", "1.6.4", "1.12", "1.11.2", "1.10.2", "1.9.4", "1.16.5",
+    "1.18.2", "1.14.4", "1.16.4", "1.17.1", "1.15.2", "1.13.2"
+  ],
+
+  "assets": {
+    "_doc": [
+      "Packs embutidos e assets são versão-específicos (pack.mcmeta, caminhos de",
+      "textura/modelo/blockstate, 'flattening' da 1.13+). Cada pack é adaptado",
+      "por versão; se não der, é omitido e registrado com motivo."
+    ],
+    "resource_packs": [
+      {
+        "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+        "name": "Nitro 8x",
+        "era": "pre-flattening",
+        "supported": "<=1.12.2"
+      },
+      {
+        "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+        "name": "Xray_1.8",
+        "era": "pre-flattening",
+        "supported": "1.8.x"
+      },
+      {
+        "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+        "name": "1994 Retro",
+        "era": "pre-flattening",
+        "supported": "<=1.12.2"
+      }
+    ]
+  },
+
+  "patches": {
+    "_doc": [
+      "Densidade mínima de contexto que indica que um patch 'encaixou' em vez de",
+      "ter aplicado em lugar errado por fuzz alto."
+    ],
+    "min_applied_ratio": 0.6,
+    "fuzz": 3
+  },
+
+  "pages": {
+    "max_bytes": 900000000,
+    "dedupe_identical_assets": true
+  },
+
+  "network": {
+    "retries": 1,
+    "retry_delay_seconds": 15
+  }
+}

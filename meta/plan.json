@@ -1,0 +1,2507 @@
+{
+  "generated_at": "2026-12-03T01:01:03.389221+00:00",
+  "source": "tools/plan.py",
+  "versions": {
+    "1.4.2": {
+      "version": "1.4.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.4.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:legacy",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.4.4": {
+      "version": "1.4.4",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.4.4; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:legacy",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.4.5": {
+      "version": "1.4.5",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.4.5; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:legacy",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.4.6": {
+      "version": "1.4.6",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.4.6; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:legacy",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.4.7": {
+      "version": "1.4.7",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.4.7; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:legacy",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.5": {
+      "version": "1.5",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.5; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:9",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.5.1": {
+      "version": "1.5.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.5.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:9",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.5.2": {
+      "version": "1.5.2",
+      "column": "secondary",
+      "note": "",
+      "auto": false,
+      "mode": "full",
+      "reason_code": "PROBE_FRAME",
+      "reason": "camada de navegador a confirmar disponível",
+      "frame": {
+        "state": "unverified"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "9",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 1
+    },
+    "1.6.1": {
+      "version": "1.6.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.6.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "12",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.6.2": {
+      "version": "1.6.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.6.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "12",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.6.4": {
+      "version": "1.6.4",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.6.4; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "14",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 6
+    },
+    "1.7.2": {
+      "version": "1.7.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "16",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.7.3": {
+      "version": "1.7.3",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.3; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "16",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.7.4": {
+      "version": "1.7.4",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.4; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "17",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.7.5": {
+      "version": "1.7.5",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.5; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "18",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.7.6": {
+      "version": "1.7.6",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.6; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {},
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:17",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.7.7": {
+      "version": "1.7.7",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.7; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {},
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:17",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.7.8": {
+      "version": "1.7.8",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.8; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {},
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:18",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.7.9": {
+      "version": "1.7.9",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.9; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "19",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.7.10": {
+      "version": "1.7.10",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.7.10; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "20",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 5
+    },
+    "1.8": {
+      "version": "1.8",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "full",
+      "reason_code": "READY",
+      "reason": "camada de navegador oficial disponível",
+      "frame": {
+        "state": "official",
+        "repo": "https://github.com/3kh0/eaglercraft-1.8"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 3
+    },
+    "1.8.1": {
+      "version": "1.8.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.8.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.8.2": {
+      "version": "1.8.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.8.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.8.3": {
+      "version": "1.8.3",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.8.3; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.8.4": {
+      "version": "1.8.4",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.8.4; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.8.5": {
+      "version": "1.8.5",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.8.5; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.8.6": {
+      "version": "1.8.6",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.8.6; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.8.7": {
+      "version": "1.8.7",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.8.7; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.8.8": {
+      "version": "1.8.8",
+      "column": "primary",
+      "note": "base do Kuack-1.8",
+      "auto": false,
+      "mode": "full",
+      "reason_code": "READY",
+      "reason": "camada de navegador oficial disponível",
+      "frame": {
+        "state": "official",
+        "repo": "https://github.com/3kh0/eaglercraft-1.8"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 0
+    },
+    "1.8.9": {
+      "version": "1.8.9",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.8.9; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "22",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 4
+    },
+    "1.9": {
+      "version": "1.9",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.9; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "24",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.9.1": {
+      "version": "1.9.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.9.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "25",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.9.2": {
+      "version": "1.9.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.9.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "26",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.9.3": {
+      "version": "1.9.3",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.9.3; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {},
+      "mappings": {
+        "mode": "mcp",
+        "source": "unverified:27",
+        "verified": false
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.9.4": {
+      "version": "1.9.4",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.9.4; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "28",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 10
+    },
+    "1.10": {
+      "version": "1.10",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.10; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "29",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.10.1": {
+      "version": "1.10.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.10.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "29",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.10.2": {
+      "version": "1.10.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.10.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "30",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 9
+    },
+    "1.11": {
+      "version": "1.11",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.11; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "32",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.11.1": {
+      "version": "1.11.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.11.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {},
+      "mappings": {
+        "mode": "mcp",
+        "source": "32",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.11.2": {
+      "version": "1.11.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.11.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "33",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 8
+    },
+    "1.12": {
+      "version": "1.12",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "patched",
+      "reason_code": "OPEN_SOURCE_FRAME",
+      "reason": "sem fonte Eaglercraft para esta versão; build por payload (só patches compiláveis por equivalência)",
+      "frame": {
+        "state": "payload",
+        "payload_repo": "https://github.com/3kh0/eaglercraft-builds"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "34",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 7
+    },
+    "1.12.1": {
+      "version": "1.12.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.12.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "35",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 900
+    },
+    "1.12.2": {
+      "version": "1.12.2",
+      "column": "heavy",
+      "note": "roda bem só em PC forte",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.12.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mcp",
+        "source": "36",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "include",
+          "reason": ""
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "include",
+          "reason": ""
+        }
+      ],
+      "priority": 2
+    },
+    "1.13": {
+      "version": "1.13",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.13; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "yarn",
+        "source": "yarn",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.13"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.13"
+        }
+      ],
+      "priority": 900
+    },
+    "1.13.1": {
+      "version": "1.13.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.13.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "yarn",
+        "source": "yarn",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.13.1"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.13.1"
+        }
+      ],
+      "priority": 900
+    },
+    "1.13.2": {
+      "version": "1.13.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.13.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "yarn",
+        "source": "yarn",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.13.2"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.13.2"
+        }
+      ],
+      "priority": 17
+    },
+    "1.14": {
+      "version": "1.14",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.14; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "yarn",
+        "source": "yarn",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14"
+        }
+      ],
+      "priority": 900
+    },
+    "1.14.1": {
+      "version": "1.14.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.14.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "yarn",
+        "source": "yarn",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14.1"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14.1"
+        }
+      ],
+      "priority": 900
+    },
+    "1.14.2": {
+      "version": "1.14.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.14.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "yarn",
+        "source": "yarn",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14.2"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14.2"
+        }
+      ],
+      "priority": 900
+    },
+    "1.14.3": {
+      "version": "1.14.3",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.14.3; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "yarn",
+        "source": "yarn",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14.3"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14.3"
+        }
+      ],
+      "priority": 900
+    },
+    "1.14.4": {
+      "version": "1.14.4",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.14.4; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14.4"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.14.4"
+        }
+      ],
+      "priority": 13
+    },
+    "1.15": {
+      "version": "1.15",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.15; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.15"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.15"
+        }
+      ],
+      "priority": 900
+    },
+    "1.15.1": {
+      "version": "1.15.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.15.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.15.1"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.15.1"
+        }
+      ],
+      "priority": 900
+    },
+    "1.15.2": {
+      "version": "1.15.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.15.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.15.2"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.15.2"
+        }
+      ],
+      "priority": 16
+    },
+    "1.16": {
+      "version": "1.16",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.16; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16"
+        }
+      ],
+      "priority": 900
+    },
+    "1.16.1": {
+      "version": "1.16.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.16.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.1"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.1"
+        }
+      ],
+      "priority": 900
+    },
+    "1.16.2": {
+      "version": "1.16.2",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.16.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.2"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.2"
+        }
+      ],
+      "priority": 900
+    },
+    "1.16.3": {
+      "version": "1.16.3",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.16.3; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.3"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.3"
+        }
+      ],
+      "priority": 900
+    },
+    "1.16.4": {
+      "version": "1.16.4",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.16.4; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.4"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.4"
+        }
+      ],
+      "priority": 14
+    },
+    "1.16.5": {
+      "version": "1.16.5",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.16.5; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.5"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.16.5"
+        }
+      ],
+      "priority": 11
+    },
+    "1.17": {
+      "version": "1.17",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.17; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.17"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.17"
+        }
+      ],
+      "priority": 900
+    },
+    "1.17.1": {
+      "version": "1.17.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.17.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.17.1"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.17.1"
+        }
+      ],
+      "priority": 15
+    },
+    "1.18": {
+      "version": "1.18",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.18; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.18"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.18"
+        }
+      ],
+      "priority": 900
+    },
+    "1.18.1": {
+      "version": "1.18.1",
+      "column": "untested",
+      "note": "",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.18.1; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.18.1"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.18.1"
+        }
+      ],
+      "priority": 900
+    },
+    "1.18.2": {
+      "version": "1.18.2",
+      "column": "untested",
+      "note": "camada Eaglercraft não portada",
+      "auto": false,
+      "mode": "none",
+      "reason_code": "NO_EAGLER_LAYER",
+      "reason": "não existe camada Eaglercraft/TeaVM (fonte nem payload) para 1.18.2; o Kuack roda no navegador, então compilar o client.jar da Mojang para desktop não produz uma build web funcionando",
+      "frame": {
+        "state": "missing"
+      },
+      "mappings": {
+        "mode": "mojang",
+        "source": "mojang",
+        "verified": true
+      },
+      "packs": [
+        {
+          "name": "Nitro 8x",
+          "file": "sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.18.2"
+        },
+        {
+          "name": "Xray_1.8",
+          "file": "sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip",
+          "action": "omit",
+          "reason": "pack declarado para 1.8.x"
+        },
+        {
+          "name": "1994 Retro",
+          "file": "sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip",
+          "action": "omit",
+          "reason": "formato pré-flattening não se aplica a 1.18.2"
+        }
+      ],
+      "priority": 12
+    }
+  }
+}
