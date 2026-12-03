@@ -378,6 +378,7 @@ jobs:
             git push
           fi
           ls -la status | head -8
+          echo "commit=$(git rev-parse --short HEAD) branch=$(git rev-parse --abbrev-ref HEAD)"
 
       - name: Resumo do run (aparece na tela do Actions)
         if: always()
@@ -390,7 +391,7 @@ jobs:
             echo
             cat "$RUNNER_TEMP/summary.md" 2>/dev/null || echo "(sem logs)"
             echo
-            echo "Status completos: \`status/<versao>.json\` na branch \`${GITHUB_REF_NAME}\`."
+            echo "Status completos: \`status/<versao>.json\` na branch \`${GITHUB_REF_NAME}\` (commit \`$(git rev-parse --short HEAD)\`)."
             echo "Catálogo: https://havaianasdestruido.github.io/Kuack-Multi/"
           } >> "$GITHUB_STEP_SUMMARY"
 
