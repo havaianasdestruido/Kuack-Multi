@@ -44,8 +44,11 @@ jobs:
           if [ -n "$WANTED" ]; then
             ID="$WANTED"
           else
-            ID=$(gh run list --workflow "Build Kuack-multi" --limit 30 \
-              --json databaseId,name,event --jq '[.[] | select(.name | startswith("Build "))][0].databaseId')
+            # runs de build podem aparecer como "Build Kuack-multi" (dispatch
+            # direto) ou como "Sync Kuack-1.8" (chamada via workflow_call):
+            # pega o run completed mais recente que tiver artifacts.
+            ID=$(gh run list --limit 40 --json databaseId,status \
+              --jq '[.[] | select(.status=="completed")][0].databaseId')
           fi
           if [ -z "$ID" ] || [ "$ID" = "null" ]; then
             echo "::error::nenhum run de build encontrado"
