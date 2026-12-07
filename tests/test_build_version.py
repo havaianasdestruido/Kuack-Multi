@@ -4,6 +4,10 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from tests import netguard as _netguard  # noqa: E402
+
+_netguard.install()
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import build_version  # noqa: E402
 
@@ -121,6 +125,12 @@ class BuildVersionTests(unittest.TestCase):
             self.assertNotEqual(status["kind"], "site")
 
     def test_base_json_frame_uses_pinned_frame_from_frames_json(self):
+        """Frame pinado aparece no status — sem tocar a rede.
+
+        Este teste clonava o Kuack-1.8 de verdade só para falhar no SHA
+        falso: passava com rede e quebrava no CI por motivo errado. O
+        `ensure_kuack` é substituído por um clone local descartável.
+        """
         with tempfile.TemporaryDirectory() as root:
             overrides = os.path.join(root, "override")
             os.makedirs(overrides)
@@ -132,6 +142,8 @@ class BuildVersionTests(unittest.TestCase):
                 json.dump({"kind": "frame", "frame": "x"}, fh)
             status, _ = self.run_main(
                 "1.8.9", overrides,
+                extra_patches=mock_ensure(lambda workdir, url, sha, log:
+                                          (os.path.join(workdir, "fake"), sha)),
                 extra_args=["--dry-run", "--frames", frames])
             self.assertEqual(status["build_path"], "eaglercraftx-frame")
             self.assertEqual(status["sources"]["frame"]["commit"], "0" * 40)
