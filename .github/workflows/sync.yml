@@ -116,5 +116,6 @@ jobs:
     with:
       kuack_sha: ${{ needs.sync.outputs.sha }}
       versions: ${{ inputs.versions }}
-      # event de repository_dispatch/cron não tem inputs: default true
-      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.smoke || true }}
+      # repository_dispatch/cron não têm inputs: smoke ligado por padrão;
+      # no workflow_dispatch vale o escolhido (inclusive false)
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.smoke || github.event_name != 'workflow_dispatch' }}

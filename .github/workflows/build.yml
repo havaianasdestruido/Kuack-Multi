@@ -366,6 +366,22 @@ jobs:
         with:
           path: site
 
+      # Em branch de PR/teste o environment `github-pages` (branch policy:
+      # main) rejeita o deploy. Isso não é falha de build: o site/ está nos
+      # artifacts e o run avisa. Em main o deploy é obrigatório.
       - name: Publicar no GitHub Pages
         id: deployment
+        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
         uses: actions/deploy-pages@v5
+
+      - name: Avisar quando o Pages recusou (branch sem policy)
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::deploy-pages recusado (environment github-pages só permite main). O catálogo e os artifacts deste run estão válidos; o site publica no merge em main."
+          {
+            echo "### Pages"
+            echo ""
+            echo "Deploy recusado pelo environment \`github-pages\` (branch policy: \`main\`)."
+            echo "Os artifacts \`site-*\` deste run estão válidos e o site publicado"
+            echo "continua o anterior até o merge em \`main\`."
+          } >> "$GITHUB_STEP_SUMMARY"
