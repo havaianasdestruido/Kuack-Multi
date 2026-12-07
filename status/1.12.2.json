@@ -3,8 +3,8 @@
   "build": "unsupported",
   "kind": "skip",
   "build_path": "unsupported",
-  "kuack_sha": "b9ec5e7f3482a99ed0356ea02a482569d585c8e6",
-  "updated_at": "2026-12-03T00:57:27+00:00",
+  "kuack_sha": "5979d219f5718e32b64a728af0b9b241c39b2461",
+  "updated_at": "2026-12-07T20:51:45+00:00",
   "reason": "Camada de navegador EaglercraftX (TeaVM + shim LWJGL) não portada para o Minecraft 1.12.2. Só há base oficial EaglercraftX para 1.8.8. Para habilitar um build nesta versão: adicione overrides/1.12.2/build.sh (contrato em overrides/README.md). Os patches base ficam no artifact `patches-<sha>` do run, prontos para aplicação por equivalência.",
   "smoke": "skipped",
   "smoke_detail": "",
@@ -16,7 +16,7 @@
     "inputs_meta": {
       "version": "1.12.2",
       "mode": "meta",
-      "downloaded_at": "2026-12-03T00:57:27+00:00",
+      "downloaded_at": "2026-12-07T20:51:44+00:00",
       "attempts": [],
       "in_manifest": true,
       "version_source": "mojang-manifest",
@@ -46,5 +46,5 @@
     },
     "fetch_rc": 0
   },
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47007252192"
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47915787994"
 }
