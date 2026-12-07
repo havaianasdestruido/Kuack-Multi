@@ -36,7 +36,10 @@ push no Kuack-1.8
                   (tools/smoke_test.py + tools/smoke_gate.py)
        deploy   -> (needs: build, if: always()) monta site/ com o Kanban,
                    commita PATCHES.md + manifest + status/ + last_sha.txt
-                   e publica no GitHub Pages (um único job de deploy)
+                   e sobe o site como artifact `pages-site`
+                   (NÃO declara environment: roda em qualquer ref)
+       publish  -> (needs: deploy, só em main) único job com o environment
+                   `github-pages`; confere o site e publica no Pages
   -> tests.yml: todo PR roda unitários/integração locais + lint dos workflows
 ```
 
@@ -142,11 +145,15 @@ roda o build se mudou. O fluxo normal nunca exige passo manual.
 
 Ative o Pages em **Settings -> Pages -> Source: GitHub Actions**. A API do
 Pages não pôde ser habilitada remotamente com o token atual (403), então esse
-é o único passo manual do setup. Depois disso, o deploy acontece no job final
-do `build.yml` (`upload-pages-artifact` + `deploy-pages` em um único job,
-grupo de concorrência `pages`, sem cancelar em andamento). Enquanto o Pages
-estiver desativado, o job de deploy falha nesse passo — mas builds, status,
-logs e catálogos continuam sendo gerados e commitados.
+é o único passo manual do setup. Depois disso a publicação acontece no job
+`publish` do `build.yml` — **o único** que declara o environment
+`github-pages` (branch policy: `main`). A montagem (`deploy`) roda em
+qualquer ref e não declara environment, então uma PR nunca morre em
+`startup_failure` por causa da policy; ela só gera o artifact `pages-site`.
+
+> `actions/deploy-pages` **sem** `environment` não falha — ele "passa" sem
+> criar deployment nenhum. Foi assim que um run em `main` ficou verde com o
+> site antigo no ar. O `tools/lint_workflows.py` agora trata isso como erro.
 
 ## Curadoria: `meta/versions.json`
 
@@ -199,10 +206,12 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
   (`fail-fast: false`), cache por versão, smoke test Playwright com política
   explícita (`smoke_gate.py`: fail não publica), resumo por versão no run e
   artifact `site/fail/skip-<versao>`.
-- **Fase 4 (concluída):** site estático montado pelo job `deploy` (único job
-  de deploy, `if: always()`), com logs de todas as versões, sem HTML offline
-  no Pages e re-publicação manual por `pages.yml` (descobre o último run com
-  artifacts de build, permissão `actions: read`).
+- **Fase 4 (concluída):** site estático montado pelo job `deploy`
+  (`if: always()`), com logs de todas as versões e sem HTML offline no Pages;
+  a publicação é o job `publish` (o único com o environment `github-pages`,
+  só em `main`). Re-publicação manual por `pages.yml` (descobre o último run
+  com artifacts de build, permissão `actions: read`), no mesmo desenho de
+  dois jobs.
 - **Fase 5 (concluída):** Kanban `index.html` estilo tela do jogo, gerado
   por `tools/gen_index.py` a partir de `status/` + `meta/versions.json`, com
   rodapé de links por cartão (run/log), splash animada e HTML escapado.
