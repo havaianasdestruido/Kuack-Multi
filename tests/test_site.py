@@ -7,15 +7,24 @@ import zipfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+from tests import netguard as _netguard  # noqa: E402
+
+_netguard.install()
 import lint_workflows  # noqa: E402
 import assemble_site  # noqa: E402
 import gen_index  # noqa: E402
 
 
 def write(path, content, mode="w"):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, mode) as fh:
+    """Escreve um arquivo de fixture (sempre fecha; CI trata ResourceWarning
+    como erro)."""
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, mode, encoding=None if "b" in mode else "utf-8") as fh:
         fh.write(content)
 
 
@@ -504,6 +513,59 @@ class BrokenArtifactTests(unittest.TestCase):
                 self.assertNotIn('href="./1.8/"', fh.read())
 
 
+
+
+class PagesDeployTests(unittest.TestCase):
+    """deploy-pages sem `environment` "passa" sem criar deployment nenhum.
+
+    Foi o bug do run 47945692262 em main: o job verde, o site publicado
+    continuava o antigo, e nada no status dizia isso.
+    """
+
+    def test_deploy_pages_without_environment_is_an_error(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(os.path.join(root, ".github/workflows/p.yml"),
+                  "name: p\non:\n  workflow_dispatch: {}\n"
+                  "permissions:\n  contents: read\n  pages: write\n"
+                  "  id-token: write\n"
+                  "jobs:\n  d:\n    runs-on: ubuntu-latest\n"
+                  "    timeout-minutes: 5\n    steps:\n"
+                  "      - uses: actions/upload-pages-artifact@v5\n"
+                  "        with:\n          path: site\n"
+                  "      - uses: actions/deploy-pages@v5\n")
+            errors, _ = lint_workflows.Linter(root, strict=True).run()
+            self.assertTrue(any("environment" in e for e in errors), errors)
+
+    def test_every_deploy_pages_has_environment_and_artifact(self):
+        errors, _ = lint_workflows.Linter(ROOT, strict=True).run()
+        self.assertEqual(errors, [])
+
+    def test_publish_job_runs_only_after_assembly(self):
+        import yaml
+        with open(os.path.join(ROOT, ".github/workflows/build.yml"),
+                  encoding="utf-8") as fh:
+            build = yaml.safe_load(fh)
+        publish = build["jobs"]["publish"]
+        # o deploy real depende do job que monta (nunca publica site vazio)
+        self.assertIn("deploy", publish["needs"])
+        self.assertIn("main", str(publish["if"]))
+        self.assertEqual(publish["environment"]["name"], "github-pages")
+        # e o job de montagem NÃO declara o environment (branch policy só main)
+        self.assertNotIn("environment", build["jobs"]["deploy"])
+
+
+class NetGuardTests(unittest.TestCase):
+    """Todo módulo de teste precisa da guarda de rede (ver tests/netguard.py)."""
+
+    def test_all_test_modules_install_the_guard(self):
+        missing = _netguard.assert_all_test_modules_installed(
+            os.path.dirname(os.path.abspath(__file__)))
+        self.assertEqual(missing, [], "módulos sem guarda de rede: %s" % missing)
+
+    def test_guard_blocks_non_loopback_connections(self):
+        import socket
+        with self.assertRaises(_netguard.NetworkBlocked):
+            socket.create_connection(("pypi.org", 443), timeout=1)
 
 
 class LintParserTests(unittest.TestCase):

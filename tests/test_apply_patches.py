@@ -4,6 +4,10 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from tests import netguard as _netguard  # noqa: E402
+
+_netguard.install()
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import apply_patches  # noqa: E402

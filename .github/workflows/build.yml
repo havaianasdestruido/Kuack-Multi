@@ -293,20 +293,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  # Monta o site/ e commita catálogos. Roda em qualquer ref (não declara o
+  # environment `github-pages`, cuja branch policy é só `main`: declará-lo
+  # aqui derrubava qualquer PR em startup_failure, sem steps nem log).
   deploy:
-    name: Publicar no GitHub Pages
+    name: Montar site e catálogos
     needs: [patches, build]
-    # O environment `github-pages` tem branch policy `main`: em qualquer
-    # outro ref o job nem começa (startup failure, sem steps nem logs) se
-    # declarar o environment. Por isso o environment é aplicado só no
-    # deploy real (step-level); o job em si roda em qualquer branch e o
-    # deploy da PR/teste é pulado com aviso.
     if: always() && needs.build.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # O commit dos catálogos usa contents: write (nível do workflow).
     concurrency:
-      group: pages
+      group: pages-assemble
       cancel-in-progress: false
     steps:
       - name: Checkout Kuack-multi
@@ -420,24 +418,76 @@ jobs:
             echo "arquivos gerados ficam no artifact \`patches-*\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # O site montado vai como artifact sempre: em PR/branch dá para baixar e
+      # conferir o resultado sem depender do Pages.
+      - name: Publicar artifact do site montado
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages-site
+          path: site
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Avisar que o Pages só publica em main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::notice::ref $GITHUB_REF não é main: o Pages só publica em main (branch policy do environment github-pages). O site montado está no artifact pages-site deste run."
+          {
+            echo "### Pages"
+            echo ""
+            echo "Publicação pulada: ref \`$GITHUB_REF\` não é \`refs/heads/main\`."
+            echo "O site montado está disponível no artifact \`pages-site\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Job separado SÓ para publicar: é o único que declara o environment
+  # `github-pages`, então a branch policy só pode barrar aqui — nunca a
+  # montagem do site. Sem o environment o `deploy-pages` "passa" sem criar
+  # deployment nenhum (o site publicado não muda em silêncio).
+  publish:
+    name: Publicar no GitHub Pages
+    needs: [deploy]
+    if: github.ref == 'refs/heads/main' && needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages-publish
+      cancel-in-progress: false
+    steps:
+      - name: Baixar o site montado
+        uses: actions/download-artifact@v8
+        with:
+          name: pages-site
+          path: site
+
+      - name: Conferir o site antes de publicar
+        run: |
+          set -euo pipefail
+          test -f site/index.html || { echo "::error::pages-site sem index.html"; exit 1; }
+          verdes=$(find site -mindepth 1 -maxdepth 1 -type d ! -name logs \
+                    -exec test -f '{}/index.html' \; -print | wc -l)
+          echo "site pronto: $verdes build(s) publicada(s), $(du -sh site | cut -f1)"
+          if [ "$verdes" -eq 0 ]; then
+            echo "::error::nenhuma build válida no site montado: não publicar"
+            exit 1
+          fi
+
       - name: Upload do site para o Pages
-        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       - name: Publicar no GitHub Pages
         id: deployment
-        if: github.ref == 'refs/heads/main'
         uses: actions/deploy-pages@v5
 
-      - name: Avisar que o deploy só roda em main
-        if: github.ref != 'refs/heads/main'
+      - name: Confirmar o deployment criado
         run: |
-          echo "::notice::ref $GITHUB_REF não é main: deploy no Pages pulado (o environment github-pages só permite main). O site/ montado está nos artifacts; o Pages atualiza no merge em main."
+          echo "publicado em: ${{ steps.deployment.outputs.page_url }}"
           {
-            echo "### Pages"
+            echo "### Publicado"
             echo ""
-            echo "Deploy pulado: ref \`$GITHUB_REF\` não é \`refs/heads/main\` (branch policy do environment \`github-pages\`)."
-            echo "O site montado está nos artifacts deste run; o Pages atualiza no merge em main."
+            echo "URL: ${{ steps.deployment.outputs.page_url }}"
           } >> "$GITHUB_STEP_SUMMARY"

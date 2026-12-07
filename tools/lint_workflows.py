@@ -328,7 +328,14 @@ class Linter:
                                     "válido em step (só no job)" % (jid, uses))
                 if isinstance(uses, str) and uses.startswith("actions/deploy-pages"):
                     job = (doc.get("jobs") or {}).get(jid) or {}
-                    if "environment" in job and not str(job.get("if", "")):
+                    if "environment" not in job:
+                        # Sem environment o deploy-pages NÃO falha: ele
+                        # "passa" sem criar deployment nenhum e o site
+                        # publicado continua o antigo em silêncio.
+                        self.error(rel, "job %s: deploy-pages sem `environment: "
+                                        "github-pages` — publica em silêncio "
+                                        "sem criar deployment" % jid)
+                    elif not str(job.get("if", "")):
                         self.warn(rel, "job %s: environment no job inteiro e sem "
                                        "`if:` de ref; refs fora da branch policy "
                                        "morrem em startup failure" % jid)

@@ -48,7 +48,9 @@ jobs:
         run: |
           LOG="$RUNNER_TEMP/tests.log"
           set +e
-          python3 -m unittest discover -s tests -v > "$LOG" 2>&1
+          # -X dev: ResourceWarning (arquivo/socket não fechado) e afins
+          # aparecem; sem isso eles passam silenciosos e só doem depois.
+          python3 -X dev -m unittest discover -s tests -v > "$LOG" 2>&1
           status=$?
           set -e
           cat "$LOG"

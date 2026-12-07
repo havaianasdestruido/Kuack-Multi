@@ -19,12 +19,12 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-publish
   cancel-in-progress: false
 
 jobs:
-  redeploy:
-    name: Re-publicar site
+  montar:
+    name: Re-montar site
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -32,9 +32,9 @@ jobs:
         uses: actions/checkout@v7
 
       # Re-publicar é operação de produção: só faz sentido a partir de main
-      # (é o conteúdo que o site reflete). O environment `github-pages` tem
-      # branch policy main e fica no step do deploy; se declarado no job,
-      # refs fora da policy morrem em startup failure sem mensagem útil.
+      # (é o conteúdo que o site reflete). O environment `github-pages` (branch
+      # policy main) fica no job `publicar`; aqui nenhum environment, então a
+      # policy nunca derruba a montagem.
       - name: Exigir a branch main
         run: |
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
@@ -84,11 +84,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$ARTIFACTS_DIR"
-          gh run download "$RUN_ID" --repo "$REPO" \
-            --pattern "{site,fail,skip}-*" --dir "$ARTIFACTS_DIR" || {
-              echo "::error::run $RUN_ID não tem artifacts site/fail/skip"
-              exit 1
-            }
+          # `gh run download --pattern` é glob (chaves não funcionam); baixa
+          # tudo e o assemble filtra por prefixo site-/fail-/skip-.
+          gh run download "$RUN_ID" --repo "$REPO" --dir "$ARTIFACTS_DIR" || {
+            echo "::error::run $RUN_ID sem artifacts baixáveis"
+            exit 1
+          }
+          n=$(find "$ARTIFACTS_DIR" -maxdepth 2 -mindepth 1 -type d \
+              | grep -cE '/(site|fail|skip)-[^/]+$' || true)
+          echo "artifacts de versão: $n"
+          if [ "$n" -eq 0 ]; then
+            echo "::error::run $RUN_ID não tem artifacts site|fail|skip-<versao>"
+            exit 1
+          fi
 
       - name: Montar site/ e status/
         run: |
@@ -99,6 +107,43 @@ jobs:
             --status-dir status \
             --versions meta/versions.json
 
+      - name: Conferir o site montado
+        run: |
+          set -euo pipefail
+          test -f site/index.html || { echo "::error::site/index.html não gerado"; exit 1; }
+          verdes=$(find site -mindepth 1 -maxdepth 1 -type d ! -name logs \
+                    -exec test -f '{}/index.html' \; -print | wc -l)
+          echo "site pronto: $verdes build(s) publicada(s)"
+          if [ "$verdes" -eq 0 ]; then
+            echo "::error::nenhuma build válida: não publicar site vazio"
+            exit 1
+          fi
+
+      - name: Publicar artifact do site montado
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages-site
+          path: site
+          if-no-files-found: error
+          retention-days: 14
+
+  # Só este job declara o environment `github-pages` (branch policy: main).
+  publicar:
+    name: Publicar no GitHub Pages
+    needs: [montar]
+    if: github.ref == 'refs/heads/main' && needs.montar.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Baixar o site montado
+        uses: actions/download-artifact@v8
+        with:
+          name: pages-site
+          path: site
+
       - name: Upload do site para o Pages
         uses: actions/upload-pages-artifact@v5
         with:
@@ -107,3 +152,12 @@ jobs:
       - name: Publicar no GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Confirmar o deployment criado
+        run: |
+          echo "publicado em: ${{ steps.deployment.outputs.page_url }}"
+          {
+            echo "### Publicado"
+            echo ""
+            echo "URL: ${{ steps.deployment.outputs.page_url }}"
+          } >> "$GITHUB_STEP_SUMMARY"
