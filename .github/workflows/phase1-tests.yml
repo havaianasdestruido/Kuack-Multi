@@ -1,0 +1,14 @@
+name: Phase 1 tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Phase 1 regression tests
+        run: python3 -m unittest discover -s tests -v

@@ -163,7 +163,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: patches-${{ needs.patches.outputs.kuack_sha }}
-          path: patches
+          path: ${{ runner.temp }}/patchart
 
       - name: Verificar se precisa de ambiente pesado (ffmpeg + Playwright)
         id: heavy
@@ -197,7 +197,7 @@ jobs:
             --version "$VERSION" \
             --kuack-sha "$KUACK_SHA" \
             --stage "$RUNNER_TEMP/stage" \
-            --patches patches \
+            --patches "$RUNNER_TEMP/patchart/patches" \
             --status "$RUNNER_TEMP/stage/status.json"
 
       - name: Determinar kind do artifact

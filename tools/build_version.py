@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import http.server
+import hashlib
 import json
 import os
 import shutil
@@ -49,6 +50,13 @@ MOJANG_MANIFEST = "https://launchermeta.mojang.com/mc/game/version_manifest_v2.j
 TEAVM_MAVEN = "https://repo1.maven.org/maven2/"
 COMPILE_TIMEOUT_S = 4500   # 75 min para o TeaVM (o job do CI dá 100 min)
 SMOKE_TIMEOUT_MS = 90000
+# Pin independentemente do script upstream: URLs alternativas e arquivos em
+# cache também precisam satisfazer os mesmos hashes antes de serem usados.
+INPUT_HASHES = {
+    "mcp918.zip": ("sha256", "c936dffb3007110b24538da5f334c28ec83c6787a56cc4c63fd840cdff306eb0"),
+    "1.8.8.jar": ("sha1", "0983f08be6a4e624f5d85689d1aca869ed99c738"),
+    "1.8.json": ("sha1", "f6ad102bcaa53b1a58358f16e376d548d44933ec"),
+}
 
 
 def now():
@@ -106,19 +114,25 @@ def ensure_kuack(workdir, url, sha, log):
     dest = os.path.join(workdir, "kuack-1.8")
     if os.path.isdir(os.path.join(dest, ".git")):
         log.log("reutilizando clone em %s (fetch)" % dest)
-        run_logged(["git", "-C", dest, "fetch", "--quiet", "origin",
-                    "+refs/heads/*:refs/remotes/origin/*", "--tags"], log)
+        if run_logged(["git", "-C", dest, "fetch", "--quiet", "origin",
+                       "+refs/heads/*:refs/remotes/origin/*", "--tags"], log).returncode:
+            raise RuntimeError("fetch do Kuack-1.8 falhou")
     else:
         os.makedirs(workdir, exist_ok=True)
         log.log("clonando %s (blobless) em %s" % (url, dest))
-        run_logged(["git", "clone", "--filter=blob:none", "--no-checkout", url, dest],
-                   log)
-        run_logged(["git", "-C", dest, "fetch", "--quiet", "origin",
-                    "+refs/heads/*:refs/remotes/origin/*", "--tags"], log)
+        if run_logged(["git", "clone", "--filter=blob:none", "--no-checkout", url, dest],
+                      log).returncode:
+            raise RuntimeError("clone do Kuack-1.8 falhou")
+        if run_logged(["git", "-C", dest, "fetch", "--quiet", "origin",
+                       "+refs/heads/*:refs/remotes/origin/*", "--tags"], log).returncode:
+            raise RuntimeError("fetch do Kuack-1.8 falhou")
     rc, resolved = git_query(dest, "rev-parse", "--verify", sha + "^{commit}")
     if rc != 0 or not resolved:
         raise RuntimeError("SHA %s não encontrado no Kuack-1.8" % sha)
-    run_logged(["git", "-C", dest, "checkout", "--quiet", "--detach", resolved], log)
+    for command in (["checkout", "--quiet", "--force", "--detach", resolved],
+                    ["clean", "-ffdx"]):
+        if run_logged(["git", "-C", dest, *command], log).returncode:
+            raise RuntimeError("falha ao limpar checkout do Kuack-1.8")
     log.log("Kuack-1.8 checkout: %s" % resolved)
     return dest, resolved
 
@@ -134,10 +148,23 @@ def fetch_inputs_188(clone, cache_dir, workdir, log):
     valida SHA-256 (mcp918.zip) e SHA-1 (client.jar, assets index).
     """
     inputs_dir = os.path.join(cache_dir, "inputs")
-    needed = ["mcp918.zip", "1.8.8.jar", "1.8.json"]
-    if all(os.path.isfile(os.path.join(inputs_dir, n)) and
-           os.path.getsize(os.path.join(inputs_dir, n)) > 0 for n in needed):
-        log.log("inputs do 1.8.8 do cache: %s" % inputs_dir)
+    needed = list(INPUT_HASHES)
+
+    def verify(directory):
+        for name, (algorithm, expected) in INPUT_HASHES.items():
+            path = os.path.join(directory, name)
+            if not os.path.isfile(path):
+                raise RuntimeError("input ausente: %s" % name)
+            digest = hashlib.new(algorithm)
+            with open(path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            if digest.hexdigest() != expected:
+                raise RuntimeError("hash inválido para %s (%s)" % (name, algorithm))
+
+    if all(os.path.isfile(os.path.join(inputs_dir, n)) for n in needed):
+        verify(inputs_dir)
+        log.log("inputs do 1.8.8 validados do cache: %s" % inputs_dir)
         return inputs_dir
     os.makedirs(inputs_dir, exist_ok=True)
     tmp = os.path.join(workdir, "inputs-dl")
@@ -149,11 +176,9 @@ def fetch_inputs_188(clone, cache_dir, workdir, log):
     proc = run_logged(["bash", script, tmp], log, timeout=1800)
     if proc.returncode != 0:
         raise RuntimeError("download-build-inputs.sh falhou (hash/rede) — ver build.log")
+    verify(tmp)
     for name in needed:
-        src = os.path.join(tmp, name)
-        if not os.path.isfile(src):
-            raise RuntimeError("input ausente após download: %s" % name)
-        shutil.move(src, os.path.join(inputs_dir, name))
+        shutil.move(os.path.join(tmp, name), os.path.join(inputs_dir, name))
     shutil.rmtree(tmp, ignore_errors=True)
     log.log("inputs do 1.8.8 prontos (e validados por hash): %s" % inputs_dir)
     return inputs_dir
@@ -242,9 +267,12 @@ def build_eaglercraftx_teavm(version, clone, cache_dir, workdir, stage, log,
 # ---------------------------------------------------------------------------
 
 def build_override(version, clone, cache_dir, workdir, stage, patches_dir,
-                   overrides_dir, kuack_sha, log, no_smoke):
+                   overrides_dir, kuack_sha, log, no_smoke, manifest_url=MOJANG_MANIFEST):
     """Roda overrides/<versao>/build.sh com o contrato de env vars."""
     script = os.path.join(overrides_dir, "build.sh")
+    if not os.path.isdir(patches_dir) or not any(
+            name.endswith(".patch") for name in os.listdir(patches_dir)):
+        return False, "patches base ausentes; não é possível executar o hook"
     dist = os.path.join(workdir, "dist")
     if os.path.isdir(dist):
         shutil.rmtree(dist)
@@ -253,13 +281,13 @@ def build_override(version, clone, cache_dir, workdir, stage, patches_dir,
     env.update({
         "VERSION": version,
         "KUACK_SHA": kuack_sha,
-        "KUACK_DIR": clone,
+        "KUACK_DIR": os.path.abspath(clone),
         "PATCHES_DIR": os.path.abspath(patches_dir),
         "WORKDIR": os.path.abspath(workdir),
         "CACHE_DIR": os.path.abspath(cache_dir),
-        "DIST_DIR": dist,
+        "DIST_DIR": os.path.abspath(dist),
         "LOG_FILE": os.path.abspath(log.path),
-        "MANIFEST_URL": MOJANG_MANIFEST,
+        "MANIFEST_URL": manifest_url,
     })
     log.log("rodando hook overrides/%s/build.sh" % version)
     try:
@@ -459,7 +487,8 @@ def main():
             else:  # override
                 ok, detail = build_override(version, clone, cache_dir, workdir,
                                             args.stage, args.patches, overrides_dir,
-                                            resolved, log, args.no_smoke)
+                                            resolved, log, args.no_smoke,
+                                            args.manifest_url)
                 status["patches"] = {
                     "status": "hook",
                     "reason": "aplicação definida por overrides/%s/build.sh" % version,

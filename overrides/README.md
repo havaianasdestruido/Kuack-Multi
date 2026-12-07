@@ -31,6 +31,13 @@ executa o hook com estas variáveis de ambiente:
 | `LOG_FILE`      | log append-only da versão                           |
 | `MANIFEST_URL`  | URL do manifesto de versões da Mojang               |
 
+O artifact extraído deve estar presente em `PATCHES_DIR`; se estiver ausente,
+o hook falha antes de executar. O hook continua responsável por aplicar os
+patches e relatar adaptações: a presença do artifact não prova que eles foram
+aplicados. `KUACK_DIR`, `PATCHES_DIR`, `WORKDIR`, `CACHE_DIR`, `DIST_DIR` e
+`LOG_FILE` são caminhos absolutos; `MANIFEST_URL` reflete a opção do build.
+O checkout em cache do Kuack é descartável e é limpo antes de cada build.
+
 Contrato: `exit 0` + `$DIST_DIR/index.html` existente = build ok (o orquestrador
 copia `DIST_DIR` para o artifact `site-<versao>` e roda o smoke test). Qualquer
 outra coisa = `build: fail` com o trecho final do log em `reason`.

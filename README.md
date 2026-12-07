@@ -57,6 +57,11 @@ PATCHES.md           catálogo gerado dos patches (o que faz, classes, portabili
 
 ## Caminhos de build por versão (Fase 1)
 
+**Estado: incompleta.** Há build real somente para 1.8.8; as outras 64
+versões ainda precisam de ports próprios (camada web, adaptações dos patches,
+assets e testes). `unsupported` não é uma build e o hook é apenas uma
+interface para implementar esses ports, não uma implementação deles.
+
 - **1.8.8 (`eaglercraftx-teavm`):** build web real, espelhando o
   `.github/workflows/build.yml` do Kuack-1.8: inputs pinados com hash via
   `scripts/download-build-inputs.sh` do próprio Kuack-1.8 (mcp918.zip SHA-256,
@@ -137,7 +142,10 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
 
 ## Regras
 
-- Falha de hash = build vermelho com o motivo, nunca ignorada.
+- Falha de hash = build vermelho com o motivo, nunca ignorada. Os três inputs
+  1.8.8 são validados novamente mesmo quando vêm do cache ou de URLs
+  alternativas; os hashes fixos ficam em `tools/build_version.py` e devem ser
+  revisados se os inputs oficiais do Kuack-1.8 mudarem.
 - Se uma URL cair, tenta a próxima fonte antes de marcar vermelho (cada
   tentativa vai para o log).
 - Retry automático (1x) só para rede/download, nunca para compilação.
@@ -148,7 +156,7 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
 ## Fases
 
 - **Fase 0 (feita):** extrair os patches do Kuack-1.8 (`PATCHES.md`).
-- **Fase 1 (mecânica feita):** orquestração por versão (`build_version.py`),
+- **Fase 1 (incompleta; mecânica inicial implementada):** orquestração por versão (`build_version.py`),
   build real do 1.8.8, hook de override e status honesto (`unsupported` +
   motivo) para as demais. Ports concretos por versão acontecem via
   `overrides/<versao>/` (prioridade: 1.8.x -> 1.5.2 -> 1.12.2 -> resto).
@@ -161,3 +169,9 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
   (único job de deploy, `if: always()`), com logs de todas as versões.
 - **Fase 5 (implementada):** Kanban `index.html` estilo tela do jogo, gerado
   por `tools/gen_index.py` a partir de `status/` + `meta/versions.json`.
+
+## Testes da orquestração
+
+Execute `python3 -m unittest discover -s tests -v`. Estes testes são locais
+e não substituem builds reais e testes de navegador de cada versão. A build
+1.8.8 também depende dos inputs externos e do compilador do Kuack-1.8.
