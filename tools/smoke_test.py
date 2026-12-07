@@ -3,7 +3,8 @@
 
 Usa Playwright: carrega a página, espera a tela de título renderizar (canvas +
 título) e falha se houver erro fatal no console (exceções não capturadas,
-falhas de carregamento de recursos, contexto WebGL perdido, OOM).
+falhas de carregamento de recursos, contexto WebGL perdido, OOM) ou falha ao
+baixar assets da própria build (.epk, .js, .json, .png, .wasm).
 
 Resultado: pass | fail | skipped (JSON para status/<versao>.json).
 Sem Playwright instalado, o resultado é "skipped" (nunca falha o build).
@@ -22,13 +23,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
+import urllib.parse
 from datetime import datetime, timezone
 
 FATAL_PATTERNS = ("uncaught", "typeerror", "referenceerror", "syntaxerror",
                   "failed to load", "webgl context lost", "out of memory",
                   "net::err_")
+
+FATAL_ASSET_EXTS = (".epk", ".js", ".json", ".png", ".wasm")
 
 LAUNCH_ARGS = [
     "--enable-unsafe-swiftshader",
@@ -39,6 +44,50 @@ LAUNCH_ARGS = [
     "--autoplay-policy=no-user-gesture-required",
     "--mute-audio",
 ]
+
+
+def _format_failure(failure):
+    """Formata Request.failure (str no Playwright Python moderno, ou objeto .text)."""
+    if not failure:
+        return "?"
+    if isinstance(failure, str):
+        return failure
+    text = getattr(failure, "text", None)
+    if text:
+        return str(text)
+    error_text = getattr(failure, "error_text", None)
+    if error_text:
+        return str(error_text)
+    return str(failure)
+
+
+def _origin(url):
+    parsed = urllib.parse.urlsplit(url or "")
+    return (parsed.scheme.lower(), parsed.netloc.lower())
+
+
+def is_fatal_request(req_url, base_url):
+    """True para falha em asset essencial da mesma origem da build."""
+    if not req_url:
+        return False
+    parsed = urllib.parse.urlsplit(req_url)
+    base_origin = _origin(base_url)
+    req_origin = (parsed.scheme.lower(), parsed.netloc.lower())
+    if base_origin[1] and req_origin[1] and req_origin != base_origin:
+        return False
+    return parsed.path.lower().endswith(FATAL_ASSET_EXTS)
+
+
+def _is_external_console_resource_error(text, loc_url, base_url):
+    """Ignora erro de rede no console gerado estritamente por recurso externo."""
+    if not loc_url:
+        return False
+    base_origin = _origin(base_url)
+    loc_origin = _origin(loc_url)
+    if not (base_origin[1] and loc_origin[1] and loc_origin != base_origin):
+        return False
+    low = text.lower()
+    return ("failed to load resource" in low or "net::err_" in low)
 
 
 def main():
@@ -64,20 +113,32 @@ def main():
         return 0
 
     console_errors = []
-    request_failures = []
+    request_failures = []  # lista de (url, failure_text)
     title_seen = False
     canvas_seen = False
+    title = ""
+
+    def on_console(msg):
+        if getattr(msg, "type", None) != "error":
+            return
+        text = getattr(msg, "text", "") or ""
+        loc = getattr(msg, "location", None) or {}
+        loc_url = loc.get("url", "") if isinstance(loc, dict) else ""
+        if not _is_external_console_resource_error(text, loc_url, args.url):
+            console_errors.append(text)
+
+    def on_requestfailed(req):
+        url = getattr(req, "url", "") or ""
+        reason = _format_failure(getattr(req, "failure", None))
+        request_failures.append((url, reason))
+
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True, args=LAUNCH_ARGS)
             page = browser.new_page()
-            page.on("console", lambda msg: console_errors.append(msg.text)
-                    if msg.type == "error" else None)
+            page.on("console", on_console)
             page.on("pageerror", lambda exc: console_errors.append(str(exc)))
-            page.on("requestfailed",
-                    lambda req: request_failures.append(
-                        "%s (%s)" % (req.url, (req.failure or "").text
-                                     if req.failure else "?")))
+            page.on("requestfailed", on_requestfailed)
             page.goto(args.url, timeout=args.timeout_ms)
             deadline = time.time() + args.timeout_ms / 1000.0
             while time.time() < deadline:
@@ -106,10 +167,15 @@ def main():
 
     fatal_console = [e for e in console_errors
                      if any(p in e.lower() for p in FATAL_PATTERNS)]
-    # requestfailed em .epk/.js/.json é fatal para o cliente (assets não chegam)
-    fatal_requests = [r for r in request_failures
-                      if any(r.lower().split("?")[0].endswith(ext)
-                             for ext in (".epk", ".js", ".json", ".png"))]
+    fatal_requests = ["%s (%s)" % (url, reason)
+                      for url, reason in request_failures
+                      if is_fatal_request(url, args.url)]
+    ignored_requests = ["%s (%s)" % (url, reason)
+                        for url, reason in request_failures
+                        if not is_fatal_request(url, args.url)]
+    if ignored_requests:
+        result["ignored_requests"] = ignored_requests[:10]
+
     if fatal_console or fatal_requests:
         result["smoke"] = "fail"
         result["detail"] = "erros fatais: %s" % "; ".join(
@@ -132,7 +198,6 @@ def main():
 
 
 def _write(path, data):
-    import os
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False)

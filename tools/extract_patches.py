@@ -36,9 +36,11 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 
 KUACK_URL = "https://github.com/havaianasdestruido/Kuack-1.8.git"
@@ -137,12 +139,17 @@ FILE_THEMES = {
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/internal/SystemLanguage.java": "i18n",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/lwjgl/DesktopClientConfigAdapter.java": "i18n",
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/TeaVMClientConfigAdapter.java": "i18n",
-    # ---- rendering: pipeline de textura/mipmap + fonte ----
+    # ---- rendering: pipeline de textura/mipmap + fonte + Distant Horizons ----
     "sources/main/java/net/minecraft/client/renderer/texture/TextureUtil.java": "rendering",
     "sources/main/java/net/minecraft/client/renderer/texture/GeneratedGammaTables.java": "rendering",
     "sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java": "rendering",
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/InstancedFontRenderer.java": "rendering",
-    # ---- adicoes: arquivos novos, hooks de plataforma e analytics (GTM/GA) ----
+    "sources/main/java/net/minecraft/client/gui/GuiDistantHorizons.java": "rendering",
+    "sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAbout.java": "rendering",
+    "sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAdvanced.java": "rendering",
+    "sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsSlider.java": "rendering",
+    "sources/main/java/net/minecraft/client/gui/GuiIngame.java": "rendering",
+    # ---- adicoes: arquivos novos, hooks de plataforma, minimap e analytics (GTM/GA) ----
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java": "adicoes",
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "adicoes",
@@ -150,22 +157,30 @@ FILE_THEMES = {
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java": "adicoes",
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java": "adicoes",
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java": "adicoes",
-    # Instrumentação GTM/GA em telas do Minecraft (eventos logEvent de múltiplas
+    # Instrumentação GTM/GA e hooks de minimap/DH em telas do Minecraft (múltiplas
     # linhas + refactors de apoio); por isso não caem no heurístico de 1 linha.
     "sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java": "adicoes",
     "sources/main/java/net/minecraft/client/gui/GuiGameOver.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java": "adicoes",
     "sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiOverlayDebug.java": "adicoes",
     "sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiScreen.java": "adicoes",
     "sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
+    "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/ClientMain.java": "adicoes",
 }
 
 THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
 
 # Prefixos de caminho -> tema (para arquivos ainda não listados em FILE_THEMES).
 PREFIX_THEMES = [
+    # Port nativo do Distant Horizons (renderização LOD e menus de configuração)
+    ("sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/", "rendering"),
+    # Port nativo do Xaero's Minimap (render, waypoints, radar, telas)
+    ("sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/", "adicoes"),
     # Telas do singleplayer do EaglercraftX (hooks de analytics caem aqui também)
     ("sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/", "adicoes"),
 ]
@@ -285,21 +300,32 @@ THEME_INFO = {
         "desc": (
             "Filtro mipmap com correção gamma via LUT (`TextureUtil` delega para "
             "`MipmapGammaBlend`, tabelas em `GeneratedGammaTables` — saída "
-            "idêntica, sem `Math.pow` por texel) e constante de normalização do "
-            "renderizador de fonte (`InstancedFontRenderer`)."
+            "idêntica, sem `Math.pow` por texel), constante de normalização do "
+            "renderizador de fonte (`InstancedFontRenderer`) e port nativo de "
+            "Distant Horizons (`distanthorizons/*`, `GuiDistantHorizons*`, "
+            "overlay em `GuiIngame`)."
         ),
         "portability": (
             "Genérico para o pipeline de textura pré-1.13 (1.8–1.12). Em 1.13+ "
             "o sistema de atlas/texturas mudou (flattening); portar por "
-            "equivalência ou pular com motivo."
+            "equivalência ou pular com motivo. O renderizador LOD do Distant "
+            "Horizons depende de `GlStateManager`/`WorldRenderer` e acesso a "
+            "chunks de cada versão."
         ),
-        "mixed": "",
+        "mixed": (
+            "`EntityRenderer` e `RenderGlobal` (tema `performance`) e "
+            "`GuiOverlayDebug` (tema `adicoes`) também carregam chamadas de "
+            "integração com Distant Horizons."
+        ),
     },
     "adicoes": {
         "title": "Adições / plataforma",
         "desc": (
             "Arquivos novos e hooks de plataforma: `FramePerformanceDebug` "
-            "(profiler de frame opt-in, `?profiler=1`), título da janela "
+            "(profiler de frame opt-in, `?profiler=1`), port nativo de Xaero's "
+            "Minimap (`xaerominimap/*`, botões em `GuiIngameMenu`, pushbox em "
+            "`GuiOverlayDebug`, eventos de chat em `GuiScreen`), diagnóstico de "
+            "navegador/OS no crash report TeaVM (`ClientMain`), título da janela "
             "(`server:user | ping`, `PlatformApplication.setWindowTitle`), "
             "importação de resource packs embutidos (`Minecraft`), propriedade "
             "`kuack.resources` (`PlatformAssets`), hooks de diagnóstico por "
@@ -309,12 +335,15 @@ THEME_INFO = {
             "singleplayer (`sp/gui`)."
         ),
         "portability": (
-            "Misto: o profiler de frame e o título da janela são genéricos; os "
-            "hooks de plataforma são específicos da camada Eaglercraft."
+            "Misto: o profiler de frame, o título da janela e a lógica pura de "
+            "waypoints/matemática do minimap são genéricos; os hooks de "
+            "plataforma (`ClientMain`, `Platform*`) e a renderização HUD são "
+            "específicos da camada Eaglercraft."
         ),
         "mixed": (
             "`Minecraft` (título da janela + importação de packs aqui; gamepad, "
-            "diagnósticos e rede junto)."
+            "diagnósticos e rede junto), `GuiIngameMenu` (analytics + botões "
+            "do minimap), `GuiOverlayDebug` (pushbox do minimap + linhas DH)."
         ),
     },
 }
@@ -361,8 +390,20 @@ def ensure_repo(kuack, workdir):
         return kuack
     dest = os.path.join(workdir, "Kuack-1.8")
     if not os.path.isdir(dest):
-        print("[extract] clonando %s (blobless)..." % kuack)
-        run(["git", "clone", "--filter=blob:none", "--no-checkout", kuack, dest])
+        last_err = None
+        for attempt in (1, 2):
+            print("[extract] clonando %s (blobless, tentativa %d/2)..." % (kuack, attempt))
+            try:
+                run(["git", "clone", "--filter=blob:none", "--no-checkout", kuack, dest])
+                last_err = None
+                break
+            except RuntimeError as exc:
+                last_err = exc
+                shutil.rmtree(dest, ignore_errors=True)
+                if attempt < 2:
+                    time.sleep(5)
+        if last_err is not None:
+            raise last_err
     return dest
 
 
@@ -417,9 +458,9 @@ def numstat(repo, base, paths):
 
 
 def last_commits(repo, base, paths):
-    """Último commit que tocou cada arquivo (uma única chamada git log)."""
-    proc = git(repo, "log", "--format=%H%x09%s", "--name-only", base, "HEAD",
-               "--", *paths, check=False)
+    """Último commit em base..HEAD que tocou cada arquivo."""
+    proc = git(repo, "log", "--format=%H%x09%s", "--name-only",
+               "%s..HEAD" % base, "--", *paths, check=False)
     result = {}
     current = None
     for line in proc.stdout.splitlines():
@@ -464,9 +505,12 @@ def classify_assets(repo, mc_base):
         old_path = parts[1] if status.startswith("R") and len(parts) == 3 else None
         sha, subject = commits.get(path, (None, ""))
         is_mc_asset = path.startswith("sources/resources/assets/minecraft/")
-        is_recompress = bool(RECOMPRESS_RE.search(subject or ""))
         ext = os.path.splitext(path)[1].lower()
         is_text = ext in TEXT_EXTS
+        # Arquivos recém-adicionados (status == "A", ex.: resource packs embutidos)
+        # não são meras recompressões mesmo que um commit posterior os comprima.
+        is_recompress = (status != "A") and (not is_text) and bool(
+            RECOMPRESS_RE.search(subject or ""))
         entry = {
             "path": path,
             "status": status,
@@ -477,10 +521,10 @@ def classify_assets(repo, mc_base):
             "is_recompression": is_recompress,
             "is_text": is_text,
         }
-        if is_mc_asset:
+        if is_mc_asset and not is_text:
             entry["action"] = "excluded"
-            entry["reason"] = ("asset do Minecraft em si (recompressão); não é "
-                               "patch portável e não é commitado")
+            entry["reason"] = ("asset binário do Minecraft em si (recompressão); "
+                               "não é patch portável e não é commitado")
         elif is_recompress:
             entry["action"] = "excluded"
             entry["reason"] = ("recompressão de imagem/áudio (commit %s); "
@@ -542,8 +586,16 @@ def main():
                     help="SHA/ref do Kuack-1.8 a processar (padrão: HEAD do clone)")
     args = ap.parse_args()
 
-    tmp = tempfile.mkdtemp(prefix="kuack-extract-")
+    tmp = None if args.workdir else tempfile.mkdtemp(prefix="kuack-extract-")
     workdir = args.workdir or tmp
+    try:
+        return _run_extract(args, workdir)
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _run_extract(args, workdir):
     os.makedirs(workdir, exist_ok=True)
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(os.path.join(args.out, "assets"), exist_ok=True)
@@ -617,10 +669,12 @@ def main():
 
     for theme in THEMES:
         files = by_theme[theme]
+        out_path = os.path.join(args.out, "%s.patch" % theme)
         if not files:
+            if os.path.exists(out_path):
+                os.remove(out_path)
             continue
         body = "".join(all_chunks[p] for p in files)
-        out_path = os.path.join(args.out, "%s.patch" % theme)
         with open(out_path, "w", encoding="utf-8") as fh:
             fh.write(body)
         print("[extract] patches/%s.patch: %d arquivos" % (theme, len(files)))
@@ -738,17 +792,18 @@ def main():
                  "incluídos.")
     lines.append("")
     lines.append("- Incluídos: **%d**" % len(included_assets))
-    lang_files = [e for e in included_assets if e["path"].endswith(".lang")]
-    other_included = [e for e in included_assets if not e["path"].endswith(".lang")]
+    js_lang_prefix = "sources/setup/workspace_template/javascript/lang/"
+    lang_files = [e for e in included_assets
+                  if e["path"].startswith(js_lang_prefix) and e["path"].endswith(".lang")]
+    other_included = [e for e in included_assets if e not in lang_files]
     for e in other_included:
         lines.append("  - `%s` (%s, %s → %s bytes, %s)"
                      % (e["path"], e["status"], e["size_before"],
                         e["size_after"], (e["last_commit_subject"] or "")[:60]))
     if lang_files:
-        lines.append("  - **%d arquivos `.lang`** em "
-                     "`sources/setup/workspace_template/javascript/lang/` "
-                     "(strings das opções de gamepad traduzidas; detalhe em "
-                     "`patches/assets/manifest.json`)" % len(lang_files))
+        lines.append("  - **%d arquivos `.lang`** em `%s` "
+                     "(traduções das opções do Kuack; detalhe em "
+                     "`patches/assets/manifest.json`)" % (len(lang_files), js_lang_prefix))
     lines.append("- Excluídos: **%d** (assets do Minecraft em si e recompressões)"
                  % len(excluded_assets))
     lines.append("")

@@ -46,6 +46,7 @@ import shutil
 import sys
 import time
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 
 MOJANG_MANIFEST = "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
@@ -323,6 +324,124 @@ def do_meta(version, out, cache_dir, manifest_url, log, inputs):
     return 0
 
 
+def _verify_zip(path, log):
+    """Valida integridade estrutural de um arquivo zip/jar."""
+    try:
+        with zipfile.ZipFile(path) as zf:
+            bad = zf.testzip()
+            if bad:
+                log.log("ERRO: arquivo zip corrompido %s (entrada %s)" % (path, bad))
+                return False
+            if not zf.namelist():
+                log.log("ERRO: arquivo zip vazio %s" % path)
+                return False
+        return True
+    except (zipfile.BadZipFile, OSError) as exc:
+        log.log("ERRO: arquivo zip inválido %s: %s" % (path, exc))
+        return False
+
+
+def _fetch_sidecar_sha1(url, log):
+    """Busca `<url>.sha1` no Maven quando disponível; retorna hex SHA-1 ou None."""
+    sidecar = url + ".sha1"
+    try:
+        req = urllib.request.Request(sidecar, headers={"User-Agent": "kuack-multi/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read(256).decode("ascii", "replace").strip().split()[0].lower()
+        if re.fullmatch(r"[0-9a-f]{40}", raw):
+            log.log("sidecar SHA-1 obtido de %s (%s)" % (sidecar, raw))
+            return raw
+    except Exception as exc:
+        log.log("sidecar SHA-1 indisponível para %s: %s" % (url, exc))
+    return None
+
+
+def resolve_latest_yarn_build(version, log, metadata_url=None):
+    """Consulta maven-metadata.xml do Fabric para achar o build mais novo do Yarn."""
+    url = metadata_url or ("%s/maven-metadata.xml" % FABRIC_MAVEN)
+    try:
+        log.log("consultando %s para Yarn %s" % (url, version))
+        req = urllib.request.Request(url, headers={"User-Agent": "kuack-multi/1.0"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            body = resp.read().decode("utf-8", "replace")
+        builds = []
+        prefix = version + "+build."
+        for m in re.finditer(r"<version>([^<]+)</version>", body):
+            ver = m.group(1).strip()
+            if ver.startswith(prefix):
+                tail = ver[len(prefix):]
+                if tail.isdigit():
+                    builds.append(int(tail))
+        if builds:
+            best = str(max(builds))
+            log.log("Yarn mais recente para %s: build.%s" % (version, best))
+            return best
+    except Exception as exc:
+        log.log("falha ao consultar maven-metadata.xml do Fabric: %s" % exc)
+    fallback = YARN_BUILDS.get(version, "1")
+    log.log("usando build Yarn fallback para %s: build.%s" % (version, fallback))
+    return fallback
+
+
+def discover_releases_in_range(manifest_url, cache_dir, min_ver, max_ver, log):
+    """Retorna lista ordenada de releases oficiais dentro de [min_ver, max_ver]."""
+    min_k = version_key(min_ver)
+    max_k = version_key(max_ver)
+    if min_k is None or max_k is None:
+        raise FetchError("faixa de versões inválida: %s..%s" % (min_ver, max_ver))
+    entries = None
+    try:
+        manifest = load_manifest(cache_dir, manifest_url, log)
+        entries = manifest.get("versions", [])
+    except Exception as exc:
+        log.log("manifesto oficial indisponível para descoberta: %s" % exc)
+        try:
+            entries = fetch_json(MCMETA_RAW, log, attempts=1)
+        except Exception as exc2:
+            log.log("espelho mcmeta indisponível para descoberta: %s" % exc2)
+            raise FetchError("manifesto e espelho indisponíveis") from exc2
+    found = []
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("type") != "release":
+            continue
+        vid = entry.get("id", "")
+        k = version_key(vid)
+        if k is not None and min_k <= k <= max_k:
+            found.append((k, vid))
+    found.sort(key=lambda item: item[0])
+    seen = set()
+    ordered = []
+    for _k, vid in found:
+        if vid not in seen:
+            seen.add(vid)
+            ordered.append(vid)
+    return ordered
+
+
+def merge_discovered_versions(versions_path, discovered):
+    """Adiciona releases novos como `untested` sem alterar entradas existentes."""
+    with open(versions_path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    added = []
+    for vid in discovered:
+        if vid not in data:
+            data[vid] = {"column": "untested", "note": ""}
+            added.append(vid)
+    if added:
+        # Mantém ordenação semântica quando possível, preservando chaves extras ao final.
+        sorted_items = sorted(
+            data.items(),
+            key=lambda kv: (0, version_key(kv[0])) if version_key(kv[0]) else (1, kv[0]),
+        )
+        ordered = dict(sorted_items)
+        tmp = versions_path + ".part"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(ordered, fh, indent=2, ensure_ascii=False)
+            fh.write("\n")
+        os.replace(tmp, versions_path)
+    return added
+
+
 def do_full(version, out, cache_dir, manifest_url, log, inputs):
     vjson, source, _entry, manifest_ok = discover_version(
         version, manifest_url, cache_dir, log)
@@ -344,14 +463,27 @@ def do_full(version, out, cache_dir, manifest_url, log, inputs):
             log.log("%s não existe para %s (ok)" % (name, version))
             return None
         dest = os.path.join(out, dest_name)
+        expected_sha1 = info.get("sha1")
         cached = os.path.join(cache_dir, dest_name) if cache_dir else None
         if cached and os.path.isfile(cached):
-            log.log("cache: %s" % cached)
+            if expected_sha1:
+                got = sha1_of(cached)
+                if got != expected_sha1:
+                    log.log("HASH SHA-1 inválido no cache para %s (%s): "
+                            "esperado %s, obtido %s (definitivo)"
+                            % (name, cached, expected_sha1, got))
+                    inputs["attempts"].append({"artifact": name, "url": info.get("url"),
+                                               "ok": False, "cached": True,
+                                               "reason": "hash mismatch"})
+                    return None
+                log.log("cache SHA-1 OK (%s): %s" % (got, cached))
+            else:
+                log.log("cache: %s" % cached)
             shutil.copyfile(cached, dest)
             inputs["attempts"].append({"artifact": name, "url": info.get("url"),
                                        "ok": True, "cached": True})
             return dest
-        ok = download(info["url"], dest, log, expected_sha1=info.get("sha1"))
+        ok = download(info["url"], dest, log, expected_sha1=expected_sha1)
         if ok and cache_dir:
             os.makedirs(cache_dir, exist_ok=True)
             shutil.copyfile(dest, cached)
@@ -381,7 +513,12 @@ def do_full(version, out, cache_dir, manifest_url, log, inputs):
         if mcp:
             url = ("%s/mcp_stable/%s-%s/mcp_stable-%s-%s.zip"
                    % (FORGE_MAVEN, mcp, version, mcp, version))
-            got = download(url, os.path.join(out, "mcp.zip"), log)
+            dest_zip = os.path.join(out, "mcp.zip")
+            sidecar = _fetch_sidecar_sha1(url, log)
+            got = download(url, dest_zip, log, expected_sha1=sidecar)
+            if got and not _verify_zip(dest_zip, log):
+                os.remove(dest_zip)
+                got = False
             if got:
                 inputs["mappings"] = "mcp_stable-%s-%s (Forge maven)" % (mcp, version)
             inputs["attempts"].append({"artifact": "mcp", "url": url, "ok": got})
@@ -390,10 +527,15 @@ def do_full(version, out, cache_dir, manifest_url, log, inputs):
                     "ou maven do Forge)" % version)
             return 1
     elif key and key <= (1, 14, 3):
-        build = YARN_BUILDS.get(version, "1")
+        build = resolve_latest_yarn_build(version, log)
         url = ("%s/%s+build.%s/yarn-%s+build.%s-mergedv2.jar"
                % (FABRIC_MAVEN, version, build, version, build))
-        got = download(url, os.path.join(out, "yarn.jar"), log)
+        dest_jar = os.path.join(out, "yarn.jar")
+        sidecar = _fetch_sidecar_sha1(url, log)
+        got = download(url, dest_jar, log, expected_sha1=sidecar)
+        if got and not _verify_zip(dest_jar, log):
+            os.remove(dest_jar)
+            got = False
         inputs["mappings"] = "yarn %s+build.%s (Fabric maven)" % (version, build)
         inputs["attempts"].append({"artifact": "yarn", "url": url, "ok": got})
         if not got:
@@ -407,19 +549,48 @@ def do_full(version, out, cache_dir, manifest_url, log, inputs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--version", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--version", default=None)
+    ap.add_argument("--out", default=None)
     ap.add_argument("--mode", choices=("meta", "full"), default="full")
     ap.add_argument("--cache", default=None, help="diretório de cache de downloads")
     ap.add_argument("--log", default=None)
     ap.add_argument("--manifest-url", default=MOJANG_MANIFEST)
+    ap.add_argument("--discover-range", action="store_true",
+                    help="lista releases oficiais na faixa [min, max] do manifesto")
+    ap.add_argument("--min-version", default="1.4.0")
+    ap.add_argument("--max-version", default="1.18.2")
+    ap.add_argument("--update-versions", default=None,
+                    help="caminho de meta/versions.json para adicionar releases novos como untested")
     args = ap.parse_args()
 
-    os.makedirs(args.out, exist_ok=True)
     cache_dir = args.cache
     if cache_dir:
         os.makedirs(cache_dir, exist_ok=True)
     log = Logger(args.log)
+
+    if args.discover_range:
+        try:
+            discovered = discover_releases_in_range(
+                args.manifest_url, cache_dir, args.min_version, args.max_version, log)
+        except FetchError as exc:
+            log.log("ERRO na descoberta de versões: %s" % exc)
+            return 1
+        log.log("descobertas %d releases na faixa %s..%s"
+                % (len(discovered), args.min_version, args.max_version))
+        if args.update_versions:
+            added = merge_discovered_versions(args.update_versions, discovered)
+            if added:
+                log.log("novas versões adicionadas como untested em %s: %s"
+                        % (args.update_versions, ", ".join(added)))
+            else:
+                log.log("%s já contém todas as releases descobertas"
+                        % args.update_versions)
+        return 0
+
+    if not args.version or not args.out:
+        ap.error("--version e --out são obrigatórios (exceto com --discover-range)")
+
+    os.makedirs(args.out, exist_ok=True)
     inputs = {"version": args.version, "mode": args.mode,
               "downloaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "attempts": []}

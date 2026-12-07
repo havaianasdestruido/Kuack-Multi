@@ -9,7 +9,8 @@ name: Sync Kuack-1.8
 #   * workflow_dispatch — manual (opcional; nunca necessário no fluxo normal).
 # Quem faz o trabalho pesado (extract + matriz + deploy) é o build.yml,
 # chamado via workflow_call. O meta/last_sha.txt é commitado pelo job deploy
-# do build.yml (último SHA *processado*), evitando loops de retry no cron.
+# do build.yml (último SHA *processado* em run completo), evitando loops de
+# retry no cron.
 on:
   repository_dispatch:
     types: [kuack-updated]
@@ -59,7 +60,11 @@ jobs:
           if [ -n "$PAYLOAD_SHA" ]; then
             SHA="$PAYLOAD_SHA"
           else
-            SHA=$(git ls-remote https://github.com/havaianasdestruido/Kuack-1.8.git refs/heads/main | cut -f1)
+            SHA=$(git ls-remote https://github.com/havaianasdestruido/Kuack-1.8.git refs/heads/main | awk '{print $1}')
+          fi
+          if ! printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::SHA inválido ou vazio para Kuack-1.8: '$SHA'"
+            exit 1
           fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Kuack-1.8: $SHA"
@@ -71,13 +76,13 @@ jobs:
           HEAD_SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
-          LAST=$(cat meta/last_sha.txt 2>/dev/null || echo "")
+          LAST=$(tr -d '[:space:]' < meta/last_sha.txt 2>/dev/null || echo "")
           if [ "$LAST" != "$HEAD_SHA" ] || [ "$FORCE" = "true" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "mudança detectada (last=$LAST)"
+            echo "mudança detectada (last=$LAST -> head=$HEAD_SHA)"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "sem mudança; nada a fazer"
+            echo "sem mudança ($HEAD_SHA); nada a fazer"
           fi
 
   build:
@@ -85,6 +90,7 @@ jobs:
     needs: sync
     if: needs.sync.outputs.changed == 'true'
     uses: ./.github/workflows/build.yml
+    secrets: inherit
     with:
       kuack_sha: ${{ needs.sync.outputs.sha }}
-      versions: ${{ inputs.versions }}
+      versions: ${{ inputs.versions || '' }}

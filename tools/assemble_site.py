@@ -15,7 +15,8 @@ histórico do catálogo.
 
 Uso:
   python3 tools/assemble_site.py --artifacts <dir> --out site \
-      [--versions meta/versions.json] [--status-dir status]
+      [--versions meta/versions.json] [--status-dir status] \
+      [--last-sha arquivo] [--hud-dir dir]
 
 Links relativos (funciona em usuario.github.io/<repo>/).
 """
@@ -28,10 +29,16 @@ import os
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PAGES_WARN_BYTES = 900 * 1000 * 1000  # aviso próximo ao limite de ~1 GB do Pages
 
 
 def find_artifact_dir(artifacts_root, name):
     """Acha o diretório de um artifact por nome, a qualquer profundidade."""
+    if not artifacts_root or not os.path.isdir(artifacts_root):
+        return None
     direct = os.path.join(artifacts_root, name)
     if os.path.isdir(direct):
         return direct
@@ -53,14 +60,41 @@ def find_file(base, filename):
 
 
 def find_build_dir(art_dir):
-    """Diretório com a build web (index.html) dentro do artifact site-<v>."""
+    """Diretório com a build web (index.html não vazio) dentro do artifact site-<v>."""
     for cand in (os.path.join(art_dir, "site"), art_dir):
-        if os.path.isfile(os.path.join(cand, "index.html")):
+        idx = os.path.join(cand, "index.html")
+        if os.path.isfile(idx) and os.path.getsize(idx) > 0:
             return cand
     for root, _dirs, files in os.walk(art_dir):
         if "index.html" in files:
-            return root
+            idx = os.path.join(root, "index.html")
+            if os.path.getsize(idx) > 0:
+                return root
     return None
+
+
+def _write_json(path, data):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+
+
+def _synthetic_status(version, build, kind, reason):
+    return {
+        "version": version,
+        "build": build,
+        "kind": kind,
+        "build_path": "desconhecido",
+        "kuack_sha": "",
+        "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "reason": reason,
+        "smoke": "skipped",
+        "smoke_detail": "",
+        "patches": {"status": "not-applied", "reason": reason},
+        "sources": {},
+        "run_url": "",
+    }
 
 
 def main():
@@ -70,6 +104,10 @@ def main():
     ap.add_argument("--out", default="site")
     ap.add_argument("--versions", default="meta/versions.json")
     ap.add_argument("--status-dir", default="status")
+    ap.add_argument("--last-sha", default=None,
+                    help="arquivo com o SHA atual do Kuack-1.8 (repassado ao gen_index.py)")
+    ap.add_argument("--hud-dir", default=None,
+                    help="diretório opcional de sprites (repassado ao gen_index.py)")
     args = ap.parse_args()
 
     with open(args.versions, encoding="utf-8") as fh:
@@ -90,32 +128,66 @@ def main():
             d = find_artifact_dir(args.artifacts, "%s-%s" % (kind, version))
             if d:
                 art_dirs[kind] = d
+
+        status_dest = os.path.join(args.status_dir, "%s.json" % version)
+
         if not art_dirs:
             counts["pending"] += 1
+        else:
+            # build web (artifact site-<versao>)
+            site_copied = False
+            site_broken = False
+            if "site" in art_dirs:
+                build_dir = find_build_dir(art_dirs["site"])
+                if build_dir:
+                    dest = os.path.join(args.out, version)
+                    shutil.copytree(build_dir, dest)
+                    green.append(version)
+                    site_copied = True
+                else:
+                    site_broken = True
+                    print("[assemble] AVISO: artifact site-%s sem index.html válido"
+                          % version, file=sys.stderr)
 
-        # build web (artifact site-<versao>)
-        if "site" in art_dirs:
-            build_dir = find_build_dir(art_dirs["site"])
-            if build_dir:
-                dest = os.path.join(args.out, version)
-                shutil.copytree(build_dir, dest)
-                green.append(version)
+            # status -> status/<versao>.json (histórico versionado no repo)
+            loaded = None
+            for kind in ("site", "fail", "skip"):
+                src_status = find_file(art_dirs[kind], "status.json") \
+                    if kind in art_dirs else None
+                if src_status:
+                    try:
+                        with open(src_status, encoding="utf-8") as fh:
+                            loaded = json.load(fh)
+                    except (OSError, ValueError):
+                        loaded = _synthetic_status(
+                            version, "fail", "fail",
+                            "status.json inválido no artifact %s-%s" % (kind, version))
+                    break
 
-        # status -> status/<versao>.json (histórico versionado no repo)
-        for kind in ("site", "fail", "skip"):
-            src_status = find_file(art_dirs[kind], "status.json") \
-                if kind in art_dirs else None
-            if src_status:
-                shutil.copyfile(src_status,
-                                os.path.join(args.status_dir, "%s.json" % version))
-                try:
-                    with open(src_status, encoding="utf-8") as fh:
-                        st = json.load(fh)
-                    key = st.get("build", "pending")
-                    counts[key if key in counts else "pending"] += 1
-                except (OSError, ValueError):
-                    counts["pending"] += 1
-                break
+            if loaded is None:
+                if "fail" in art_dirs or site_broken:
+                    loaded = _synthetic_status(
+                        version, "fail", "fail",
+                        "artifact sem status.json (job abortado antes de gravar status)")
+                elif "skip" in art_dirs:
+                    loaded = _synthetic_status(
+                        version, "unsupported", "skip",
+                        "artifact skip sem status.json")
+                elif site_copied:
+                    loaded = _synthetic_status(
+                        version, "ok", "site",
+                        "artifact site presente sem status.json")
+            elif site_broken and loaded.get("build") == "ok":
+                loaded["build"] = "fail"
+                loaded["kind"] = "fail"
+                loaded["reason"] = "artifact site-%s sem index.html válido" % version
+
+            if loaded is not None:
+                _write_json(status_dest, loaded)
+                key = loaded.get("build", "pending")
+                counts[key if key in counts else "pending"] += 1
+            else:
+                counts["pending"] += 1
 
         # log de TODAS as versões
         log_src = None
@@ -138,11 +210,18 @@ def main():
     open(os.path.join(args.out, ".nojekyll"), "w").close()
 
     # índice Kanban
-    subprocess.run([sys.executable, os.path.join("tools", "gen_index.py"),
-                    "--versions", args.versions,
-                    "--status-dir", args.status_dir,
-                    "--out", os.path.join(args.out, "index.html")],
-                   check=True)
+    gen_cmd = [
+        sys.executable, os.path.join(HERE, "gen_index.py"),
+        "--versions", args.versions,
+        "--status-dir", args.status_dir,
+        "--out", os.path.join(args.out, "index.html"),
+        "--check-site-dir", args.out,
+    ]
+    if args.last_sha and os.path.isfile(args.last_sha):
+        gen_cmd.extend(["--last-sha", args.last_sha])
+    if args.hud_dir:
+        gen_cmd.extend(["--hud-dir", args.hud_dir])
+    subprocess.run(gen_cmd, check=True)
 
     for root, _dirs, files in os.walk(args.out):
         for name in files:
@@ -152,6 +231,9 @@ def main():
           % (len(green),
              ", ".join("%s=%d" % kv for kv in counts.items() if kv[1]),
              total_bytes / 1e6))
+    if total_bytes >= PAGES_WARN_BYTES:
+        print("[assemble] AVISO: site/ atingiu %.1f MB (próximo ao limite de ~1 GB "
+              "do GitHub Pages)" % (total_bytes / 1e6), file=sys.stderr)
     return 0
 
 

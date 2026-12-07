@@ -1,0 +1,44 @@
+name: Testes do pipeline
+
+on:
+  pull_request:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Sintaxe e testes unitários
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Kuack-multi
+        uses: actions/checkout@v7
+
+      - name: Verificar compilação Python
+        run: python3 -m compileall -q tools tests
+
+      - name: Validar sintaxe YAML dos workflows
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          try:
+              import yaml
+          except ImportError:
+              print("PyYAML indisponível; pulando parse YAML explícito")
+              sys.exit(0)
+          for path in sorted(glob.glob(".github/workflows/*.yml") + ["docs/kuack-dispatch.yml"]):
+              with open(path, encoding="utf-8") as fh:
+                  yaml.safe_load(fh)
+              print("YAML OK:", path)
+          PY
+
+      - name: Rodar suíte de regressão (unittest)
+        run: python3 -m unittest discover -s tests -v
