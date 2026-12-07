@@ -1,9 +1,10 @@
 name: Re-publicar site (manual)
 
-# Re-monta e re-publica o site a partir dos artifacts de um run de build
-# já existente, sem recompilar (útil após corrigir o gerador do índice).
-# O deploy normal acontece no job final do build.yml; este workflow é só
-# para re-publicação manual.
+# Re-monta e re-publica o site a partir dos artifacts de um run de build já
+# existente, sem recompilar (útil após corrigir o gerador do índice, editar
+# meta/versions.json ou quando o Pages foi desabilitado e reabilitado).
+# O deploy normal acontece no job final do build.yml; este workflow é só para
+# re-publicação manual.
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +18,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   redeploy:
     name: Re-publicar site
@@ -25,12 +30,9 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
       - name: Checkout Kuack-multi
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Descobrir o run de build
         id: run
@@ -40,13 +42,20 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$WANTED" ]; then
-            echo "id=$WANTED" >> "$GITHUB_OUTPUT"
+            ID="$WANTED"
           else
-            ID=$(gh run list --workflow "Build Kuack-multi" --status completed \
-              --limit 1 --json databaseId --jq '.[0].databaseId')
-            echo "id=$ID" >> "$GITHUB_OUTPUT"
+            # runs de build podem aparecer como "Build Kuack-multi" (dispatch
+            # direto) ou como "Sync Kuack-1.8" (chamada via workflow_call):
+            # pega o run completed mais recente que tiver artifacts.
+            ID=$(gh run list --limit 40 --json databaseId,status \
+              --jq '[.[] | select(.status=="completed")][0].databaseId')
           fi
-          echo "run de build: ${{ steps.run.outputs.id }}"
+          if [ -z "$ID" ] || [ "$ID" = "null" ]; then
+            echo "::error::nenhum run de build encontrado"
+            exit 1
+          fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "run de build: $ID"
 
       - name: Baixar artifacts do run
         env:
@@ -55,25 +64,22 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/artifacts"
           gh run download "${{ steps.run.outputs.id }}" \
-            --pattern "{site,fail}-*" --dir "$RUNNER_TEMP/artifacts"
+            --pattern "{site,fail,skip}-*" --dir "$RUNNER_TEMP/artifacts"
 
-      - name: Montar site/
+      - name: Montar site/ e status/
         run: |
           set -euo pipefail
-          mkdir -p status
-          for d in "$RUNNER_TEMP"/artifacts/*/; do
-            if [ -f "$d/status.json" ]; then
-              cp "$d/status.json" "status/$(basename "$d" | sed 's/^\(site\|fail\)-//').json"
-            fi
-          done
           python3 tools/assemble_site.py \
-            --artifacts "$RUNNER_TEMP/artifacts" --out site
+            --artifacts "$RUNNER_TEMP/artifacts" \
+            --out site \
+            --status-dir status \
+            --versions meta/versions.json
 
       - name: Upload do site para o Pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       - name: Publicar no GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -142,17 +142,39 @@ FILE_THEMES = {
     "sources/main/java/net/minecraft/client/renderer/texture/GeneratedGammaTables.java": "rendering",
     "sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java": "rendering",
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/InstancedFontRenderer.java": "rendering",
-    # ---- adicoes: arquivos novos e hooks de plataforma ----
+    # ---- adicoes: arquivos novos, hooks de plataforma e analytics (GTM/GA) ----
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java": "adicoes",
+    "sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java": "adicoes",
+    "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "adicoes",
+    "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java": "adicoes",
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java": "adicoes",
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java": "adicoes",
+    # Instrumentação GTM/GA em telas do Minecraft (eventos logEvent de múltiplas
+    # linhas + refactors de apoio); por isso não caem no heurístico de 1 linha.
+    "sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiGameOver.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java": "adicoes",
+    "sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
 }
 
 THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
+
+# Prefixos de caminho -> tema (para arquivos ainda não listados em FILE_THEMES).
+PREFIX_THEMES = [
+    # Telas do singleplayer do EaglercraftX (hooks de analytics caem aqui também)
+    ("sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/", "adicoes"),
+]
+
+# Arquivos sem tema curado cuja mudança é só instrumentation de analytics
+# (GTM/GA) vão para "adicoes" sem entrar na lista de "revisar".
+ANALYTICS_RE = re.compile(
+    r"GoogleAnalytics|logEvent|gtag|googletagmanager|google-analytics|"
+    r"analytics|dataLayer|GA[A-Z_]|gtm", re.IGNORECASE)
 
 THEME_INFO = {
     "performance": {
@@ -280,8 +302,11 @@ THEME_INFO = {
             "(profiler de frame opt-in, `?profiler=1`), título da janela "
             "(`server:user | ping`, `PlatformApplication.setWindowTitle`), "
             "importação de resource packs embutidos (`Minecraft`), propriedade "
-            "`kuack.resources` (`PlatformAssets`) e hooks de diagnóstico por "
-            "plataforma (`PlatformRuntime`)."
+            "`kuack.resources` (`PlatformAssets`), hooks de diagnóstico por "
+            "plataforma (`PlatformRuntime`), instrumentação de analytics "
+            "(GTM/Google Analytics: `GoogleAnalytics`, `PlatformAnalytics` e "
+            "eventos `logEvent` espalhados por telas/hooks) e telas do "
+            "singleplayer (`sp/gui`)."
         ),
         "portability": (
             "Misto: o profiler de frame e o título da janela são genéricos; os "
@@ -480,6 +505,21 @@ def classify_assets(repo, mc_base):
     return entries, text_chunks
 
 
+def is_analytics_only(chunk):
+    """True se todas as linhas alteradas (+/-) do diff são de analytics (GTM/GA)."""
+    changed = []
+    for line in chunk.splitlines():
+        if line.startswith(("+++", "---")):
+            continue
+        if line.startswith(("+", "-")):
+            text = line[1:].strip()
+            if text:
+                changed.append(text)
+    if not changed:
+        return False
+    return all(ANALYTICS_RE.search(t) for t in changed)
+
+
 def md_table(rows):
     out = ["| Arquivo | + | − |", "|---|---|---|"]
     for path, added, deleted in rows:
@@ -498,6 +538,8 @@ def main():
                     help="diretório de trabalho (clone); padrão: temporário")
     ap.add_argument("--baseline-mc", default=None)
     ap.add_argument("--baseline-eagler", default=None)
+    ap.add_argument("--rev", default=None,
+                    help="SHA/ref do Kuack-1.8 a processar (padrão: HEAD do clone)")
     args = ap.parse_args()
 
     tmp = tempfile.mkdtemp(prefix="kuack-extract-")
@@ -507,6 +549,17 @@ def main():
     os.makedirs(os.path.join(args.out, "assets"), exist_ok=True)
 
     repo = ensure_repo(args.kuack, workdir)
+    if args.rev:
+        proc = git(repo, "rev-parse", "--verify", "--quiet",
+                   args.rev + "^{commit}", check=False)
+        if proc.returncode != 0:
+            git(repo, "fetch", "--quiet", "origin",
+                "+refs/heads/*:refs/remotes/origin/*", check=False)
+            proc = git(repo, "rev-parse", "--verify", "--quiet",
+                       args.rev + "^{commit}", check=False)
+        if proc.returncode != 0:
+            raise RuntimeError("rev %s não encontrado no Kuack-1.8" % args.rev)
+        git(repo, "checkout", "--quiet", "--detach", proc.stdout.strip())
     head_sha = git(repo, "rev-parse", "HEAD").stdout.strip()
     print("[extract] Kuack-1.8 HEAD: %s" % head_sha)
 
@@ -543,14 +596,23 @@ def main():
     by_theme = {t: [] for t in THEMES}
     excluded = []
     unmapped = []
+    analytics_only = []
     for path in sorted(all_chunks):
         if path in EXCLUDED:
             excluded.append((path, EXCLUDED[path]))
             continue
         theme = FILE_THEMES.get(path)
         if theme is None:
+            for prefix, prefixed_theme in PREFIX_THEMES:
+                if path.startswith(prefix):
+                    theme = prefixed_theme
+                    break
+        if theme is None:
             theme = "adicoes"
-            unmapped.append(path)
+            if is_analytics_only(all_chunks[path]):
+                analytics_only.append(path)
+            else:
+                unmapped.append(path)
         by_theme[theme].append(path)
 
     for theme in THEMES:
@@ -718,6 +780,9 @@ def main():
         lines.append("- **Sem tema curado (revisar):**")
         for p in unmapped:
             lines.append("  - `%s`" % p)
+    if analytics_only:
+        lines.append("- **Só instrumentation de analytics (GTM/GA), tema "
+                     "`adicoes`:** %d arquivo(s)" % len(analytics_only))
     lines.append("")
     with open(args.patches_md, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))

@@ -1,0 +1,50 @@
+{
+  "version": "1.18.2",
+  "build": "unsupported",
+  "kind": "skip",
+  "build_path": "unsupported",
+  "kuack_sha": "b9ec5e7f3482a99ed0356ea02a482569d585c8e6",
+  "updated_at": "2026-12-03T00:58:15+00:00",
+  "reason": "Camada de navegador EaglercraftX (TeaVM + shim LWJGL) não portada para o Minecraft 1.18.2. Só há base oficial EaglercraftX para 1.8.8. Além disso, 1.13+ (flattening) muda mapeamentos (Yarn/Mojmap), caminhos de assets e formato de pack. Para habilitar um build nesta versão: adicione overrides/1.18.2/build.sh (contrato em overrides/README.md). Os patches base ficam no artifact `patches-<sha>` do run, prontos para aplicação por equivalência.",
+  "smoke": "skipped",
+  "smoke_detail": "",
+  "patches": {
+    "status": "not-applied",
+    "reason": "sem base decompilada/camada de navegador para esta versão; os patches base seguem no artifact do run para aplicação por equivalência no port"
+  },
+  "sources": {
+    "inputs_meta": {
+      "version": "1.18.2",
+      "mode": "meta",
+      "downloaded_at": "2026-12-03T00:58:14+00:00",
+      "attempts": [],
+      "in_manifest": true,
+      "version_source": "mojang-manifest",
+      "manifest_entry": {
+        "id": "1.18.2",
+        "type": "release",
+        "time": "2026-11-18T10:10:51+00:00",
+        "url": "https://piston-meta.mojang.com/v1/packages/1a561f13f2d007d968f01636e726bbb5aabbf01f/1.18.2.json"
+      },
+      "client": {
+        "url": "https://piston-data.mojang.com/v1/objects/2e9a3e3107cca00d6bc9c97bf7d149cae163ef21/client.jar",
+        "sha1": "2e9a3e3107cca00d6bc9c97bf7d149cae163ef21",
+        "size": 20259661
+      },
+      "server": {
+        "url": "https://piston-data.mojang.com/v1/objects/c8f83c5655308435b3dcf03c06d9fe8740a77469/server.jar",
+        "sha1": "c8f83c5655308435b3dcf03c06d9fe8740a77469",
+        "size": 46592587
+      },
+      "asset_index": {
+        "url": "https://piston-meta.mojang.com/v1/packages/d31a2e85ae149dd1b1a7070b22cb8887892fda6c/1.18.json",
+        "sha1": "d31a2e85ae149dd1b1a7070b22cb8887892fda6c",
+        "id": "1.18"
+      },
+      "official_mappings": true,
+      "mappings_source": "mojang-official client_mappings/server_mappings (manifesto da versão)"
+    },
+    "fetch_rc": 0
+  },
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47007252192"
+}
