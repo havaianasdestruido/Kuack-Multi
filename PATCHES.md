@@ -2,11 +2,11 @@
 
 Gerado por `tools/extract_patches.py` a partir do HEAD do Kuack-1.8. Os arquivos `patches/<tema>.patch` são artefatos de build (regenerados a cada sync); este catálogo é versionado.
 
-- Kuack-1.8 HEAD: `b9ec5e7f3482a99ed0356ea02a482569d585c8e6`
+- Kuack-1.8 HEAD: `5979d219f5718e32b64a728af0b9b241c39b2461`
 - Baseline Minecraft (import do fonte 1.8.8): `a9dae04f6d88edaaa6c3a33443151b8c11fe9609`
 - Baseline Eaglercraft (upstream): `4cb71c5033b9e42245963464976aaa9a799703b4`
-- Arquivos Java alterados: **89** (+4256/−387)
-- Gerado em: 2026-12-03T00:56:08.382033+00:00
+- Arquivos Java alterados: **131** (+23075/−442)
+- Gerado em: 2026-12-07T20:47:48.576590+00:00
 
 ## Como as baselines foram escolhidas
 
@@ -31,12 +31,12 @@ Otimizações algorítmicas e de alocação em `net.minecraft.*`: listas O(n²) 
 | `sources/main/java/net/minecraft/block/BlockNote.java` | 7 | 1 |
 | `sources/main/java/net/minecraft/block/BlockRedstoneTorch.java` | 42 | 26 |
 | `sources/main/java/net/minecraft/client/gui/GuiUtilRenderComponents.java` | 15 | 4 |
-| `sources/main/java/net/minecraft/client/multiplayer/ChunkProviderClient.java` | 8 | 5 |
+| `sources/main/java/net/minecraft/client/multiplayer/ChunkProviderClient.java` | 9 | 5 |
 | `sources/main/java/net/minecraft/client/particle/EffectRenderer.java` | 245 | 24 |
 | `sources/main/java/net/minecraft/client/particle/EntityFX.java` | 1 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/BlockModelRenderer.java` | 30 | 8 |
-| `sources/main/java/net/minecraft/client/renderer/EntityRenderer.java` | 62 | 8 |
-| `sources/main/java/net/minecraft/client/renderer/RenderGlobal.java` | 14 | 3 |
+| `sources/main/java/net/minecraft/client/renderer/EntityRenderer.java` | 158 | 17 |
+| `sources/main/java/net/minecraft/client/renderer/RenderGlobal.java` | 20 | 3 |
 | `sources/main/java/net/minecraft/client/renderer/ViewFrustum.java` | 5 | 3 |
 | `sources/main/java/net/minecraft/client/renderer/chunk/RenderChunk.java` | 5 | 1 |
 | `sources/main/java/net/minecraft/client/renderer/entity/RenderGuardian.java` | 23 | 16 |
@@ -73,10 +73,10 @@ Presets de performance (Bacteria, Abacus, Arduino Uno R3, Toaster, Balanced, Hig
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/opengl/ext/deferred/EaglerDeferredPipeline.java` | 1 | 1 |
 | `sources/main/java/net/minecraft/client/gui/GuiMainMenu.java` | 16 | 4 |
 | `sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java` | 166 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` | 11 | 3 |
-| `sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java` | 6 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` | 32 | 4 |
+| `sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java` | 14 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher.java` | 8 | 2 |
-| `sources/main/java/net/minecraft/client/settings/GameSettings.java` | 278 | 1 |
+| `sources/main/java/net/minecraft/client/settings/GameSettings.java` | 360 | 3 |
 
 ### `input` — Input / gamepad
 
@@ -88,15 +88,15 @@ Suporte completo a gamepad: `Gamepad` (ações lógicas + presets Legacy Console
 
 | Arquivo | + | − |
 |---|---|---|
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | 52 | 0 |
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | 70 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/Display.java` | 38 | 7 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Gamepad.java` | 339 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Gamepad.java` | 696 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/Keyboard.java` | 8 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Mouse.java` | 8 | 0 |
-| `sources/main/java/net/minecraft/client/Minecraft.java` | 325 | 5 |
-| `sources/main/java/net/minecraft/client/gui/GuiControls.java` | 25 | 4 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/Mouse.java` | 16 | 0 |
+| `sources/main/java/net/minecraft/client/Minecraft.java` | 341 | 6 |
+| `sources/main/java/net/minecraft/client/gui/GuiControls.java` | 30 | 4 |
 | `sources/main/java/net/minecraft/client/gui/GuiKeyBindingList.java` | 2 | 2 |
-| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | 182 | 1 |
+| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformInput.java` | 214 | 1 |
 
 ### `rede` — Rede
 
@@ -112,9 +112,9 @@ Spoofing opt-in da marca auto-reportada (`ConnectionHandshake`, `NetHandlerPlayC
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/SingleplayerServerController.java` | 11 | 1 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/server/EaglerIntegratedServerWorker.java` | 23 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiNetworkIdentity.java` | 57 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiOptions.java` | 20 | 1 |
+| `sources/main/java/net/minecraft/client/gui/GuiOptions.java` | 46 | 1 |
 | `sources/main/java/net/minecraft/client/multiplayer/PlayerControllerMP.java` | 10 | 1 |
-| `sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java` | 6 | 1 |
+| `sources/main/java/net/minecraft/client/network/NetHandlerPlayClient.java` | 17 | 5 |
 | `sources/main/java/net/minecraft/server/management/ServerConfigurationManager.java` | 3 | 1 |
 
 ### `i18n` — i18n
@@ -141,6 +141,70 @@ Filtro mipmap com correção gamma via LUT (`TextureUtil` delega para `MipmapGam
 | `sources/main/java/net/minecraft/client/renderer/texture/GeneratedGammaTables.java` | 373 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java` | 184 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/texture/TextureUtil.java` | 3 | 50 |
+
+### `minimap` — Minimap (Xaero's Minimap nativo)
+
+Port nativo do Xaero's Minimap para a 1.8: `xaerominimap/` completo (renderização de tiles por chunk, cache de tiles, `EntityRadar`, waypoints com share/codec, GUI de configurações/posições/edição), hook de cliques do chat em `GuiScreen` (links de waypoint), botões no pause menu (`GuiIngameMenu`), bounds das colunas do F3 em `GuiOverlayDebug` (pushbox do minimap) e posição no `MinimapLayout`.
+
+**Portabilidade:** Específico do EaglercraftX 1.8 (rendering direto, tile cache e hooks de GUI próprios). Não portável por equivalência para outras versões — cada override precisaria de um port equivalente; fora da 1.8.8 passa como skipped/partial com motivo.
+
+**Arquivos mistos:** `GuiIngameMenu` (botões do minimap aqui; eventos `GoogleAnalytics.logEvent` junto), `GuiOverlayDebug` (bounds das colunas do F3 aqui; `DistantHorizonsAPI.appendF3Info` junto), `GuiScreen` (hook de clickEvent do minimap aqui; sem outras mudanças).
+
+| Arquivo | + | − |
+|---|---|---|
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/BlockColorTable.java` | 383 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/ChunkColumnSampler.java` | 498 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/EntityRadar.java` | 231 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/FairPlayState.java` | 146 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapAPI.java` | 1129 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapChunkTile.java` | 79 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapConfig.java` | 2473 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapLayout.java` | 192 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapMath.java` | 158 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapRenderer.java` | 1056 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapTileCache.java` | 611 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/Waypoint.java` | 107 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/WaypointShareCodec.java` | 207 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/WaypointStore.java` | 923 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/WaypointWorldRenderer.java` | 409 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/WorldIdentity.java` | 289 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapAbout.java` | 247 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapEditWaypoint.java` | 439 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapOptionButton.java` | 80 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapPosition.java` | 213 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapScreen.java` | 123 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapSettings.java` | 775 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapSlider.java` | 100 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapTextPrompt.java` | 161 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapWaypoints.java` | 1092 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/MinimapGuiUtil.java` | 120 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java` | 26 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiOverlayDebug.java` | 27 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiScreen.java` | 3 | 0 |
+
+### `distanthorizons` — Distant Horizons (LOD nativo)
+
+Terreno LOD nativo: `distanthorizons/` completo (`LodRenderer`, `LodTerrainManager`, `LodChunkData`, gerador de ruído e sampler para folhagens LOD, `DistantHorizonsConfig`/`Presets`, `DistantHorizonsAPI`, `LodColumnSampler`, `LodNoiseGenerator`), telas de configuração `GuiDistantHorizons*` e hook de overlay no HUD (`GuiIngame`).
+
+**Portabilidade:** Específico do EaglercraftX 1.8 (pipeline de render 1.8). Não portável por equivalência; em overrides de outras versões passa como skipped/partial com motivo.
+
+**Arquivos mistos:** `GuiOverlayDebug` (linhas F3 do Distant Horizons junto com os bounds das colunas do F3 do minimap), `GuiIngame` (overlay do LOD junto; sem outras mudanças).
+
+| Arquivo | + | − |
+|---|---|---|
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsAPI.java` | 241 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsConfig.java` | 762 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsPresets.java` | 156 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodChunkData.java` | 178 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodColumnSampler.java` | 341 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodNoiseGenerator.java` | 259 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodRenderer.java` | 1130 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodTerrainManager.java` | 459 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizons.java` | 302 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAbout.java` | 354 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAdvanced.java` | 1285 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsSlider.java` | 104 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiIngame.java` | 3 | 0 |
 
 ### `adicoes` — Adições / plataforma
 
@@ -169,13 +233,13 @@ Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame
 | `sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java` | 2 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java` | 6 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiGameOver.java` | 5 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java` | 9 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java` | 21 | 1 |
 | `sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java` | 5 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java` | 11 | 1 |
 | `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java` | 34 | 0 |
 | `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` | 11 | 0 |
 | `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` | 13 | 0 |
+| `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/ClientMain.java` | 270 | 38 |
 
 ## Excluídos dos patches portáveis
 
@@ -185,9 +249,10 @@ Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame
 
 Diff de `sources/resources` e `sources/setup` contra a baseline Minecraft. Binários (packs `.zip`, `.png`, `.mdl`) não são commitados: são buscados do checkout do Kuack-1.8 em tempo de build (ver `patches/assets/manifest.json`). `patches/assets/assets.patch` contém só os arquivos texto incluídos.
 
-- Incluídos: **104**
-  - `sources/resources/SignedClientTemplate.txt` (M, 8272 → 8494 bytes, Add Google Tag Manager tag to all HTML pages including offli)
-  - `sources/resources/assets/eagler/CREDITS.txt` (M, 32184 → 32710 bytes, Bundle Nitro 8x resource pack)
+- Incluídos: **102**
+  - `sources/resources/SignedClientTemplate.txt` (M, 8272 → 8571 bytes, fix: make gtag id a secret replaced from GTAG repository sec)
+  - `sources/resources/assets/eagler/CREDITS.txt` (M, 32184 → 32857 bytes, Remove bundled 1994 Retro resource pack)
+  - `sources/resources/assets/eagler/eagtek.png` (M, 4601 → 1854 bytes, (re)branding)
   - `sources/resources/assets/eagler/glsl/deferred/accel_particle_forward.fsh` (M, 8578 → 8844 bytes, Optimise the built-in PBR/deferred shader hot loops)
   - `sources/resources/assets/eagler/glsl/deferred/forward_core.fsh` (M, 15638 → 16023 bytes, Optimise the built-in PBR/deferred shader hot loops)
   - `sources/resources/assets/eagler/glsl/deferred/forward_glass_highlights.fsh` (M, 10981 → 11610 bytes, Optimise the built-in PBR/deferred shader hot loops)
@@ -210,23 +275,17 @@ Diff de `sources/resources` e `sources/setup` contra a baseline Minecraft. Biná
   - `sources/resources/assets/eagler/mesh/weirdclimber2.mdl` (M, 705 → 537 bytes, Simplify FNAW character meshes (~30% fewer triangles) and op)
   - `sources/resources/assets/eagler/mesh/winston0.mdl` (M, 19989 → 15201 bytes, Simplify FNAW character meshes (~30% fewer triangles) and op)
   - `sources/resources/assets/eagler/mesh/winston1.mdl` (M, 705 → 537 bytes, Simplify FNAW character meshes (~30% fewer triangles) and op)
-  - `sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip` (A, None → 6526376 bytes, Add bundled Xray Ultimate and 1994 Retro resource packs (dis)
-  - `sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip` (A, None → 2046717 bytes, Bundle Nitro 8x resource pack)
-  - `sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip` (A, None → 8969 bytes, Replace bundled xray pack with 1.8-compatible Xray_1.8 resou)
-  - `sources/setup/workspace_template/javascript/OfflineDownloadTemplate.txt` (M, 4953 → 5175 bytes, Add Google Tag Manager tag to all HTML pages including offli)
-  - `sources/setup/workspace_template/javascript/SignedClientTemplate.txt` (M, 8272 → 8494 bytes, Add Google Tag Manager tag to all HTML pages including offli)
-  - `sources/setup/workspace_template/javascript/index.html` (M, 2000 → 2220 bytes, Add Google Tag Manager tag to all HTML pages including offli)
+  - `sources/setup/workspace_template/javascript/OfflineDownloadTemplate.txt` (M, 4953 → 5252 bytes, fix: make gtag id a secret replaced from GTAG repository sec)
+  - `sources/setup/workspace_template/javascript/SignedClientTemplate.txt` (M, 8272 → 8571 bytes, fix: make gtag id a secret replaced from GTAG repository sec)
+  - `sources/setup/workspace_template/javascript/index.html` (M, 2000 → 2299 bytes, fix: make gtag id a secret replaced from GTAG repository sec)
   - **74 arquivos `.lang`** em `sources/setup/workspace_template/javascript/lang/` (strings das opções de gamepad traduzidas; detalhe em `patches/assets/manifest.json`)
-- Excluídos: **1154** (assets do Minecraft em si e recompressões)
+- Excluídos: **1155** (assets do Minecraft em si e recompressões)
 
 Packs embutidos (versão-específicos; adaptar por versão ou omitir com motivo em `status/<versao>.json`):
-  - `sources/resources/assets/eagler/resourcepacks/1994 Retro 0.1.2.1V.zip` (6526376 bytes)
-  - `sources/resources/assets/eagler/resourcepacks/Nitro 8x [v1.01] by Fryne.zip` (2046717 bytes)
-  - `sources/resources/assets/eagler/resourcepacks/Xray_1.8.zip` (8969 bytes)
 
 ## Notas
 
 - **SodiumMC (TODO.md):** não há classes do Sodium no diff — a única menção é um comentário em `ChunkUpdateManager` ("as Sodium's task scheduler does"). O que foi portado é o *agendamento* de chunks estilo Sodium, incluído em `performance.patch`. Nenhum mod baked-in separado foi encontrado; se o TODO.md estiver desatualizado, vale corrigi-lo no Kuack-1.8.
 - **Recompressão de assets do Minecraft** (OGG/PNG/ImgBot): só compressão, sem mudança de conteúdo — excluída dos patches. Se quiser, a compressão pode virar um passo de build (ffmpeg/optipng) em vez de arquivos versionados.
 - **Arquivos mistos:** vários arquivos carregam mais de um tema (ver "Arquivos mistos" em cada tema). A atribuição é por arquivo (tema dominante); na aplicação por versão, `git apply --3way` + fuzz + reimplementação por equivalência tratam cada arquivo, e variações vão em `overrides/<versao>/`.
-- **Só instrumentation de analytics (GTM/GA), tema `adicoes`:** 2 arquivo(s)
+- **Só instrumentation de analytics (GTM/GA), tema `adicoes`:** 1 arquivo(s)

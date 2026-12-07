@@ -160,14 +160,32 @@ FILE_THEMES = {
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java": "adicoes",
     "sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
+    # ClientMain (TeaVM): tela de crash enriquida (WebGL/GPU/browser/
+    # timezone/uptime, null-guard e mensagem PT) — diagnóstico de plataforma.
+    "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/ClientMain.java": "adicoes",
+    # ---- minimap: port nativo do Xaero's Minimap (PR #76 do Kuack-1.8) ----
+    "sources/main/java/net/minecraft/client/gui/GuiScreen.java": "minimap",
+    "sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java": "minimap",
+    "sources/main/java/net/minecraft/client/gui/GuiOverlayDebug.java": "minimap",
+    # ---- distanthorizons: terreno LOD (Distant Horizons nativo) ----
+    "sources/main/java/net/minecraft/client/gui/GuiIngame.java": "distanthorizons",
+    "sources/main/java/net/minecraft/client/gui/GuiDistantHorizons.java": "distanthorizons",
+    "sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAbout.java": "distanthorizons",
+    "sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAdvanced.java": "distanthorizons",
+    "sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsSlider.java": "distanthorizons",
 }
 
-THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
+THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering",
+          "minimap", "distanthorizons", "adicoes"]
 
 # Prefixos de caminho -> tema (para arquivos ainda não listados em FILE_THEMES).
 PREFIX_THEMES = [
     # Telas do singleplayer do EaglercraftX (hooks de analytics caem aqui também)
     ("sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/", "adicoes"),
+    # Port nativo do Xaero's Minimap (pacote inteiro)
+    ("sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/", "minimap"),
+    # Terreno LOD nativo (Distant Horizons)
+    ("sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/", "distanthorizons"),
 ]
 
 # Arquivos sem tema curado cuja mudança é só instrumentation de analytics
@@ -294,6 +312,50 @@ THEME_INFO = {
             "equivalência ou pular com motivo."
         ),
         "mixed": "",
+    },
+    "minimap": {
+        "title": "Minimap (Xaero's Minimap nativo)",
+        "desc": (
+            "Port nativo do Xaero's Minimap para a 1.8: `xaerominimap/` completo "
+            "(renderização de tiles por chunk, cache de tiles, `EntityRadar`, "
+            "waypoints com share/codec, GUI de configurações/posições/edição), "
+            "hook de cliques do chat em `GuiScreen` (links de waypoint), botões "
+            "no pause menu (`GuiIngameMenu`), bounds das colunas do F3 em "
+            "`GuiOverlayDebug` (pushbox do minimap) e posição no `MinimapLayout`."
+        ),
+        "portability": (
+            "Específico do EaglercraftX 1.8 (rendering direto, tile cache e "
+            "hooks de GUI próprios). Não portável por equivalência para outras "
+            "versões — cada override precisaria de um port equivalente; fora da "
+            "1.8.8 passa como skipped/partial com motivo."
+        ),
+        "mixed": (
+            "`GuiIngameMenu` (botões do minimap aqui; eventos `GoogleAnalytics."
+            "logEvent` junto), `GuiOverlayDebug` (bounds das colunas do F3 aqui; "
+            "`DistantHorizonsAPI.appendF3Info` junto), `GuiScreen` (hook de "
+            "clickEvent do minimap aqui; sem outras mudanças)."
+        ),
+    },
+    "distanthorizons": {
+        "title": "Distant Horizons (LOD nativo)",
+        "desc": (
+            "Terreno LOD nativo: `distanthorizons/` completo (`LodRenderer`, "
+            "`LodTerrainManager`, `LodChunkData`, gerador de ruído e sampler "
+            "para folhagens LOD, `DistantHorizonsConfig`/`Presets`, "
+            "`DistantHorizonsAPI`, `LodColumnSampler`, `LodNoiseGenerator`), "
+            "telas de configuração `GuiDistantHorizons*` e hook de overlay no "
+            "HUD (`GuiIngame`)."
+        ),
+        "portability": (
+            "Específico do EaglercraftX 1.8 (pipeline de render 1.8). Não "
+            "portável por equivalência; em overrides de outras versões passa "
+            "como skipped/partial com motivo."
+        ),
+        "mixed": (
+            "`GuiOverlayDebug` (linhas F3 do Distant Horizons junto com os "
+            "bounds das colunas do F3 do minimap), `GuiIngame` (overlay do LOD "
+            "junto; sem outras mudanças)."
+        ),
     },
     "adicoes": {
         "title": "Adições / plataforma",

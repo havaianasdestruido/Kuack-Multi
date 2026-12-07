@@ -7,10 +7,22 @@ Caminhos de build (nesta ordem):
   2. versão 1.8.8                            -> caminho "eaglercraftx-teavm"
      (receita espelhada do .github/workflows/build.yml do Kuack-1.8:
      inputs pinados com hash via scripts/download-build-inputs.sh do próprio
-     Kuack-1.8 + CompileLatestClientHeadless com TeaVM).
+     Kuack-1.8 + CompileLatestClientHeadless com TeaVM, -Xmx3g -Xss8m,
+     optimizationLevel ADVANCED).
   3. qualquer outra                          -> "unsupported": registra os
      metadados oficiais da versão (fetch_inputs --mode meta) e o motivo de
      não haver camada de navegador portada, sem travar as demais versões.
+
+No caminho "override", antes do hook:
+  * fetch_inputs --mode full baixa os inputs da versão (client/server jar,
+    assets index, mappings) para <stage>/inputs; o rc é reportado em
+    status.json (sources.fetch_rc / sources.inputs_meta) e NUNCA impede o
+    hook de rodar — ele pode não precisar dos inputs ou ter fallback próprio.
+  * o hook recebe INPUTS_DIR (com os inputs) e SRC_DIR (vazio, para o hook
+    descompactar a árvore decompilada da versão).
+  * depois do hook, se $WORKDIR/patches-status.json existir (saída de
+    tools/apply_patches.py --status), o resultado por tema é mesclado em
+    status.json (patches.themes).
 
 Sempre escreve:
   * <stage>/status.json  (o que vira status/<versao>.json no repositório)
@@ -31,6 +43,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.server
 import json
 import os
@@ -49,6 +62,15 @@ MOJANG_MANIFEST = "https://launchermeta.mojang.com/mc/game/version_manifest_v2.j
 TEAVM_MAVEN = "https://repo1.maven.org/maven2/"
 COMPILE_TIMEOUT_S = 4500   # 75 min para o TeaVM (o job do CI dá 100 min)
 SMOKE_TIMEOUT_MS = 90000
+
+# Hashes pinados dos inputs do 1.8.8 (mesmos valores de
+# scripts/download-build-inputs.sh do Kuack-1.8; usados para validar o cache).
+# Se o Kuack-1.8 trocar os pins, atualizar aqui junto.
+PINNED_188_HASHES = {
+    "mcp918.zip": ("sha256", "c936dffb3007110b24538da5f334c28ec83c6787a56cc4c63fd840cdff306eb0"),
+    "1.8.8.jar": ("sha1", "0983f08be6a4e624f5d85689d1aca869ed99c738"),
+    "1.8.json": ("sha1", "f6ad102bcaa53b1a58358f16e376d548d44933ec"),
+}
 
 
 def now():
@@ -127,17 +149,38 @@ def ensure_kuack(workdir, url, sha, log):
 # Caminho 1.8.8 (EaglercraftX + TeaVM) — espelha o build.yml do Kuack-1.8
 # ---------------------------------------------------------------------------
 
+def _hash_file(path, algo):
+    h = hashlib.new(algo)
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _cache_188_valid(inputs_dir, log):
+    """True se o cache do 1.8.8 está completo E com hashes pinados válidos."""
+    for name, (algo, expected) in PINNED_188_HASHES.items():
+        path = os.path.join(inputs_dir, name)
+        if not os.path.isfile(path) or os.path.getsize(path) == 0:
+            return False
+        got = _hash_file(path, algo)
+        if got != expected:
+            log.log("cache do 1.8.8 inválido (%s: %s != %s); "
+                    "baixando de novo" % (name, got, expected))
+            return False
+    return True
+
+
 def fetch_inputs_188(clone, cache_dir, workdir, log):
     """Inputs pinados do 1.8.8 via scripts/download-build-inputs.sh do Kuack-1.8.
 
-    Usa cache (<cache_dir>/inputs) quando presente. O script do Kuack-1.8 já
-    valida SHA-256 (mcp918.zip) e SHA-1 (client.jar, assets index).
+    Usa cache (<cache_dir>/inputs) quando presente E validado por hash (os
+    mesmos pins do script do Kuack-1.8). Cache corrompido é descartado e
+    baixado de novo — falha de hash nunca é ignorada.
     """
     inputs_dir = os.path.join(cache_dir, "inputs")
-    needed = ["mcp918.zip", "1.8.8.jar", "1.8.json"]
-    if all(os.path.isfile(os.path.join(inputs_dir, n)) and
-           os.path.getsize(os.path.join(inputs_dir, n)) > 0 for n in needed):
-        log.log("inputs do 1.8.8 do cache: %s" % inputs_dir)
+    if _cache_188_valid(inputs_dir, log):
+        log.log("inputs do 1.8.8 do cache (hashes OK): %s" % inputs_dir)
         return inputs_dir
     os.makedirs(inputs_dir, exist_ok=True)
     tmp = os.path.join(workdir, "inputs-dl")
@@ -189,6 +232,9 @@ def build_eaglercraftx_teavm(version, clone, cache_dir, workdir, stage, log,
         # limite do Pages ~1 GB).
         "generateOfflineDownload": False,
         "minifying": True,
+        # Espelha o build.yml do Kuack-1.8 (ADVANCED é o shipping setting).
+        "optimizationLevel": "ADVANCED",
+        "assertionsRemoved": False,
         "writeSourceMap": False,
         "keepTemporaryFiles": False,
     }
@@ -203,7 +249,13 @@ def build_eaglercraftx_teavm(version, clone, cache_dir, workdir, stage, log,
 
     cp = "%s:%s" % (os.path.join(clone, "buildtools", "BuildTools.jar"),
                     os.path.join(clone, "buildtools", "deps", "*"))
-    cmd = ["java",
+    # -Xss8m: a análise de dependências do TeaVM percorre hierarquias
+    # profundas de classes; o default da JVM é raso demais e estoura com um
+    # StackOverflowError disfarçado de "Failed to run TeaVM".
+    # -Xmx3g: estimativa do build.yml do Kuack-1.8 (~4400 classes transpiladas
+    # in-process). Sobreponível via BUILD_JVM_MAX_HEAP.
+    heap = os.environ.get("BUILD_JVM_MAX_HEAP", "-Xmx3g")
+    cmd = ["java", heap, "-Xss8m",
            "-Deaglercraft.TeaVMBridge=%s" % os.path.join(clone, "buildtools",
                                                          "TeaVMBridge.jar"),
            "-cp", cp,
@@ -211,8 +263,12 @@ def build_eaglercraftx_teavm(version, clone, cache_dir, workdir, stage, log,
            "CompileLatestClientHeadless",
            "-y", config_path]
     log.log("compilando cliente web (TeaVM); isto leva alguns minutos...")
+    # LC_ALL/LANG como no build.yml do Kuack-1.8 (javac lê o charset do env).
+    env = dict(os.environ)
+    env.setdefault("LC_ALL", "C.UTF-8")
+    env.setdefault("LANG", "C.UTF-8")
     try:
-        proc = run_logged(cmd, log, timeout=COMPILE_TIMEOUT_S)
+        proc = run_logged(cmd, log, env=env, timeout=COMPILE_TIMEOUT_S)
         rc = proc.returncode
     except subprocess.TimeoutExpired:
         log.log("ERRO: compilação excedeu %ds" % COMPILE_TIMEOUT_S)
@@ -241,14 +297,65 @@ def build_eaglercraftx_teavm(version, clone, cache_dir, workdir, stage, log,
 # Caminho "override" (hook do usuário)
 # ---------------------------------------------------------------------------
 
+def fetch_full_inputs(version, cache_dir, stage, log, manifest_url):
+    """Baixa os inputs completos da versão (fetch_inputs --mode full).
+
+    Retry 1x só para falhas de rede (rc 1); rc 2 (versão inexistente) é
+    definitivo. Retorna (rc, inputs_dict_ou_None, inputs_dir).
+    """
+    inputs_dir = os.path.join(stage, "inputs")
+    fetch_log = os.path.join(stage, "fetch.log")
+    rc, meta = 1, None
+    for attempt in (1, 2):
+        proc = run_logged([sys.executable, os.path.join(HERE, "fetch_inputs.py"),
+                           "--version", version, "--mode", "full",
+                           "--out", inputs_dir,
+                           "--cache", cache_dir, "--log", fetch_log,
+                           "--manifest-url", manifest_url], log)
+        rc = proc.returncode
+        if rc == 0:
+            break
+        if rc == 2:
+            break
+        log.log("full-fetch falhou (rede?); tentativa %d/2" % attempt)
+        time.sleep(10)
+    inputs_path = os.path.join(inputs_dir, "inputs.json")
+    if os.path.isfile(inputs_path):
+        try:
+            with open(inputs_path, encoding="utf-8") as fh:
+                meta = json.load(fh)
+        except (OSError, ValueError):
+            meta = None
+    return rc, meta, inputs_dir
+
+
 def build_override(version, clone, cache_dir, workdir, stage, patches_dir,
-                   overrides_dir, kuack_sha, log, no_smoke):
-    """Roda overrides/<versao>/build.sh com o contrato de env vars."""
+                   overrides_dir, kuack_sha, log, no_smoke,
+                   manifest_url=MOJANG_MANIFEST):
+    """Roda overrides/<versao>/build.sh com o contrato de env vars.
+
+    Antes do hook, baixa os inputs completos (INPUTS_DIR) para o hook não
+    precisar reimplementar o fetch. Depois do hook, se ele deixou
+    $WORKDIR/patches-status.json (saída de tools/apply_patches.py), o
+    resultado por tema é mesclado no status.
+    """
     script = os.path.join(overrides_dir, "build.sh")
     dist = os.path.join(workdir, "dist")
     if os.path.isdir(dist):
         shutil.rmtree(dist)
     os.makedirs(dist)
+    src_dir = os.path.join(workdir, "src")
+    os.makedirs(src_dir, exist_ok=True)
+    # Fetch completo é oferecido ao hook, mas NUNCA é erro fatal aqui: hooks
+    # podem não precisar dos inputs Mojang (ex.: stub/teste) ou ter fallback
+    # próprio. O rc e os metadados vão para o status.
+    fetch_rc, fetch_meta, inputs_dir = fetch_full_inputs(
+        version, cache_dir, stage, log, manifest_url)
+    if fetch_rc == 2:
+        log.log("AVISO: versão %s não existe no manifesto oficial; "
+                "o hook roda mesmo assim (pode não precisar de inputs)" % version)
+    elif fetch_rc != 0:
+        log.log("AVISO: full-fetch falhou (rc %d); o hook roda mesmo assim" % fetch_rc)
     env = dict(os.environ)
     env.update({
         "VERSION": version,
@@ -259,23 +366,41 @@ def build_override(version, clone, cache_dir, workdir, stage, patches_dir,
         "CACHE_DIR": os.path.abspath(cache_dir),
         "DIST_DIR": dist,
         "LOG_FILE": os.path.abspath(log.path),
-        "MANIFEST_URL": MOJANG_MANIFEST,
+        "MANIFEST_URL": manifest_url,
+        "INPUTS_DIR": os.path.abspath(inputs_dir),
+        "SRC_DIR": os.path.abspath(src_dir),
     })
     log.log("rodando hook overrides/%s/build.sh" % version)
+    # O resultado do fetch de inputs é sempre reportado no status (sucesso ou
+    # não), para o site mostrar a honestidade dos metadados.
+    fetch_note = {"fetch_rc": fetch_rc,
+                  "inputs_meta": fetch_meta or {}}
     try:
         proc = run_logged(["bash", script], log, env=env, timeout=COMPILE_TIMEOUT_S)
         rc = proc.returncode
     except subprocess.TimeoutExpired:
-        return False, "hook excedeu o timeout de %d min" % (COMPILE_TIMEOUT_S // 60)
+        return False, ("hook excedeu o timeout de %d min" % (COMPILE_TIMEOUT_S // 60)), fetch_note
     if rc != 0:
-        return False, "overrides/%s/build.sh saiu com código %d" % (version, rc)
+        return False, "overrides/%s/build.sh saiu com código %d" % (version, rc), fetch_note
     if not os.path.isfile(os.path.join(dist, "index.html")):
-        return False, "hook terminou mas $DIST_DIR/index.html não existe"
+        return False, "hook terminou mas $DIST_DIR/index.html não existe", fetch_note
     site_dir = os.path.join(stage, "site")
     if os.path.isdir(site_dir):
         shutil.rmtree(site_dir)
     shutil.copytree(dist, site_dir)
-    return True, "hook override produziu site/"
+    # Se o hook registrou o resultado dos patches (convenção:
+    # $WORKDIR/patches-status.json, saída de tools/apply_patches.py), mescla.
+    patch_status_path = os.path.join(workdir, "patches-status.json")
+    if os.path.isfile(patch_status_path):
+        try:
+            with open(patch_status_path, encoding="utf-8") as fh:
+                hook_patches = json.load(fh)
+            fetch_note["apply"] = hook_patches.get("patches", {})
+            log.log("patches-status.json do hook mesclado (%d temas)"
+                    % len(fetch_note["apply"]))
+        except (OSError, ValueError) as exc:
+            log.log("AVISO: patches-status.json ilegível: %s" % exc)
+    return True, "hook override produziu site/", fetch_note
 
 
 # ---------------------------------------------------------------------------
@@ -457,13 +582,26 @@ def main():
                                "inclusos na árvore (fonte da verdade)"),
                 }
             else:  # override
-                ok, detail = build_override(version, clone, cache_dir, workdir,
-                                            args.stage, args.patches, overrides_dir,
-                                            resolved, log, args.no_smoke)
-                status["patches"] = {
-                    "status": "hook",
-                    "reason": "aplicação definida por overrides/%s/build.sh" % version,
-                }
+                ok, detail, hook_info = build_override(
+                    version, clone, cache_dir, workdir,
+                    args.stage, args.patches, overrides_dir,
+                    resolved, log, args.no_smoke,
+                    manifest_url=args.manifest_url)
+                status["sources"]["inputs_meta"] = hook_info.get("inputs_meta", {})
+                status["sources"]["fetch_rc"] = hook_info.get("fetch_rc")
+                if hook_info.get("apply"):
+                    status["patches"] = {
+                        "status": "hook",
+                        "reason": ("aplicação definida por overrides/%s/build.sh; "
+                                   "resultado por tema mesclado de "
+                                   "patches-status.json" % version),
+                        "themes": hook_info["apply"],
+                    }
+                else:
+                    status["patches"] = {
+                        "status": "hook",
+                        "reason": "aplicação definida por overrides/%s/build.sh" % version,
+                    }
             if ok:
                 status["build"] = "ok"
                 status["kind"] = "site"
@@ -488,17 +626,14 @@ def main():
         log.log(traceback.format_exc())
 
     status["updated_at"] = now()
-    os.makedirs(os.path.dirname(os.path.abspath(status_path)), exist_ok=True)
-    with open(status_path, "w", encoding="utf-8") as fh:
-        json.dump(status, fh, indent=2, ensure_ascii=False)
-        fh.write("\n")
-    # kind final derives of build
+    # kind sempre derivado de build (fonte única da verdade)
     if status["build"] == "ok":
         status["kind"] = "site"
     elif status["build"] == "fail":
         status["kind"] = "fail"
     else:
         status["kind"] = "skip"
+    os.makedirs(os.path.dirname(os.path.abspath(status_path)), exist_ok=True)
     with open(status_path, "w", encoding="utf-8") as fh:
         json.dump(status, fh, indent=2, ensure_ascii=False)
         fh.write("\n")

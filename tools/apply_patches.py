@@ -2,11 +2,14 @@
 """Aplica os patches temáticos do Kuack sobre a árvore de uma versão (Fase 1).
 
 Estratégia por patch (na ordem, registrando cada tentativa):
-  1. `git apply --3way`       (limpo, com blobs quando disponíveis)
-  2. `git apply --recount`    (fuzz de contexto/linhas)
-  3. `patch -p1 --fuzz=3`     (fuzz clássico)
+  1. `git apply --check` + `git apply`  (limpo, fora de repositórios)
+  2. `git apply --3way`                 (com blobs quando em repositório)
+  3. `git apply --recount`              (fuzz de contexto/linhas)
+  4. `patch -p1 --fuzz=3`               (fuzz clássico, sondado com --dry-run
+                                         para nunca sujar o src em falha)
 Se o patch inteiro não aplicar, tenta arquivo a arquivo (mesma cadeia) e
 registra o resultado POR ARQUIVO: aplicado / adaptado (fuzz) / pulado (motivo).
+`git apply` é atômico; `patch` só roda quando o `--dry-run` passa.
 
 Overrides: depois dos patches base, `overrides/<versao>/*.patch` são aplicados
 em ordem (nunca reescrevem o patch base; só adaptam).
@@ -29,12 +32,23 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
+THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering",
+          "minimap", "distanthorizons", "adicoes"]
 
 
 def run(cmd, cwd=None, input_bytes=None):
+    """Roda cmd capturando saída como bytes (decodificação explícita)."""
     return subprocess.run(cmd, cwd=cwd, input=input_bytes,
-                          capture_output=True, text=(input_bytes is None))
+                          capture_output=True, text=False)
+
+
+def _text(data):
+    """Decodifica bytes (ou None) para str, sem falhar."""
+    if data is None:
+        return ""
+    if isinstance(data, bytes):
+        return data.decode("utf-8", "replace")
+    return data
 
 
 def split_diff(diff_text):
@@ -57,26 +71,46 @@ def split_diff(diff_text):
 
 
 def _apply_once(src, patch_text):
-    """Tenta a cadeia numérica; retorna (status, detail) ou (None, detail)."""
+    """Tenta a cadeia numérica; retorna (status, detail) ou (None, detail).
+
+    Nunca deixa o src alterado quando o patch NÃO aplica por completo:
+    `patch` não é atômico, então o passo com fuzz clássico é sondado com
+    `--dry-run` antes de tocar no disco. `git apply` é atômico (all-or-nothing).
+    """
     data = patch_text.encode("utf-8") if isinstance(patch_text, str) else patch_text
+    proc = run(["git", "apply", "--check", "--whitespace=nowarn", "-"], cwd=src,
+               input_bytes=data)
+    if proc.returncode == 0:
+        proc = run(["git", "apply", "--whitespace=nowarn", "-"], cwd=src,
+                   input_bytes=data)
+        if proc.returncode == 0:
+            return "applied", "git apply"
+        # --check passou mas o apply falhou (corrida rara): cai na cadeia
+        detail_check = _text(proc.stderr).strip().splitlines()
+    else:
+        detail_check = _text(proc.stderr).strip().splitlines()
     proc = run(["git", "apply", "--3way", "--whitespace=nowarn", "-"], cwd=src,
                input_bytes=data)
     if proc.returncode == 0:
         return "applied", "git apply --3way"
-    detail_3way = (proc.stderr or "").strip().splitlines()
+    detail_3way = _text(proc.stderr).strip().splitlines()
     proc = run(["git", "apply", "--recount", "--whitespace=nowarn", "-"], cwd=src,
                input_bytes=data)
     if proc.returncode == 0:
         return "adapted", "git apply --recount (fuzz de contexto)"
-    detail_recount = (proc.stderr or "").strip().splitlines()
-    proc = subprocess.run(["patch", "-p1", "--fuzz=3", "--silent"], cwd=src,
-                          input=data, capture_output=True)
-    if proc.returncode == 0:
-        return "adapted", "patch --fuzz=3"
-    detail = (proc.stderr or proc.stdout or b"").decode("utf-8", "replace")
+    detail_recount = _text(proc.stderr).strip().splitlines()
+    probe = subprocess.run(["patch", "-p1", "--fuzz=3", "--dry-run", "--silent"],
+                           cwd=src, input=data, capture_output=True)
+    if probe.returncode == 0:
+        proc = subprocess.run(["patch", "-p1", "--fuzz=3", "--silent"],
+                              cwd=src, input=data, capture_output=True)
+        if proc.returncode == 0:
+            return "adapted", "patch --fuzz=3"
+    detail = _text(probe.stderr or probe.stdout)
     lines = [l for l in detail.strip().splitlines() if l.strip()]
-    return None, (lines[-1] if lines else "não aplicou") or "; ".join(
-        d for d in (detail_3way[-1:] + detail_recount[-1:]))
+    fallback = "; ".join(
+        d for d in (detail_check[-1:] + detail_3way[-1:] + detail_recount[-1:]) if d)
+    return None, (lines[-1] if lines else "") or fallback or "não aplicou"
 
 
 def apply_patch(src, patch_path):
@@ -103,11 +137,16 @@ def apply_patch(src, patch_path):
             adapt_count += 1
     total = len(files)
     if ok_count + adapt_count == 0:
-        return "skipped", detail, files
+        return "skipped", \
+            "nenhum dos %d arquivos aplicou (%s)" % (total, detail), files
     if ok_count == total:
         return "applied", "%d/%d arquivos (por arquivo)" % (ok_count, total), files
-    return ("adapted" if adapt_count and ok_count + adapt_count < total
-            else "partial"), \
+    if ok_count + adapt_count == total:
+        # todos os arquivos aplicaram (alguns via fuzz)
+        return "adapted", \
+            ("%d/%d arquivos aplicados, %d adaptados via fuzz"
+             % (ok_count, total, adapt_count)), files
+    return "partial", \
         ("%d/%d arquivos aplicados, %d adaptados via fuzz"
          % (ok_count, total, adapt_count)), files
 

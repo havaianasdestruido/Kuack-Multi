@@ -65,8 +65,12 @@ PATCHES.md           catálogo gerado dos patches (o que faz, classes, portabili
   ~1 GB). Smoke test com Playwright/Chromium headless (WebGL via SwiftShader).
 - **`overrides/<versao>/build.sh`:** hook para ports futuros (decompilação
   MCP/Yarn/Mojmap + camada de navegador da versão). O orquestrador prepara
-  checkout do Kuack-1.8, patches e cache; o hook escreve a build em
-  `$DIST_DIR`. Contrato completo em `overrides/README.md`.
+  checkout do Kuack-1.8, o fetch completo dos inputs da versão (client/server
+  jar, índice de assets, mappings — em `$INPUTS_DIR`), patches e cache; o
+  hook escreve a build em `$DIST_DIR`. Se o hook gravar o resultado dos
+  patches em `$WORKDIR/patches-status.json` (saída de
+  `tools/apply_patches.py`), o orquestrador mescla o resultado por tema em
+  `status/<versao>.json`. Contrato completo em `overrides/README.md`.
 - **Demais versões (`unsupported`):** não há camada de navegador portada
   (base oficial EaglercraftX só existe para 1.8.8; o 1.5.2 clássico é GWT,
   outra linha de código). O job registra os metadados oficiais da versão
@@ -148,10 +152,17 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
 ## Fases
 
 - **Fase 0 (feita):** extrair os patches do Kuack-1.8 (`PATCHES.md`).
-- **Fase 1 (mecânica feita):** orquestração por versão (`build_version.py`),
+- **Fase 1 (feita):** orquestração por versão (`build_version.py`),
   build real do 1.8.8, hook de override e status honesto (`unsupported` +
-  motivo) para as demais. Ports concretos por versão acontecem via
-  `overrides/<versao>/` (prioridade: 1.8.x -> 1.5.2 -> 1.12.2 -> resto).
+  motivo) para as demais. O caminho 1.8.8 espelha o `build.yml` do Kuack-1.8
+  (inputs pinados por hash, `CompileLatestClientHeadless`, `-Xmx3g -Xss8m`,
+  `optimizationLevel` ADVANCED; cache revalidado por hash a cada run); o hook
+  de override recebe os inputs completos da versão e mescla o resultado dos
+  patches no `status.json`; `apply_patches.py` nunca suja a árvore em falha
+  (sondagem `--dry-run`) e reporta aplicado/adaptado/pulado por arquivo. A
+  extração dos patches cobre 100% dos arquivos alterados no HEAD do Kuack-1.8
+  (9 temas, zero arquivos sem curadoria). Ports concretos por versão acontecem
+  via `overrides/<versao>/` (prioridade: 1.8.x -> 1.5.2 -> 1.12.2 -> resto).
 - **Fase 2 (implementada):** gatilho por dispatch + fallback cron; o
   `last_sha.txt` é commitado pelo CI a cada processamento.
 - **Fase 3 (implementada):** matriz com um job por versão, isolados
