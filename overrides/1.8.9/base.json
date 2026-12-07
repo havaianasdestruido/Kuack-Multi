@@ -1,0 +1,14 @@
+{
+  "_doc": [
+    "A 1.8.9 NÃO tem frame público verificado na linha 1.8.x: o EaglercraftX",
+    "oficial existe só para 1.8.8 e a árvore do 3kh0 é 1.8.8 (a 1.8.9 corrigiu",
+    "bugs de mapeamento/servidor, não a camada de plataforma).",
+    "",
+    "Quando houver um frame 1.8.9 verificado (repo+commit), adicione-o em",
+    "meta/frames.json e troque `kind` abaixo para `frame` com o nome do frame.",
+    "Enquanto isso, a versão fica honestamente `unsupported` (âmbar), nunca",
+    "verde com a build da 1.8.8 renomeada."
+  ],
+  "kind": "unsupported",
+  "reason": "sem frame EaglercraftX oficial para 1.8.9; a plataforma de navegador oficial existe só para 1.8.8"
+}

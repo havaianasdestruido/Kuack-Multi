@@ -1,19 +1,22 @@
 name: Build Kuack-multi
 
-# Build em matriz (Fase 1/3 do Kuack-multi): um job por versão, totalmente
-# independente (strategy.matrix, fail-fast: false). Fluxo:
+# Build em matriz (Fases 1/3 do Kuack-multi): UM job por versão, isolado
+# (strategy.matrix + fail-fast: false). Fluxo:
 #
-#   list     -> lê meta/versions.json (lista de versões do matrix)
+#   list     -> lê meta/versions.json (lista do matrix)
 #   patches  -> extrai os patches do Kuack-1.8 UMA vez (artifact `patches-<sha>`)
 #   build    -> por versão: tools/build_version.py decide o caminho
 #               (1.8.8 = build real TeaVM; overrides/<v>/build.sh = hook;
-#               demais = "unsupported" com motivo + metadados oficiais)
+#               overrides/<v>/base.json/meta/frames.json = frame; senão
+#               "unsupported" com motivo + metadados oficiais)
 #               e publica artifact site-<v> | fail-<v> | skip-<v>
 #   deploy   -> (needs: build, if: always()) monta site/ no GitHub Pages e
 #               commita os catálogos (PATCHES.md, manifest, status/, last_sha)
 #
-# Isolamento: se uma versão falhar, as demais continuam e publicam
-# normalmente (nenhum job usa needs de outro job de versão).
+# PERFORMISSÕES: este workflow é chamado por workflow_call (sync.yml). O
+# chamador PRECISA conceder os mesmos `pages: write` + `id-token: write` que
+# estão aqui, senão o run inteiro morre em "startup_failure" antes de
+# qualquer job. O linter (tools/lint_workflows.py) cobre isso no CI.
 on:
   workflow_call:
     inputs:
@@ -25,6 +28,11 @@ on:
         description: "Versões separadas por vírgula (vazio = todas)"
         required: false
         type: string
+      smoke:
+        description: "Rodar smoke test Playwright nas builds que passarem"
+        required: false
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       kuack_sha:
@@ -35,15 +43,24 @@ on:
         description: "Versões separadas por vírgula (vazio = todas)"
         required: false
         type: string
+      smoke:
+        description: "Rodar smoke test Playwright"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  # deploy commita PATCHES.md/manifest/status/last_sha de volta no main
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: kuack-multi-build
   cancel-in-progress: false
+
+env:
+  KUACK_URL: https://github.com/havaianasdestruido/Kuack-1.8.git
 
 jobs:
   list:
@@ -52,10 +69,19 @@ jobs:
     timeout-minutes: 5
     outputs:
       versions: ${{ steps.list.outputs.versions }}
+      count: ${{ steps.list.outputs.count }}
     steps:
       - name: Checkout Kuack-multi
         uses: actions/checkout@v7
-      - name: Ler meta/versions.json
+      - name: Validar curadoria + descobrir releases novas
+        env:
+          WANTED: ${{ inputs.versions }}
+        run: |
+          set -euo pipefail
+          python3 tools/versions.py --validate --discover \
+            --json "$RUNNER_TEMP/versions.json" \
+            --summary "$GITHUB_STEP_SUMMARY"
+      - name: Aplicar filtro de versões (workflow_dispatch)
         id: list
         env:
           WANTED: ${{ inputs.versions }}
@@ -63,26 +89,26 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import json, os
-          with open("meta/versions.json", encoding="utf-8") as fh:
-              data = json.load(fh)
-          versions = list(data.keys())
+          with open(os.path.join(os.environ["RUNNER_TEMP"],
+                                 "versions.json"), encoding="utf-8") as fh:
+              versions = json.load(fh)
           wanted = os.environ.get("WANTED", "").strip()
           if wanted:
               keep = [v.strip() for v in wanted.split(",") if v.strip()]
               missing = [v for v in keep if v not in versions]
               if missing:
-                  raise SystemExit("versões fora de meta/versions.json: %s"
-                                   % ", ".join(missing))
-              versions = keep
+                  raise SystemExit("versões fora da lista: %s" % ", ".join(missing))
+              versions = [v for v in versions if v in keep]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write("versions=%s\n" % json.dumps(versions))
+              out.write("count=%d\n" % len(versions))
           print("versões (%d): %s" % (len(versions), " ".join(versions)))
           PY
 
   patches:
     name: Extrair patches do Kuack-1.8
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     outputs:
       kuack_sha: ${{ steps.sha.outputs.sha }}
     steps:
@@ -94,41 +120,50 @@ jobs:
           WANTED: ${{ inputs.kuack_sha }}
         run: |
           set -euo pipefail
-          if [ -n "$WANTED" ]; then
+          if [ -n "${WANTED:-}" ]; then
             SHA="$WANTED"
           else
-            SHA=$(git ls-remote https://github.com/havaianasdestruido/Kuack-1.8.git refs/heads/main | cut -f1)
+            SHA=$(git ls-remote "$KUACK_URL" refs/heads/main | cut -f1)
+          fi
+          if [ -z "$SHA" ]; then
+            echo "::error::não foi possível resolver o SHA do Kuack-1.8"
+            exit 1
           fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Kuack-1.8: $SHA"
       - name: Extrair patches (tools/extract_patches.py)
+        env:
+          RESOLVED_SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
           python3 tools/extract_patches.py \
-            --kuack https://github.com/havaianasdestruido/Kuack-1.8.git \
-            --rev "$SHA_FROM_ENV" \
+            --kuack "$KUACK_URL" \
+            --rev "$RESOLVED_SHA" \
             --out patches --patches-md PATCHES.md --workdir "$RUNNER_TEMP/work"
-        env:
-          SHA_FROM_ENV: ${{ steps.sha.outputs.sha }}
       - name: Staging do artifact de catálogos
         env:
           RESOLVED_SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/patchart"
-          cp -r patches "$RUNNER_TEMP/patchart/patches"
+          mkdir -p "$RUNNER_TEMP/patchart/patches"
+          cp -r patches/. "$RUNNER_TEMP/patchart/patches/"
           cp PATCHES.md "$RUNNER_TEMP/patchart/PATCHES.md"
           printf '%s\n' "$RESOLVED_SHA" > "$RUNNER_TEMP/patchart/sha.txt"
       - name: Publicar artifact de patches
         uses: actions/upload-artifact@v7
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/patchart
         with:
           name: patches-${{ steps.sha.outputs.sha }}
-          path: ${{ runner.temp }}/patchart
+          path: ${{ env.ARTIFACT_DIR }}
           retention-days: 30
 
   build:
     name: Build ${{ matrix.version }}
     needs: [list, patches]
+    # Isolamento: mesmo se a extração de patches falhar, as versões ainda
+    # reportam status (o motivo fica explícito: "patches base ausentes").
+    if: always() && needs.list.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 100
     continue-on-error: true
@@ -163,20 +198,21 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: patches-${{ needs.patches.outputs.kuack_sha }}
-          path: patches
+          path: ${{ runner.temp }}/patchart
 
       - name: Verificar se precisa de ambiente pesado (ffmpeg + Playwright)
         id: heavy
         run: |
           set -euo pipefail
           NEEDS=false
-          if [ "$VERSION" = "1.8.8" ] || [ -f "overrides/$VERSION/build.sh" ]; then
+          if [ "$VERSION" = "1.8.8" ] || [ -f "overrides/$VERSION/build.sh" ] \
+             || [ -f "overrides/$VERSION/base.json" ]; then
             NEEDS=true
           fi
           echo "needs=$NEEDS" >> "$GITHUB_OUTPUT"
 
       - name: Instalar ffmpeg + Playwright (só builds pesados)
-        if: steps.heavy.outputs.needs == 'true'
+        if: steps.heavy.outputs.needs == 'true' && inputs.smoke
         run: |
           set -euo pipefail
           if ! command -v ffmpeg >/dev/null 2>&1; then
@@ -193,12 +229,27 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/stage"
+          SMOKE_FLAG="--no-smoke"
+          if [ "${{ inputs.smoke }}" = "true" ]; then SMOKE_FLAG=""; fi
           python3 tools/build_version.py \
             --version "$VERSION" \
             --kuack-sha "$KUACK_SHA" \
             --stage "$RUNNER_TEMP/stage" \
-            --patches patches \
-            --status "$RUNNER_TEMP/stage/status.json"
+            --patches "$RUNNER_TEMP/patchart/patches" \
+            --overrides "overrides/$VERSION" \
+            --frames meta/frames.json \
+            --status "$RUNNER_TEMP/stage/status.json" \
+            ${SMOKE_FLAG}
+
+      - name: Validar o smoke test
+        run: |
+          set -euo pipefail
+          STATUS_FILE="$RUNNER_TEMP/stage/status.json"
+          if [ -s "$STATUS_FILE" ]; then
+            python3 tools/smoke_gate.py --status "$STATUS_FILE"
+          else
+            echo "sem status.json: o build nem chegou a ser avaliado"
+          fi
 
       - name: Determinar kind do artifact
         id: result
@@ -212,28 +263,48 @@ jobs:
           fi
           echo "kind=$KIND" >> "$GITHUB_OUTPUT"
 
+      - name: Resumo da versão no run
+        if: always()
+        run: |
+          set -euo pipefail
+          STATUS_FILE="$RUNNER_TEMP/stage/status.json"
+          if [ -s "$STATUS_FILE" ]; then
+            python3 - "$STATUS_FILE" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("### Minecraft %s" % s.get("version"))
+          print("")
+          print("| campo | valor |")
+          print("|---|---|")
+          for key in ("build", "kind", "build_path", "smoke", "reason"):
+              value = str(s.get(key, "")).replace("|", "\\|")
+              print("| `%s` | %s |" % (key, value[:400]))
+          PY
+          fi
+
       - name: Publicar artifact (site | fail | skip - <versao>)
         if: always()
         uses: actions/upload-artifact@v7
+        env:
+          STAGE_DIR: ${{ runner.temp }}/stage
         with:
           name: ${{ steps.result.outputs.kind }}-${{ matrix.version }}
-          path: ${{ runner.temp }}/stage
+          path: ${{ env.STAGE_DIR }}
           if-no-files-found: warn
           retention-days: 30
 
   deploy:
     name: Publicar no GitHub Pages
-    needs: [build, patches]
-    if: always()
+    needs: [patches, build]
+    # O environment `github-pages` tem branch policy `main`: em qualquer
+    # outro ref o job nem começa (startup failure, sem steps nem logs) se
+    # declarar o environment. Por isso o environment é aplicado só no
+    # deploy real (step-level); o job em si roda em qualquer branch e o
+    # deploy da PR/teste é pulado com aviso.
+    if: always() && needs.build.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: write
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    # O commit dos catálogos usa contents: write (nível do workflow).
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -241,20 +312,43 @@ jobs:
       - name: Checkout Kuack-multi
         uses: actions/checkout@v7
 
-      - name: Baixar artifacts de build
+      # pattern com chaves (`{site,fail,skip}-*`) NÃO casa com o
+      # download-artifact: o deploy montava um site vazio em run silencioso.
+      # Baixa tudo (poucos artifacts) e o assemble filtra por prefixo.
+      - name: Baixar artifacts do run
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
           path: ${{ runner.temp }}/artifacts
-          pattern: "{site,fail,skip}-*"
           merge-multiple: false
 
-      - name: Baixar artifact de patches (catálogos)
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          name: patches-${{ needs.patches.outputs.kuack_sha }}
-          path: ${{ runner.temp }}/patchart
+      - name: Conferir artifacts baixados
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/artifacts"
+          echo "artifacts baixados:"
+          find "$ROOT" -maxdepth 2 -mindepth 1 -type d 2>/dev/null \
+            | sed "s|$ROOT/||" | sort | sed 's/^/  /'
+          n=$(find "$ROOT" -maxdepth 2 -mindepth 1 -type d 2>/dev/null \
+              | grep -cE '/(site|fail|skip)-[^/]+$' || true)
+          echo "artifacts de versão: $n"
+          {
+            echo "### Artifacts do deploy"
+            echo ""
+            echo '```'
+            find "$ROOT" -maxdepth 2 -mindepth 1 -type d 2>/dev/null \
+              | sed "s|$ROOT/||" | sort
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -eq 0 ]; then
+            # cada perna da matriz sempre publica um artifact (site, fail ou
+            # skip) — inclusive versões unsupported. Zero artifacts com a
+            # matriz executada é bug de pipeline, não "nada para publicar".
+            echo "::error::nenhum artifact site|fail|skip-<versao> encontrado (build=$BUILD_RESULT)"
+            exit 1
+          fi
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
 
       - name: Montar site/ e status/
         run: |
@@ -265,17 +359,44 @@ jobs:
             --status-dir status \
             --versions meta/versions.json
 
+      - name: Conferir o site montado
+        run: |
+          set -euo pipefail
+          test -f site/index.html || { echo "::error::site/index.html não gerado"; exit 1; }
+          verdes=$(find site -mindepth 1 -maxdepth 1 -type d ! -name logs \
+                    -exec test -f '{}/index.html' \; -print | wc -l)
+          logs=$(find site/logs -name '*.log' | wc -l)
+          echo "site/index.html ok | builds publicadas: $verdes | logs: $logs | $(du -sh site | cut -f1)"
+          {
+            echo "### Site montado"
+            echo ""
+            echo "- builds publicadas: **$verdes**"
+            echo "- logs: **$logs**"
+            echo "- tamanho: $(du -sh site | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Só em main: o commit dos catálogos é o "estado oficial" do repo
+      # (Fase 2 — last_sha commitado). Em branch de PR/teste commitar só
+      # criaria ruído e conflitaria com quem está trabalhando nela.
       - name: Commitar catálogos gerados (PATCHES.md, manifest, status/, last_sha)
+        if: github.ref == 'refs/heads/main'
         env:
           KUACK_SHA: ${{ needs.patches.outputs.kuack_sha }}
         run: |
           set -euo pipefail
-          if [ -f "$RUNNER_TEMP/patchart/sha.txt" ]; then
-            cp "$RUNNER_TEMP/patchart/PATCHES.md" PATCHES.md
-            mkdir -p patches/assets
-            cp "$RUNNER_TEMP/patchart/patches/assets/manifest.json" \
-               patches/assets/manifest.json
-            cat "$RUNNER_TEMP/patchart/sha.txt" > meta/last_sha.txt
+          PATCHART=$(find "$RUNNER_TEMP/artifacts" -maxdepth 2 -type d \
+                       -name "patches-*" | head -1 || true)
+          if [ -n "$PATCHART" ] && [ -f "$PATCHART/sha.txt" ] \
+             && [ -f "$PATCHART/PATCHES.md" ]; then
+            cp "$PATCHART/PATCHES.md" PATCHES.md
+            if [ -f "$PATCHART/patches/assets/manifest.json" ]; then
+              mkdir -p patches/assets
+              cp "$PATCHART/patches/assets/manifest.json" \
+                 patches/assets/manifest.json
+            fi
+            cat "$PATCHART/sha.txt" > meta/last_sha.txt
+          else
+            echo "::warning::artifact de patches não encontrado; catálogos não atualizados neste run"
           fi
           git config user.name "kuack-multi-bot"
           git config user.email "kuack-multi-bot@users.noreply.github.com"
@@ -284,14 +405,39 @@ jobs:
             echo "catálogos sem mudanças; nada para commitar"
           else
             git commit -m "ci: catálogos e status da build ${KUACK_SHA:0:7} [skip ci]"
-            git push || echo "::warning::push dos catálogos falhou (branch protegida?)"
+            git push
           fi
 
+      - name: Catálogos não commitados (branch de PR)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::notice::catálogos (PATCHES.md, manifest, status/, last_sha) só são commitados em main; neste ref ficam só no artifact."
+          {
+            echo "### Catálogos"
+            echo ""
+            echo "Commit de \`PATCHES.md\`, \`patches/assets/manifest.json\`, \`status/\` e"
+            echo "\`meta/last_sha.txt\` só ocorre em \`refs/heads/main\`; neste ref os"
+            echo "arquivos gerados ficam no artifact \`patches-*\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload do site para o Pages
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       - name: Publicar no GitHub Pages
         id: deployment
+        if: github.ref == 'refs/heads/main'
         uses: actions/deploy-pages@v5
+
+      - name: Avisar que o deploy só roda em main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::notice::ref $GITHUB_REF não é main: deploy no Pages pulado (o environment github-pages só permite main). O site/ montado está nos artifacts; o Pages atualiza no merge em main."
+          {
+            echo "### Pages"
+            echo ""
+            echo "Deploy pulado: ref \`$GITHUB_REF\` não é \`refs/heads/main\` (branch policy do environment \`github-pages\`)."
+            echo "O site montado está nos artifacts deste run; o Pages atualiza no merge em main."
+          } >> "$GITHUB_STEP_SUMMARY"

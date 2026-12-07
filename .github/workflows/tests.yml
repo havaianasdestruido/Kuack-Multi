@@ -1,0 +1,87 @@
+name: Testes do pipeline
+
+# Gate obrigatório de PR: unitários + integração local do pipeline (sem rede,
+# sem Java) e lint dos workflows. Existe porque um bug de permissão em
+# workflow_call deixou o cron meses em startup_failure sem nenhum teste
+# acusar (ver tools/lint_workflows.py).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unitários + integração
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Kuack-multi
+        uses: actions/checkout@v7
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar PyYAML (linter de workflow)
+        run: |
+          set -eu
+          python3 -m pip install --upgrade pyyaml
+          # o linter sem parser não valida nada e antes "passava" verde;
+          # agora ele erra, mas falhar aqui dá a mensagem certa na hora.
+          python3 -c "import yaml; print('PyYAML', yaml.__version__)"
+      - name: Compilar tools/ e tests/
+        run: python3 -m compileall -q tools tests
+      - name: Lint dos workflows
+        run: python3 tools/lint_workflows.py --strict
+      # O log cru deste job vem truncado no GitHub; as anotações
+      # (::error::) continuam legíveis no run e na aba Checks. `bash -e`
+      # aborta no primeiro comando que falha, então o status é capturado
+      # com `set +e` — antes o passo morria na pipeline e nenhuma anotação
+      # era emitida.
+      - name: Unitários + integração local
+        run: |
+          LOG="$RUNNER_TEMP/tests.log"
+          set +e
+          python3 -m unittest discover -s tests -v > "$LOG" 2>&1
+          status=$?
+          set -e
+          cat "$LOG"
+          if [ "$status" -ne 0 ]; then
+            echo "---- $status: falhas ----"
+            while IFS= read -r line; do
+              echo "::error::teste falhou: $line"
+            done < <(grep -E "^(FAIL|ERROR):" "$LOG" | sort -u || true)
+            echo "---- últimas 60 linhas ----"
+            tail -60 "$LOG"
+          fi
+          exit "$status"
+      - name: Smoke do gerador do índice (site vazio)
+        run: |
+          set -euo pipefail
+          TMP="$RUNNER_TEMP/site-preview"
+          mkdir -p "$TMP"
+          python3 tools/gen_index.py --versions meta/versions.json \
+            --status-dir status --out "$TMP/index.html" \
+            --last-sha meta/last_sha.txt
+          test -s "$TMP/index.html"
+          python3 - "$TMP/index.html" <<'PY'
+          import sys
+          page = open(sys.argv[1], encoding="utf-8").read()
+          for needle in ("Principal", "Secundárias", "Não testadas", "Kuack"):
+              assert needle in page, needle
+          print("índice OK: %d bytes" % len(page))
+          PY
+      - name: Dry-run da receita de build (sem compilar)
+        run: |
+          set -euo pipefail
+          python3 tools/build_version.py --version 1.7.10 --kuack-sha test \
+            --stage "$RUNNER_TEMP/dry/1.7.10" --cache "$RUNNER_TEMP/cache" \
+            --workdir "$RUNNER_TEMP/work" --overrides overrides/1.7.10 \
+            --dry-run || true
+          test -s "$RUNNER_TEMP/dry/1.7.10/status.json"

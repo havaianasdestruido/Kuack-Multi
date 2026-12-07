@@ -1,0 +1,33 @@
+{
+  "_doc": [
+    "Frames de navegador oficiais (EaglercraftX) por linha de versão.",
+    "Um frame é o conjunto de código de plataforma (TeaVM + shim LWJGL +",
+    "classes de plataforma do Eaglercraft) que dá ao net/minecraft uma tela",
+    "no navegador. O Kuack-multi SEMPRE fixa repo+commit: nada é 'HEAD'.",
+    "",
+    "Regra de curadoria: `frames` só contém commit verificado e pinado aqui.",
+    "Uma versão usa o caminho `eaglercraftx-frame` se (a) estiver em",
+    "`frames`, (b) `defaults.groups` casar com o prefixo da versão, ou (c)",
+    "`overrides/<versao>/base.json` apontar para um nome deste arquivo.",
+    "Fora disso, a versão fica `unsupported` com o motivo (nunca é fingida",
+    "como verde).",
+    "",
+    "Estado atual (2026-12): o único frame público de linha 1.8 que o",
+    "Kuack-1.8 usa e que este repositório consegue verificar é o da 1.8.8",
+    "(3kh0/eaglercraft-1.8, pin abaixo). A 1.8.9 não tem frame público",
+    "equivalente (o 1.8.9 oficial foi corrigido em mapeamentos, não em",
+    "plataforma; a árvore do 3kh0 é 1.8.8). Para habilitar outra versão:",
+    "adicione o frame verificado aqui e o import do fonte (MCP) da versão",
+    "como override. Não existe default para 1.13+ (sem frame EaglercraftX)."
+  ],
+  "defaults": {},
+  "frames": {
+    "eaglercraftx-1.8.8": {
+      "repo": "https://github.com/3kh0/eaglercraft-1.8.git",
+      "repo_id": "eaglercraft-1.8",
+      "commit": "4cb71c5033b9e42245963464976aaa9a799703b4",
+      "mc_versions": ["1.8.8"],
+      "notes": "frame oficial já usado pelo build.yml do Kuack-1.8 (mesmo pin da baseline de extração)"
+    }
+  }
+}

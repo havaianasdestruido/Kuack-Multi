@@ -1,0 +1,13 @@
+{
+  "_doc": [
+    "A 1.8 não tem frame EaglercraftX oficial: o público é 1.8.8 (mesma",
+    "plataforma, fonte do jogo diferente). Construir a 1.8 'renomeando' a",
+    "build da 1.8.8 seria mentira — ficaria verde mostrando a 1.8.8.",
+    "",
+    "Para habilitar: adicione um frame 1.8 verificado em meta/frames.json",
+    "(repo+commit) com o import do fonte 1.8 (MCP 22) e troque `kind` para",
+    "`frame`. Até lá o cartão é âmbar com motivo."
+  ],
+  "kind": "unsupported",
+  "reason": "sem frame EaglercraftX oficial para 1.8 separado do 1.8.8; a build da 1.8.8 não é reetiquetada como 1.8"
+}

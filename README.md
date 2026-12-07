@@ -1,9 +1,9 @@
 # Kuack-multi
 
 Catálogo de builds do [Kuack-1.8](https://github.com/havaianasdestruido/Kuack-1.8)
-para várias versões do Minecraft (1.4.2 a 1.18.2 — **65 releases oficiais**,
-conferidas contra o manifesto da Mojang), publicado no GitHub Pages como um
-Kanban no estilo de uma tela do jogo.
+para várias versões do Minecraft (1.4.2 a 1.18.2 — **66 releases oficiais**,
+conferidas contra o manifesto da Mojang e descobertas a cada build), publicado
+no GitHub Pages como um Kanban no estilo de uma tela do jogo.
 
 **Este repositório não contém código do Kuack-1.8 nem do Minecraft.** Ele faz
 checkout do Kuack-1.8 em tempo de build, extrai as alterações do usuário como
@@ -20,17 +20,24 @@ push no Kuack-1.8
   -> (gatilho) repository_dispatch / cron de 4h no Kuack-multi
   -> sync.yml: compara o SHA com meta/last_sha.txt (nada commita)
   -> build.yml:
-       list     -> versões de meta/versions.json
+       list     -> valida meta/versions.json (tools/versions.py) e descobre
+                   releases novas no manifesto (entram como "untested")
        patches  -> extract_patches.py (1x) -> artifact patches-<sha>
-       build    -> matriz, um job por versão (build_version.py):
-                    1.8.8            = build real TeaVM (receita do Kuack-1.8)
-                    overrides/<v>/   = hook do usuário (build.sh)
-                    demais           = "unsupported" + motivo + metadados
-                                       oficiais (fetch_inputs --mode meta)
+       build    -> matriz, um job por versão (build_version.py), isolado:
+                    1.8.8              = build real TeaVM (receita do Kuack-1.8)
+                    overrides/<v>/build.sh = hook do usuário
+                    overrides/<v>/base.json + meta/frames.json
+                                       = frame EaglercraftX pinado + import do
+                                         fonte MCP da versão + patches
+                    demais             = "unsupported" + motivo + metadados
+                                         oficiais (fetch_inputs --mode meta)
                   cada job publica site-<v> | fail-<v> | skip-<v>
+                  smoke test vermelho REBAIXA a build para fail-<v>
+                  (tools/smoke_test.py + tools/smoke_gate.py)
        deploy   -> (needs: build, if: always()) monta site/ com o Kanban,
                    commita PATCHES.md + manifest + status/ + last_sha.txt
                    e publica no GitHub Pages (um único job de deploy)
+  -> tests.yml: todo PR roda unitários/integração locais + lint dos workflows
 ```
 
 Se uma versão falhar, as demais continuam e publicam normalmente; o índice
@@ -40,13 +47,17 @@ mostra a falha com link para o log (`logs/<versao>.log`) e para o run.
 
 ```
 .github/workflows/   sync.yml (detecta mudança), build.yml (patches + matriz +
-                     deploy Pages), pages.yml (re-publicação manual)
+                     deploy Pages), pages.yml (re-publicação manual),
+                     tests.yml (gate de PR: unitários + lint de workflow)
 tools/               extract_patches.py, fetch_inputs.py, build_version.py,
-                     apply_patches.py, gen_index.py, smoke_test.py,
-                     assemble_site.py
-overrides/<versao>/  adaptações de versão + hook build.sh (contrato no
-                     overrides/README.md); nunca reescrevem o patch base
+                     apply_patches.py, assemble_site.py, gen_index.py,
+                     smoke_test.py, smoke_gate.py, versions.py,
+                     lint_workflows.py
+overrides/<versao>/  adaptações de versão: base.json (decisão de base),
+                     build.sh (hook) e *.patch (nunca reescrevem o patch
+                     base) — contrato no overrides/README.md
 meta/versions.json   curadoria manual: coluna de cada versão (ver abaixo)
+meta/frames.json     frames de navegador oficiais pinados (repo + commit)
 meta/last_sha.txt    último SHA do Kuack-1.8 processado (commitado pelo CI)
 status/              status/<versao>.json (gerado pelo CI; esquema no README
                      do diretório)
@@ -57,22 +68,45 @@ PATCHES.md           catálogo gerado dos patches (o que faz, classes, portabili
 
 ## Caminhos de build por versão (Fase 1)
 
+Os hashes dos inputs do 1.8.8 (mcp918.zip SHA-256; 1.8.8.jar e assets index
+SHA-1) são **pinados no próprio `tools/build_version.py`** (`INPUT_HASHES`):
+valem para arquivos vindos do cache ou de URL alternativa, não só para os
+defaults do script. Cache com hash errado é descartado e baixado de novo;
+zip corrompido e asset index sem `objects` derrubam o job com o motivo.
+
 - **1.8.8 (`eaglercraftx-teavm`):** build web real, espelhando o
-  `.github/workflows/build.yml` do Kuack-1.8: inputs pinados com hash via
-  `scripts/download-build-inputs.sh` do próprio Kuack-1.8 (mcp918.zip SHA-256,
-  1.8.8.jar e assets index SHA-1) + `CompileLatestClientHeadless` (TeaVM).
-  Só a build web vai para o Pages (sem HTML offline standalone — limite
-  ~1 GB). Smoke test com Playwright/Chromium headless (WebGL via SwiftShader).
+  `.github/workflows/build.yml` do Kuack-1.8: inputs pinados via
+  `scripts/download-build-inputs.sh` do próprio Kuack-1.8 +
+  `CompileLatestClientHeadless` (TeaVM, heap de 6 GB, `TeaVMBridge` via
+  `-D`). Só a build web vai para o Pages (sem HTML offline standalone —
+  limite ~1 GB). Smoke test com Playwright/Chromium headless (WebGL via
+  SwiftShader); se o smoke falhar, a build não publica.
 - **`overrides/<versao>/build.sh`:** hook para ports futuros (decompilação
   MCP/Yarn/Mojmap + camada de navegador da versão). O orquestrador prepara
-  checkout do Kuack-1.8, patches e cache; o hook escreve a build em
-  `$DIST_DIR`. Contrato completo em `overrides/README.md`.
+  checkout do Kuack-1.8, patches e cache; o hook recebe caminhos absolutos e
+  escreve a build em `$DIST_DIR`. Contrato completo em `overrides/README.md`.
+- **`eaglercraftx-frame` (`overrides/<versao>/base.json` + `meta/frames.json`):**
+  o caminho genérico de port. A árvore é montada por
+  `frame oficial pinado (repo+commit) + import do fonte MCP da versão +
+  patches temáticos (por arquivo) + overrides/<versao>/*.patch`, e compila
+  pela mesma receita TeaVM do 1.8.8. Só entra versão cujo frame esteja
+  **verificado e pinado** em `meta/frames.json`; hoje o único frame público
+  é o da linha 1.8.8 (`3kh0/eaglercraft-1.8@4cb71c5`). Para habilitar uma
+  versão: adicione o frame em `meta/frames.json` e um `base.json` com
+  `{"kind": "frame", "frame": "<nome>"}`.
 - **Demais versões (`unsupported`):** não há camada de navegador portada
   (base oficial EaglercraftX só existe para 1.8.8; o 1.5.2 clássico é GWT,
   outra linha de código). O job registra os metadados oficiais da versão
   (manifesto Mojang, hashes, fonte de mapeamentos: mojmap 1.14.4+, mcp_stable
-  1.4–1.12, yarn 1.13–1.14.3) e o motivo em `status/<versao>.json` — sem
-  travar as demais. Cartão âmbar no índice.
+  1.4–1.12, yarn 1.13–1.14.3) e o motivo — curado em
+  `overrides/<versao>/base.json` quando existe — em `status/<versao>.json`,
+  sem travar as demais. Cartão âmbar no índice. **Nenhuma versão é verde sem
+  build própria**: não reetiquetamos a build da 1.8.8 como outra versão.
+
+> Dry-run: `python3 tools/build_version.py --version <v> --kuack-sha <sha>
+> --stage /tmp/st --dry-run` confere a escolha de caminho, o clone pinado e
+> (baixando) os hashes dos inputs **sem compilar** — é o teste barato para
+> antes de abrir um PR que mexe no pipeline.
 
 ## Gatilho automático (Kuack-1.8 -> Kuack-multi)
 
@@ -148,18 +182,85 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
 ## Fases
 
 - **Fase 0 (feita):** extrair os patches do Kuack-1.8 (`PATCHES.md`).
-- **Fase 1 (mecânica feita):** orquestração por versão (`build_version.py`),
-  build real do 1.8.8, hook de override e status honesto (`unsupported` +
-  motivo) para as demais. Ports concretos por versão acontecem via
-  `overrides/<versao>/` (prioridade: 1.8.x -> 1.5.2 -> 1.12.2 -> resto).
-  Os contratos de seleção de caminho, publicação do override e status
-  `unsupported` têm cobertura de regressão em `python3 -m unittest discover -s tests -v`.
-- **Fase 2 (implementada):** gatilho por dispatch + fallback cron; o
-  `last_sha.txt` é commitado pelo CI a cada processamento.
-- **Fase 3 (implementada):** matriz com um job por versão, isolados
-  (`fail-fast: false`), cache por versão, smoke test Playwright, artifacts
-  `site/fail/skip-<versao>`.
-- **Fase 4 (implementada):** site estático montado pelo job `deploy`
-  (único job de deploy, `if: always()`), com logs de todas as versões.
-- **Fase 5 (implementada):** Kanban `index.html` estilo tela do jogo, gerado
-  por `tools/gen_index.py` a partir de `status/` + `meta/versions.json`.
+- **Fase 1 (concluída — pipeline):** orquestração por versão
+  (`build_version.py`) com três caminhos de build (TeaVM embutido, hook de
+  override e frame genérico), inputs com hash pinado, import MCP, aplicação
+  por arquivo com status honesto, `--dry-run` e `unsupported` com motivo em
+  vez de silêncio. Ports novos só existem com frame verificado publicado em
+  `meta/frames.json` ou hook em `overrides/<versao>/` — o pipeline não finge
+  build que não tem. Cobertura de regressão em
+  `python3 -m unittest discover -s tests -v` (inclusive o caminho de frame
+  e o gate do smoke).
+- **Fase 2 (concluída):** gatilho por dispatch + fallback cron; o
+  `last_sha.txt` é commitado pelo CI a cada processamento. O workflow de
+  dispatch para o Kuack-1.8 está pronto em `docs/kuack-dispatch.yml` (com
+  checagem do secret) e o `sync.yml` publica um summary por execução.
+- **Fase 3 (concluída):** matriz com um job por versão, isolados
+  (`fail-fast: false`), cache por versão, smoke test Playwright com política
+  explícita (`smoke_gate.py`: fail não publica), resumo por versão no run e
+  artifact `site/fail/skip-<versao>`.
+- **Fase 4 (concluída):** site estático montado pelo job `deploy` (único job
+  de deploy, `if: always()`), com logs de todas as versões, sem HTML offline
+  no Pages e re-publicação manual por `pages.yml` (descobre o último run com
+  artifacts de build, permissão `actions: read`).
+- **Fase 5 (concluída):** Kanban `index.html` estilo tela do jogo, gerado
+  por `tools/gen_index.py` a partir de `status/` + `meta/versions.json`, com
+  rodapé de links por cartão (run/log), splash animada e HTML escapado.
+
+## Verificado em CI (2026-12-07, runs reais desta branch)
+
+| run | o que provou |
+|---|---|
+| [47924208439](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47924208439) | 1.8.8 verde + 1.12.2 `unsupported` com motivo + deploy montando site/ com builds e logs (11 s) |
+| [47922997988](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47922997988) | smoke real com Playwright (tela de título) na 1.8.8 |
+| [47922273720](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47922273720) | 1.5.2/1.8.9 `skip` honestos, artifact por versão |
+| [47919761210](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47919761210) | matriz completa (1.8.8 + 1.12.2 + 1.7.10) |
+| [47915787994](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47915787994) | run em `main` que publicou o Pages atual (pato.is-a.dev/Kuack-Multi) |
+
+Três bugs de CI que só apareceram executando de verdade (todos com teste
+de regressão no `lint_workflows.py`):
+
+1. **`environment: github-pages` no job** derrubava qualquer PR/branch em
+   `startup_failure` (branch policy só permite `main`), sem steps nem log.
+2. **`environment` em `step`** não existe no schema: o GitHub recusava o
+   workflow inteiro no dispatch (`Unexpected value 'environment'`). O
+   caminho certo é `environment` no job + deploy condicionado a ref.
+3. **`pattern: "{site,fail,skip}-*"`** no `download-artifact` não casa com
+   nada (glob, não brace): o deploy montava um **site vazio** e ainda
+   commitava catálogos. Agora baixa tudo, exige >= 1 artifact de versão
+   quando a matriz rodou e confere `index.html` + builds + logs antes de
+   publicar.
+
+## O que foi corrigido de verdade (2026-12-07)
+
+- **Cron quebrado desde a Fase 1:** `sync.yml` concedia só `contents: write`
+  e chamava `build.yml` (via `workflow_call`), que pede `pages: write` +
+  `id-token: write`. O GitHub recusava o run inteiro em `startup_failure`
+  ("The workflow is requesting 'pages: write, id-token: write'...") — o
+  catálogo só voltava a ser sincronizado por build manual. Corrigido no
+  `sync.yml` e **coberto por teste** (`tools/lint_workflows.py` roda em todo
+  PR em `tests.yml`).
+- **Fase 2 com contrato errado:** `build.yml` foi mudado depois da Fase 2
+  para commitar os catálogos (`contents: write`) — o `permissions` do
+  chamador ficou desatualizado. Agora o linter valida a matriz de permissões
+  chamador -> chamado.
+- **`list` job** agora valida `meta/versions.json` e descobre releases
+  oficiais dentro da faixa que ainda não estejam no JSON (entram como
+  `untested`) em vez de construir cegamente a lista do arquivo.
+- **`1.5` faltava** na curadoria (66 releases oficiais, não 65). Adicionada
+  como `untested`; `1.8.8`/`1.5.2`/`1.12.2` mantêm as colunas curadas e
+  ganharam notas de estado real.
+- **`1.8` verde com a build da `1.8.8`** em experimentos antigos: o cartão
+  agora é âmbar com motivo (`overrides/1.8/base.json`) — a política é não
+  reetiquetar build.
+- **`--no-smoke` no CI:** nenhum path de verso da matriz chamava o smoke
+  com Playwright instalado de forma consistente; agora o smoke roda (quando
+  `inputs.smoke`), o resultado vira parte do status e um smoke vermelho
+  rebaixa a build para `fail-<versao>` antes de publicar.
+- **`apply_patches.py`:** `git apply --3way` e `patch` só alteram a árvore
+  após um dry-run bem-sucedido (nada de hunk parcial/marcador de conflito
+  sobrando) e o status por arquivo classifica `adapted` vs `partial`
+  corretamente.
+- **`assemble_site.py`:** nunca copia `offline/`, `download/` ou
+  `standalone/` para o Pages (limite ~1 GB) e valida o build antes de
+  publicar.

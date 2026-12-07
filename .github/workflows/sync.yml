@@ -10,6 +10,13 @@ name: Sync Kuack-1.8
 # Quem faz o trabalho pesado (extract + matriz + deploy) é o build.yml,
 # chamado via workflow_call. O meta/last_sha.txt é commitado pelo job deploy
 # do build.yml (último SHA *processado*), evitando loops de retry no cron.
+#
+# ATENÇÃO (regressão histórica): as permissões aqui precisam COBRIR as que o
+# build.yml pede (`contents: write`, `pages: write`, `id-token: write`).
+# Quando só `contents: write` era concedido, TODO run — inclusive o cron —
+# morria em `startup_failure` ("The workflow is requesting 'pages: write,
+# id-token: write', but is only allowed 'pages: none, id-token: none'").
+# tools/lint_workflows.py valida esse contrato no CI.
 on:
   repository_dispatch:
     types: [kuack-updated]
@@ -26,9 +33,13 @@ on:
         description: "Versões separadas por vírgula (vazio = todas)"
         required: false
         type: string
+      smoke:
+        description: "Rodar smoke test Playwright"
+        required: false
+        type: boolean
+        default: true
 
-# Permissões no mínimo necessário para o build.yml ser chamado
-# (deploy precisa de pages/id-token; commit de catálogos de contents).
+# Precisa cobrir o que o build.yml (workflow_call) pede — ver nota acima.
 permissions:
   contents: write
   pages: write
@@ -37,6 +48,9 @@ permissions:
 concurrency:
   group: kuack-multi-sync
   cancel-in-progress: false
+
+env:
+  KUACK_URL: https://github.com/havaianasdestruido/Kuack-1.8.git
 
 jobs:
   sync:
@@ -56,10 +70,14 @@ jobs:
           PAYLOAD_SHA: ${{ github.event.client_payload.sha }}
         run: |
           set -euo pipefail
-          if [ -n "$PAYLOAD_SHA" ]; then
+          if [ -n "${PAYLOAD_SHA:-}" ]; then
             SHA="$PAYLOAD_SHA"
           else
-            SHA=$(git ls-remote https://github.com/havaianasdestruido/Kuack-1.8.git refs/heads/main | cut -f1)
+            SHA=$(git ls-remote "$KUACK_URL" refs/heads/main | cut -f1)
+          fi
+          if [ -z "$SHA" ]; then
+            echo "::error::não foi possível ler o HEAD do Kuack-1.8"
+            exit 1
           fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Kuack-1.8: $SHA"
@@ -79,12 +97,25 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "sem mudança; nada a fazer"
           fi
+          {
+            echo "### Sync"
+            echo ""
+            echo "- Kuack-1.8: \`$HEAD_SHA\`"
+            echo "- último processado: \`${LAST:-nenhum}\`"
+            echo "- mudança: \`$([ "$LAST" != "$HEAD_SHA" ] && echo true || echo false)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build em matriz
     needs: sync
     if: needs.sync.outputs.changed == 'true'
     uses: ./.github/workflows/build.yml
+    # `secrets: inherit` não é necessário (nenhum secret é usado), mas o
+    # contrato de permissões é: o chamador precisa grantar o que o chamado
+    # declara (`permissions:` acima). O linter valida.
     with:
       kuack_sha: ${{ needs.sync.outputs.sha }}
       versions: ${{ inputs.versions }}
+      # repository_dispatch/cron não têm inputs: smoke ligado por padrão;
+      # no workflow_dispatch vale o escolhido (inclusive false)
+      smoke: ${{ github.event_name == 'workflow_dispatch' && inputs.smoke || github.event_name != 'workflow_dispatch' }}

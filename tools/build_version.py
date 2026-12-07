@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Orquestra o build de UMA versão do Kuack-multi (Fase 1 do Kuack-multi).
+"""Orquestra o build de UMA versão do Kuack-multi (Fases 1/3 do Kuack-multi).
 
-Caminhos de build (nesta ordem):
+Caminhos de build (nesta ordem, decididos no início e registrados no status):
   1. `overrides/<versao>/build.sh` existir  -> caminho "override" (hook do
      usuário; contrato de env vars descrito em overrides/README.md).
   2. versão 1.8.8                            -> caminho "eaglercraftx-teavm"
      (receita espelhada do .github/workflows/build.yml do Kuack-1.8:
      inputs pinados com hash via scripts/download-build-inputs.sh do próprio
      Kuack-1.8 + CompileLatestClientHeadless com TeaVM).
-  3. qualquer outra                          -> "unsupported": registra os
+  3. `overrides/<versao>/base.json` (frame x patches) -> caminho
+     "eaglercraftx-frame": árvore = frame oficial EaglercraftX (pinado) +
+     import do fonte da versão (MCP) + patches temáticos + overrides. É o
+     caminho dos vizinhos do 1.8.x (1.8, 1.8.1–1.8.7, 1.8.9) e de qualquer
+     versão para a qual exista frame oficial (ver meta/frames.json).
+  4. qualquer outra                          -> "unsupported": registra os
      metadados oficiais da versão (fetch_inputs --mode meta) e o motivo de
      não haver camada de navegador portada, sem travar as demais versões.
 
@@ -25,12 +30,17 @@ Uso:
   python3 tools/build_version.py --version 1.8.8 --kuack-sha <sha> \
       --stage <dir> [--cache <dir>] [--workdir <dir>] [--patches patches] \
       [--overrides overrides/<versao>] [--log <arquivo>] [--status <arquivo>] \
-      [--manifest-url URL] [--no-smoke]
+      [--manifest-url URL] [--frames meta/frames.json] [--no-smoke] [--dry-run]
+
+`--dry-run` não compila nada: prepara o checkout, valida os hashes dos inputs
+(baixando se preciso) e imprime as ações que seriam executadas — serve para
+conferir a receita localmente sem Java/TeaVM.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.server
 import json
 import os
@@ -41,14 +51,29 @@ import sys
 import threading
 import time
 import traceback
+import zipfile
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KUACK_URL = "https://github.com/havaianasdestruido/Kuack-1.8.git"
+UPSTREAM_URL = "https://github.com/3kh0/eaglercraft-1.8.git"
 MOJANG_MANIFEST = "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
 TEAVM_MAVEN = "https://repo1.maven.org/maven2/"
 COMPILE_TIMEOUT_S = 4500   # 75 min para o TeaVM (o job do CI dá 100 min)
 SMOKE_TIMEOUT_MS = 90000
+JAVA_HEAP_MB = 6144        # TeaVM ADVANCED precisa de ~6 GB (o default trava)
+
+# Hashes dos inputs do 1.8.8, repetidos aqui de propósito: valem para arquivos
+# vindos de cache ou de URL alternativa, não só para o default do script do
+# Kuack-1.8 (o script só valida o default dele).
+INPUT_HASHES = {
+    "mcp918.zip": ("sha256", "c936dffb3007110b24538da5f334c28ec83c6787a56cc4c63fd840cdff306eb0"),
+    "1.8.8.jar": ("sha1", "0983f08be6a4e624f5d85689d1aca869ed99c738"),
+    "1.8.json": ("sha1", "f6ad102bcaa53b1a58358f16e376d548d44933ec"),
+}
+INPUT_NAMES = ("mcp918.zip", "1.8.8.jar", "1.8.json")
+SITE_REQUIRED = ("index.html", "classes.js", "assets.epk")
+OFFLINE_DIRS = ("offline", "download", "standalone")  # nunca publicados
 
 
 def now():
@@ -62,6 +87,14 @@ def version_key(vid):
         return None
     g = [int(x) for x in m.groups() if x is not None]
     return (g[0], g[1], g[2] if len(g) > 2 else 0)
+
+
+def file_hash(path, algorithm):
+    digest = hashlib.new(algorithm)
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 class BuildLog:
@@ -106,39 +139,90 @@ def ensure_kuack(workdir, url, sha, log):
     dest = os.path.join(workdir, "kuack-1.8")
     if os.path.isdir(os.path.join(dest, ".git")):
         log.log("reutilizando clone em %s (fetch)" % dest)
-        run_logged(["git", "-C", dest, "fetch", "--quiet", "origin",
-                    "+refs/heads/*:refs/remotes/origin/*", "--tags"], log)
+        if run_logged(["git", "-C", dest, "fetch", "--quiet", "origin",
+                       "+refs/heads/*:refs/remotes/origin/*", "--tags"],
+                      log).returncode:
+            raise RuntimeError("fetch do Kuack-1.8 falhou")
     else:
         os.makedirs(workdir, exist_ok=True)
         log.log("clonando %s (blobless) em %s" % (url, dest))
-        run_logged(["git", "clone", "--filter=blob:none", "--no-checkout", url, dest],
-                   log)
-        run_logged(["git", "-C", dest, "fetch", "--quiet", "origin",
-                    "+refs/heads/*:refs/remotes/origin/*", "--tags"], log)
+        if run_logged(["git", "clone", "--filter=blob:none", "--no-checkout",
+                       url, dest], log).returncode:
+            raise RuntimeError("clone do Kuack-1.8 falhou")
+        if run_logged(["git", "-C", dest, "fetch", "--quiet", "origin",
+                       "+refs/heads/*:refs/remotes/origin/*", "--tags"],
+                      log).returncode:
+            raise RuntimeError("fetch do Kuack-1.8 falhou")
     rc, resolved = git_query(dest, "rev-parse", "--verify", sha + "^{commit}")
     if rc != 0 or not resolved:
         raise RuntimeError("SHA %s não encontrado no Kuack-1.8" % sha)
-    run_logged(["git", "-C", dest, "checkout", "--quiet", "--detach", resolved], log)
+    for command in (["checkout", "--quiet", "--force", "--detach", resolved],
+                    ["clean", "-ffdxq"]):
+        if run_logged(["git", "-C", dest, *command], log).returncode:
+            raise RuntimeError("falha ao limpar checkout do Kuack-1.8")
     log.log("Kuack-1.8 checkout: %s" % resolved)
     return dest, resolved
 
 
 # ---------------------------------------------------------------------------
-# Caminho 1.8.8 (EaglercraftX + TeaVM) — espelha o build.yml do Kuack-1.8
+# Inputs do 1.8.8 (hash pinado; cache validado antes de usar)
 # ---------------------------------------------------------------------------
+
+def verify_inputs(directory, log=None):
+    """Confere os 3 inputs contra INPUT_HASHES. Retorna lista de erros."""
+    problems = []
+    for name, (algorithm, expected) in INPUT_HASHES.items():
+        path = os.path.join(directory, name)
+        if not os.path.isfile(path) or os.path.getsize(path) == 0:
+            problems.append("input ausente ou vazio: %s" % name)
+            continue
+        got = file_hash(path, algorithm)
+        if got != expected:
+            problems.append("hash %s inválido para %s: esperado %s, obtido %s"
+                            % (algorithm.upper(), name, expected, got))
+            continue
+        if name.endswith(".zip"):
+            try:
+                with zipfile.ZipFile(path) as archive:
+                    bad = archive.testzip()
+                if bad:
+                    problems.append("zip corrompido %s: %s" % (name, bad))
+            except zipfile.BadZipFile as exc:
+                problems.append("zip corrompido %s: %s" % (name, exc))
+        elif name.endswith(".json"):
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    data = json.load(fh)
+                if not isinstance(data.get("objects"), dict) or not data["objects"]:
+                    problems.append("asset index sem mapa `objects`: %s" % name)
+            except (OSError, ValueError) as exc:
+                problems.append("asset index inválido %s: %s" % (name, exc))
+    if log:
+        for problem in problems:
+            log.log("input inválido: %s" % problem)
+        if not problems:
+            log.log("inputs do 1.8.8 validados (3/3 hashes + zip + asset index)")
+    return problems
+
 
 def fetch_inputs_188(clone, cache_dir, workdir, log):
     """Inputs pinados do 1.8.8 via scripts/download-build-inputs.sh do Kuack-1.8.
 
-    Usa cache (<cache_dir>/inputs) quando presente. O script do Kuack-1.8 já
-    valida SHA-256 (mcp918.zip) e SHA-1 (client.jar, assets index).
+    Usa cache (<cache_dir>/inputs) quando presente — mas valida os hashes de
+    novo (cache não é fonte da verdade). O script do Kuack-1.8 já valida
+    SHA-256 (mcp918.zip) e SHA-1 (client.jar, assets index) dos defaults.
     """
     inputs_dir = os.path.join(cache_dir, "inputs")
-    needed = ["mcp918.zip", "1.8.8.jar", "1.8.json"]
-    if all(os.path.isfile(os.path.join(inputs_dir, n)) and
-           os.path.getsize(os.path.join(inputs_dir, n)) > 0 for n in needed):
-        log.log("inputs do 1.8.8 do cache: %s" % inputs_dir)
-        return inputs_dir
+    if all(os.path.isfile(os.path.join(inputs_dir, n)) for n in INPUT_NAMES):
+        problems = verify_inputs(inputs_dir)
+        if not problems:
+            log.log("inputs do 1.8.8 do cache (hashes OK): %s" % inputs_dir)
+            return inputs_dir
+        log.log("cache de inputs inválido; removendo e baixando de novo")
+        for name in INPUT_NAMES:
+            path = os.path.join(inputs_dir, name)
+            if os.path.exists(path):
+                os.remove(path)
     os.makedirs(inputs_dir, exist_ok=True)
     tmp = os.path.join(workdir, "inputs-dl")
     if os.path.isdir(tmp):
@@ -149,18 +233,109 @@ def fetch_inputs_188(clone, cache_dir, workdir, log):
     proc = run_logged(["bash", script, tmp], log, timeout=1800)
     if proc.returncode != 0:
         raise RuntimeError("download-build-inputs.sh falhou (hash/rede) — ver build.log")
-    for name in needed:
-        src = os.path.join(tmp, name)
-        if not os.path.isfile(src):
-            raise RuntimeError("input ausente após download: %s" % name)
-        shutil.move(src, os.path.join(inputs_dir, name))
+    problems = verify_inputs(tmp)
+    if problems:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise RuntimeError("inputs baixados não conferem: %s" % problems[0])
+    for name in INPUT_NAMES:
+        shutil.move(os.path.join(tmp, name), os.path.join(inputs_dir, name))
     shutil.rmtree(tmp, ignore_errors=True)
-    log.log("inputs do 1.8.8 prontos (e validados por hash): %s" % inputs_dir)
+    log.log("inputs do 1.8.8 prontos e validados: %s" % inputs_dir)
     return inputs_dir
 
 
+# ---------------------------------------------------------------------------
+# Compilação (receita comum: BuildTools do Kuack-1.8 + TeaVM)
+# ---------------------------------------------------------------------------
+
+def eaglercraft_config(repository_folder, inputs, dist, tmpdir, maven_local,
+                       log):
+    """Mapa de config do CompileLatestClientHeadless (mesmo do Kuack-1.8)."""
+    config = {
+        "repositoryFolder": repository_folder,
+        "modCoderPack": os.path.join(inputs, "mcp918.zip"),
+        "minecraftJar": os.path.join(inputs, "1.8.8.jar"),
+        "assetsIndex": os.path.join(inputs, "1.8.json"),
+        "outputDirectory": dist,
+        "temporaryDirectory": tmpdir,
+        "mavenLocal": maven_local,
+        "productionIndex": os.path.join(repository_folder, "buildtools",
+                                        "production-index.html"),
+        "productionFavicon": os.path.join(repository_folder, "buildtools",
+                                          "production-favicon.png"),
+        # Kuack-multi publica só a build web (sem HTML offline standalone —
+        # limite do Pages ~1 GB).
+        "generateOfflineDownload": False,
+        "minifying": True,
+        "writeSourceMap": False,
+        "keepTemporaryFiles": False,
+    }
+    teavm_cached = any(f.endswith(".jar")
+                       for _r, _d, files in os.walk(maven_local) for f in files)
+    if not teavm_cached:
+        config["mavenURL"] = TEAVM_MAVEN
+    else:
+        log.log("TeaVM em cache (%s); sem mavenURL" % maven_local)
+    return config
+
+
+def compile_client(clone, config, workdir, log, dry_run=False):
+    """Roda CompileLatestClientHeadless. Retorna (ok, detail)."""
+    config_path = os.path.join(workdir, "eagler-build-config.json")
+    with open(config_path, "w", encoding="utf-8") as fh:
+        json.dump(config, fh, indent=2)
+        fh.write("\n")
+    bridge = os.path.join(clone, "buildtools", "TeaVMBridge.jar")
+    cp = "%s:%s" % (os.path.join(clone, "buildtools", "BuildTools.jar"),
+                    os.path.join(clone, "buildtools", "deps", "*"))
+    # TeaVMBridge via -D (não no -cp: no -cp o URLClassLoader do BuildTools
+    # delega ao parent e perde os jars do TeaVM). Heap de 6 GB: TeaVM
+    # ADVANCED estoura com o default do runner.
+    cmd = ["java", "-Xmx%dm" % JAVA_HEAP_MB,
+           "-Deaglercraft.TeaVMBridge=%s" % bridge,
+           "-cp", cp,
+           "net.lax1dude.eaglercraft.v1_8.buildtools.gui.headless."
+           "CompileLatestClientHeadless",
+           "-y", config_path]
+    if dry_run:
+        log.log("[dry-run] compilaria: %s" % " ".join(cmd))
+        return True, "dry-run: compilação não executada"
+    log.log("compilando cliente web (TeaVM); isto leva alguns minutos...")
+    try:
+        proc = run_logged(cmd, log, timeout=COMPILE_TIMEOUT_S)
+        rc = proc.returncode
+    except subprocess.TimeoutExpired:
+        log.log("ERRO: compilação excedeu %ds" % COMPILE_TIMEOUT_S)
+        return False, ("compilação excedeu o timeout de %d min"
+                       % (COMPILE_TIMEOUT_S // 60))
+    except FileNotFoundError:
+        return False, "java não encontrado no PATH"
+    if rc != 0:
+        return False, "CompileLatestClientHeadless saiu com código %d (ver build.log)" % rc
+    return True, ""
+
+
+def publish_dist(dist, stage, log):
+    """Confere a saída da compilação e copia para <stage>/site (sem offline)."""
+    missing = [p for p in SITE_REQUIRED
+               if not os.path.isfile(os.path.join(dist, p))]
+    if not os.path.isdir(os.path.join(dist, "lang")):
+        missing.append("lang/")
+    if missing:
+        return False, "saída incompleta: %s" % ", ".join(missing)
+    site_dir = os.path.join(stage, "site")
+    if os.path.isdir(site_dir):
+        shutil.rmtree(site_dir)
+    shutil.copytree(dist, site_dir,
+                    ignore=shutil.ignore_patterns(*OFFLINE_DIRS))
+    size_mb = sum(os.path.getsize(os.path.join(r, f))
+                  for r, _d, files in os.walk(site_dir) for f in files) / 1e6
+    log.log("build ok: %s (%.1f MB)" % (site_dir, size_mb))
+    return True, "%.1f MB em site/" % size_mb
+
+
 def build_eaglercraftx_teavm(version, clone, cache_dir, workdir, stage, log,
-                             smoke, manifest_url, no_smoke):
+                             dry_run=False):
     """Compila o cliente web 1.8.8 (TeaVM) e monta <stage>/site."""
     inputs_dir = fetch_inputs_188(clone, cache_dir, workdir, log)
     dist = os.path.join(workdir, "dist")
@@ -172,69 +347,258 @@ def build_eaglercraftx_teavm(version, clone, cache_dir, workdir, stage, log,
         shutil.rmtree(tmpdir)
     maven_local = os.path.join(cache_dir, "teavm-maven")
     os.makedirs(maven_local, exist_ok=True)
-    teavm_cached = any(f.endswith(".jar")
-                       for _r, _d, files in os.walk(maven_local) for f in files)
+    config = eaglercraft_config(clone, inputs_dir, dist, tmpdir, maven_local,
+                                log)
+    ok, detail = compile_client(clone, config, workdir, log, dry_run)
+    if not ok:
+        return False, detail
+    if dry_run:
+        return True, detail
+    return publish_dist(dist, stage, log)
 
-    config = {
-        "repositoryFolder": clone,
-        "modCoderPack": os.path.join(inputs_dir, "mcp918.zip"),
-        "minecraftJar": os.path.join(inputs_dir, "1.8.8.jar"),
-        "assetsIndex": os.path.join(inputs_dir, "1.8.json"),
-        "outputDirectory": dist,
-        "temporaryDirectory": tmpdir,
-        "mavenLocal": maven_local,
-        "productionIndex": os.path.join(clone, "buildtools", "production-index.html"),
-        "productionFavicon": os.path.join(clone, "buildtools", "production-favicon.png"),
-        # Kuack-multi publica só a build web (sem HTML offline standalone —
-        # limite do Pages ~1 GB).
-        "generateOfflineDownload": False,
-        "minifying": True,
-        "writeSourceMap": False,
-        "keepTemporaryFiles": False,
-    }
-    if not teavm_cached:
-        config["mavenURL"] = TEAVM_MAVEN
-    else:
-        log.log("TeaVM em cache (%s); sem mavenURL" % maven_local)
-    config_path = os.path.join(workdir, "eagler-build-config.json")
-    with open(config_path, "w", encoding="utf-8") as fh:
-        json.dump(config, fh, indent=2)
-        fh.write("\n")
 
-    cp = "%s:%s" % (os.path.join(clone, "buildtools", "BuildTools.jar"),
-                    os.path.join(clone, "buildtools", "deps", "*"))
-    cmd = ["java",
-           "-Deaglercraft.TeaVMBridge=%s" % os.path.join(clone, "buildtools",
-                                                         "TeaVMBridge.jar"),
-           "-cp", cp,
-           "net.lax1dude.eaglercraft.v1_8.buildtools.gui.headless."
-           "CompileLatestClientHeadless",
-           "-y", config_path]
-    log.log("compilando cliente web (TeaVM); isto leva alguns minutos...")
+# ---------------------------------------------------------------------------
+# Caminho "frame" (frame EaglercraftX pinado + fonte MC da versão + patches)
+# ---------------------------------------------------------------------------
+
+def load_frames(path):
+    if not path or not os.path.isfile(path):
+        return {}, {}
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not isinstance(data, dict):
+        return {}, {}
+    defaults = data.get("defaults")
+    return data.get("frames") or {}, defaults if isinstance(defaults, dict) else {}
+
+
+def frame_for(version, frames, defaults):
+    """Frame aplicável à versão (match exato; depois prefixo/grupo)."""
+    if version in frames:
+        return version, frames[version]
+    key = version_key(version)
+    for group, name in (defaults.get("groups") or {}).items():
+        prefix = group.rstrip("x")  # "1.8.x" -> "1.8."
+        if key and version.startswith(prefix) and key[:2] == version_key(
+                prefix.rstrip("."))[:2]:
+            return name, frames.get(name)
+    if defaults.get("frame"):
+        return defaults["frame"], frames.get(defaults["frame"])
+    return None, None
+
+
+def load_base_override(overrides_dir):
+    """overrides/<versao>/base.json — decisão explícita de base da versão.
+
+    `{"kind": "frame", "frame": "<nome em meta/frames.json>"}` usa o frame;
+    `{"kind": "unsupported", "reason": "..."}` fixa o motivo (nunca vira
+    verde por engano). Qualquer outra coisa é ignorada.
+    """
+    path = os.path.join(overrides_dir or "", "base.json")
+    if not overrides_dir or not os.path.isfile(path):
+        return {}
     try:
-        proc = run_logged(cmd, log, timeout=COMPILE_TIMEOUT_S)
-        rc = proc.returncode
-    except subprocess.TimeoutExpired:
-        log.log("ERRO: compilação excedeu %ds" % COMPILE_TIMEOUT_S)
-        return False, "compilação excedeu o timeout de %d min" % (COMPILE_TIMEOUT_S // 60)
-    if rc != 0:
-        return False, "CompileLatestClientHeadless saiu com código %d (ver build.log)" % rc
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return {"_invalid": str(exc)}
+    return data if isinstance(data, dict) else {"_invalid": "não é objeto JSON"}
 
-    missing = [p for p in ("index.html", "classes.js", "assets.epk")
-               if not os.path.isfile(os.path.join(dist, p))]
-    if not os.path.isdir(os.path.join(dist, "lang")):
-        missing.append("lang/")
-    if missing:
-        return False, "saída incompleta: %s" % ", ".join(missing)
 
-    site_dir = os.path.join(stage, "site")
-    if os.path.isdir(site_dir):
-        shutil.rmtree(site_dir)
-    shutil.copytree(dist, site_dir)
-    size_mb = sum(os.path.getsize(os.path.join(r, f))
-                  for r, _d, files in os.walk(site_dir) for f in files) / 1e6
-    log.log("build ok: %s (%.1f MB)" % (site_dir, size_mb))
-    return True, "%.1f MB em site/" % size_mb
+def ensure_frame(frame, cache_dir, log):
+    """Clone (pinado) do frame oficial. Retorna (dir, commit resolvido)."""
+    dest = os.path.join(cache_dir, "frames", frame.get("repo_id", "frame"))
+    url = frame["repo"]
+    commit = frame.get("commit", "")
+    if os.path.isdir(os.path.join(dest, ".git")):
+        log.log("reutilizando frame em %s" % dest)
+        rc_remote, remote = git_query(dest, "remote", "get-url", "origin")
+        if rc_remote != 0 or remote.rstrip("/") != url.rstrip("/"):
+            shutil.rmtree(dest)
+    if not os.path.isdir(os.path.join(dest, ".git")):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        if run_logged(["git", "clone", "--filter=blob:none", "--no-checkout",
+                       url, dest], log).returncode:
+            raise RuntimeError("clone do frame %s falhou" % url)
+    if run_logged(["git", "-C", dest, "fetch", "--quiet", "origin", commit],
+                  log).returncode:
+        raise RuntimeError("commit %s não encontrado no frame %s" % (commit, url))
+    resolved = git_query(dest, "rev-parse", commit + "^{commit}")[1]
+    if not resolved:
+        raise RuntimeError("commit %s não resolveu no frame" % commit)
+    for command in (["checkout", "--quiet", "--force", "--detach", resolved],
+                    ["clean", "-ffdxq"]):
+        if run_logged(["git", "-C", dest, *command], log).returncode:
+            raise RuntimeError("falha ao limpar o frame")
+    log.log("frame %s em %s (pin %s)" % (url, dest, resolved[:12]))
+    return dest, resolved
+
+
+def import_mc_from_mcp(mcp_zip, tree, log):
+    """Extrai `net/minecraft` de um zip MCP para tree/sources/main/java/.
+
+    O layout do mcp918 difere por build (`sources/main/java/...` ou
+    `net/minecraft/...`), então procura o diretório `main/java` (ou o
+    `net/minecraft` solto) e copia só o que serve. Retorna (ok, detalhe).
+    """
+    staging = tree + "-mcp"
+    if os.path.isdir(staging):
+        shutil.rmtree(staging)
+    os.makedirs(staging)
+    with zipfile.ZipFile(mcp_zip) as archive:
+        names = [n for n in archive.namelist()
+                 if "net/minecraft/" in n and n.endswith(".java")]
+        if not names:
+            shutil.rmtree(staging, ignore_errors=True)
+            return False, "mcp sem fontes net/minecraft (%d entradas)" % len(
+                archive.namelist())
+        # extrai SÓ o que interessa (~1.5k de ~6.5k arquivos): o zip também
+        # carrega o resto do sources/ (lwjgl, teavm, setup), que deve vir do
+        # frame, não do MCP.
+        keep = {n for n in archive.namelist()
+                if (n.endswith(".java") and "net/minecraft/" in n)
+                or n in ("sources/main/java/net/minecraft/package-info.java",)}
+        for name in keep:
+            archive.extract(name, staging)
+    candidates = []
+    for root, dirs, _files in os.walk(staging):
+        if root.endswith(os.path.join("main", "java")) and \
+                os.path.isdir(os.path.join(root, "net", "minecraft")):
+            candidates.append((root, os.path.join(root, "net", "minecraft")))
+        elif os.path.basename(root) == "minecraft" and \
+                os.path.basename(os.path.dirname(root)) == "net":
+            candidates.append((root, root))
+    destination = os.path.join(tree, "sources", "main", "java")
+    os.makedirs(destination, exist_ok=True)
+    if not candidates:
+        shutil.rmtree(staging, ignore_errors=True)
+        return False, "layout do mcp não reconhecido"
+    copied = 0
+    for base, minecraft_dir in candidates:
+        target = os.path.join(destination, "net", "minecraft")
+        for root, _dirs, files in os.walk(minecraft_dir):
+            rel = os.path.relpath(root, minecraft_dir)
+            for name in files:
+                src = os.path.join(root, name)
+                dst = os.path.join(target, rel, name) \
+                    if rel != "." else os.path.join(target, name)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, dst)
+                copied += 1
+    shutil.rmtree(staging, ignore_errors=True)
+    return copied > 0, "fonte MC importado do MCP: %d arquivos em %s" % (
+        copied, destination)
+
+
+def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
+                patches_dir, overrides_dir, log, dry_run=False):
+    """Frame + import do fonte da versão + patches + overrides -> TeaVM."""
+    import fetch_inputs as fi   # mesmo diretório
+    import apply_patches as ap
+
+    if not frame.get("repo") or not frame.get("commit"):
+        return False, "base.json/meta/frames.json sem repo/commit do frame"
+    inputs_dir = os.path.join(cache_dir, "inputs-%s" % frame.get("repo_id", "frame"))
+    os.makedirs(inputs_dir, exist_ok=True)
+    # 1. fonte/dependências exatas do frame (jar + mcp + assets)
+    log.log("resolvendo inputs do frame a partir do Kuack-1.8 @ %s" % kuack_sha)
+    script = os.path.join(clone, "scripts", "download-build-inputs.sh")
+    if not os.path.isfile(script):
+        return False, "scripts/download-build-inputs.sh não existe no Kuack-1.8"
+    if not all(os.path.isfile(os.path.join(inputs_dir, n)) for n in INPUT_NAMES):
+        tmp = os.path.join(workdir, "frame-inputs")
+        if os.path.isdir(tmp):
+            shutil.rmtree(tmp)
+        if dry_run:
+            log.log("[dry-run] rodaria %s %s" % (script, tmp))
+        else:
+            if run_logged(["bash", script, tmp], log, timeout=1800).returncode:
+                return False, "download dos inputs do frame falhou"
+            for name in INPUT_NAMES:
+                shutil.move(os.path.join(tmp, name),
+                            os.path.join(inputs_dir, name))
+            shutil.rmtree(tmp, ignore_errors=True)
+    if not dry_run:
+        problems = verify_inputs(inputs_dir)
+        if problems:
+            return False, "inputs do frame não conferem: %s" % problems[0]
+
+    # 2. árvore: frame + fonte oficial da versão (MCP) importada
+    tree = os.path.join(workdir, "tree")
+    if os.path.isdir(tree):
+        shutil.rmtree(tree)
+    frame_dir, frame_sha = ensure_frame(frame, cache_dir, log)
+    if dry_run:
+        log.log("[dry-run] extrairia %s em %s" % (frame_sha[:12], tree))
+        return True, "dry-run: frame %s resolvido (%s)" % (frame_sha[:12], version)
+    rcg = git_query(frame_dir, "rev-parse", "HEAD")[0]
+    if rcg != 0:
+        return False, "frame sem HEAD"
+    archive = subprocess.run(["git", "-C", frame_dir, "archive", frame_sha],
+                             capture_output=True)
+    if archive.returncode != 0:
+        return False, "git archive do frame falhou"
+    os.makedirs(tree)
+    if subprocess.run(["tar", "-x", "-C", tree],
+                      input=archive.stdout).returncode != 0:
+        return False, "tar do frame falhou"
+
+    # import MC: o frame não tem net/minecraft; o pacote MCP da versão traz os
+    # fontes (mcp918.zip para 1.8.x). Em versões sem fonte no MCP, o hook
+    # precisa trazer a árvore — por isso o motivo é explícito.
+    mcp_zip = os.path.join(inputs_dir, "mcp918.zip")
+    if os.path.isfile(mcp_zip):
+        try:
+            imported, detail = import_mc_from_mcp(mcp_zip, tree, log)
+        except zipfile.BadZipFile as exc:
+            return False, "mcp918.zip inválido: %s" % exc
+        if detail:
+            log.log(detail)
+    else:
+        imported = False
+    if not imported:
+        return False, ("fonte MC de %s não disponível no pacote MCP; o frame "
+                       "não traz net/minecraft — adicione um override com a "
+                       "árvore da versão (ver overrides/README.md)" % version)
+
+    # 3. patches temáticos + overrides
+    if not os.path.isdir(patches_dir) or not any(
+            n.endswith(".patch") for n in os.listdir(patches_dir)):
+        return False, ("patches base ausentes em %s (o job da matriz baixa o "
+                       "artifact `patches-<sha>`)" % patches_dir)
+    patch_status_path = os.path.join(stage, "patches.json")
+    proc = run_logged([sys.executable, os.path.join(HERE, "apply_patches.py"),
+                       "--version", version, "--src", tree,
+                       "--patches", patches_dir, "--status", patch_status_path,
+                       "--overrides", overrides_dir or ""], log)
+    if proc.returncode != 0:
+        return False, "apply_patches.py falhou (ver build.log)"
+    patch_report = {}
+    if os.path.isfile(patch_status_path):
+        with open(patch_status_path, encoding="utf-8") as fh:
+            patch_report = json.load(fh).get("patches", {})
+    applied = sum(1 for entry in patch_report.values()
+                  if entry.get("status") in ("applied", "adapted", "partial"))
+    if not applied:
+        return False, ("nenhum tema aplicou em %s (reimplementação por "
+                       "equivalência necessária — ver overrides/)" % version)
+
+    # 4. compilar
+    dist = os.path.join(workdir, "dist")
+    if os.path.isdir(dist):
+        shutil.rmtree(dist)
+    os.makedirs(dist)
+    tmpdir = os.path.join(workdir, "build-tmp")
+    if os.path.isdir(tmpdir):
+        shutil.rmtree(tmpdir)
+    maven_local = os.path.join(cache_dir, "teavm-maven")
+    os.makedirs(maven_local, exist_ok=True)
+    config = eaglercraft_config(tree, inputs_dir, dist, tmpdir, maven_local, log)
+    config["repositoryFolder"] = tree
+    ok, detail = compile_client(tree, config, workdir, log, dry_run)
+    if not ok:
+        return False, detail
+    return publish_dist(dist, stage, log)
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +606,7 @@ def build_eaglercraftx_teavm(version, clone, cache_dir, workdir, stage, log,
 # ---------------------------------------------------------------------------
 
 def build_override(version, clone, cache_dir, workdir, stage, patches_dir,
-                   overrides_dir, kuack_sha, log, no_smoke):
+                   overrides_dir, kuack_sha, log, dry_run=False):
     """Roda overrides/<versao>/build.sh com o contrato de env vars."""
     script = os.path.join(overrides_dir, "build.sh")
     dist = os.path.join(workdir, "dist")
@@ -253,7 +617,7 @@ def build_override(version, clone, cache_dir, workdir, stage, patches_dir,
     env.update({
         "VERSION": version,
         "KUACK_SHA": kuack_sha,
-        "KUACK_DIR": clone,
+        "KUACK_DIR": os.path.abspath(clone),
         "PATCHES_DIR": os.path.abspath(patches_dir),
         "WORKDIR": os.path.abspath(workdir),
         "CACHE_DIR": os.path.abspath(cache_dir),
@@ -262,6 +626,9 @@ def build_override(version, clone, cache_dir, workdir, stage, patches_dir,
         "MANIFEST_URL": MOJANG_MANIFEST,
     })
     log.log("rodando hook overrides/%s/build.sh" % version)
+    if dry_run:
+        log.log("[dry-run] rodaria %s com DIST_DIR=%s" % (script, dist))
+        return True, "dry-run: hook não executado"
     try:
         proc = run_logged(["bash", script], log, env=env, timeout=COMPILE_TIMEOUT_S)
         rc = proc.returncode
@@ -274,7 +641,8 @@ def build_override(version, clone, cache_dir, workdir, stage, patches_dir,
     site_dir = os.path.join(stage, "site")
     if os.path.isdir(site_dir):
         shutil.rmtree(site_dir)
-    shutil.copytree(dist, site_dir)
+    shutil.copytree(dist, site_dir,
+                    ignore=shutil.ignore_patterns(*OFFLINE_DIRS))
     return True, "hook override produziu site/"
 
 
@@ -290,15 +658,17 @@ def unsupported_reason(version):
                 "não existe para o 1.5.2 e não foi portada.")
     else:
         base = ("Camada de navegador EaglercraftX (TeaVM + shim LWJGL) não "
-                "portada para o Minecraft %s. Só há base oficial EaglercraftX "
-                "para 1.8.8." % version)
+                "portada para o Minecraft %s. Só há frame oficial EaglercraftX "
+                "para a linha 1.8.x." % version)
     if key and key >= (1, 13, 0):
         base += (" Além disso, 1.13+ (flattening) muda mapeamentos "
                  "(Yarn/Mojmap), caminhos de assets e formato de pack.")
     return (base + " Para habilitar um build nesta versão: adicione "
-            "overrides/%s/build.sh (contrato em overrides/README.md). Os "
-            "patches base ficam no artifact `patches-<sha>` do run, prontos "
-            "para aplicação por equivalência." % version)
+            "overrides/%s/build.sh (contrato em overrides/README.md) ou "
+            "overrides/%s/base.json apontando para um frame oficial em "
+            "meta/frames.json. Os patches base ficam no artifact "
+            "`patches-<sha>` do run, prontos para aplicação por equivalência."
+            % (version, version))
 
 
 def run_unsupported(version, cache_dir, stage, log, manifest_url):
@@ -368,6 +738,26 @@ def run_smoke(stage, dist_source, log, title_text):
 # Orquestração
 # ---------------------------------------------------------------------------
 
+def decide_path(version, overrides_dir, frames, defaults):
+    """Seleciona o caminho de build e devolve (kind, frame, motivo)."""
+    override_script = os.path.join(overrides_dir, "build.sh")
+    if os.path.isfile(override_script):
+        return "override", None, ""
+    if version == "1.8.8":
+        return "eaglercraftx-teavm", None, ""
+    base = load_base_override(overrides_dir)
+    if base.get("kind") == "unsupported":
+        return ("unsupported", None,
+                base.get("reason") or unsupported_reason(version))
+    frame_name, frame = frame_for(version, frames, defaults)
+    if base.get("kind") == "frame" and base.get("frame"):
+        frame_name = base["frame"]
+        frame = frames.get(frame_name)
+    if frame:
+        return "eaglercraftx-frame", dict(frame, name=frame_name), ""
+    return "unsupported", None, unsupported_reason(version)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -379,11 +769,14 @@ def main():
     ap.add_argument("--workdir", default=None)
     ap.add_argument("--patches", default="patches")
     ap.add_argument("--overrides", default=None)
+    ap.add_argument("--frames", default="meta/frames.json")
     ap.add_argument("--status", default=None)
     ap.add_argument("--log", default=None)
     ap.add_argument("--manifest-url", default=MOJANG_MANIFEST)
     ap.add_argument("--title-text", default="Kuack")
     ap.add_argument("--no-smoke", action="store_true")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="valida a receita/inputs sem compilar")
     args = ap.parse_args()
 
     version = args.version
@@ -395,6 +788,7 @@ def main():
     os.makedirs(workdir, exist_ok=True)
     log = BuildLog(args.log or os.path.join(args.stage, "build.log"))
     status_path = args.status or os.path.join(args.stage, "status.json")
+    frames, defaults = load_frames(args.frames)
 
     status = {
         "version": version,
@@ -408,28 +802,43 @@ def main():
         "smoke_detail": "",
         "patches": {"status": "not-applied", "reason": ""},
         "sources": {},
+        "dry_run": bool(args.dry_run),
         "run_url": os.environ.get("GITHUB_SERVER_URL", "") + "/" +
                    os.environ.get("GITHUB_REPOSITORY", "") + "/actions/runs/" +
                    os.environ.get("GITHUB_RUN_ID", ""),
     }
+    if not os.environ.get("GITHUB_RUN_ID"):
+        status["run_url"] = ""
 
-    override_script = os.path.join(overrides_dir, "build.sh")
-    if os.path.isfile(override_script):
-        path_kind = "override"
-    elif version == "1.8.8":
-        path_kind = "eaglercraftx-teavm"
-    else:
-        path_kind = "unsupported"
+    path_kind, frame, decided_reason = decide_path(version, overrides_dir,
+                                                   frames, defaults)
     status["build_path"] = path_kind
-    log.log("versão %s | caminho de build: %s" % (version, path_kind))
+    if os.path.isfile(os.path.join(overrides_dir, "base.json")):
+        status["sources"]["base_override"] = os.path.join(
+            os.path.relpath(overrides_dir), "base.json")
+    if frame:
+        status["sources"]["frame"] = {"name": frame.get("name"),
+                                      "repo": frame.get("repo"),
+                                      "commit": frame.get("commit")}
+    log.log("versão %s | caminho de build: %s%s"
+            % (version, path_kind, " (dry-run)" if args.dry_run else ""))
 
     try:
         if path_kind == "unsupported":
-            rc, meta, reason = run_unsupported(version, cache_dir, args.stage, log,
-                                               args.manifest_url)
+            if args.dry_run:
+                rc, meta, fetched = 0, {}, ""
+            else:
+                rc, meta, fetched = run_unsupported(version, cache_dir,
+                                                    args.stage, log,
+                                                    args.manifest_url)
             status["build"] = "unsupported"
             status["kind"] = "skip"
-            status["reason"] = reason
+            if rc != 0:
+                # falha de metadados (ou versão inexistente) é o que importa
+                status["reason"] = fetched or decided_reason
+            else:
+                # motivo com curadoria (base.json) informa mais que o genérico
+                status["reason"] = decided_reason or fetched
             status["sources"] = {"inputs_meta": meta or {},
                                  "fetch_rc": rc}
             status["patches"] = {
@@ -439,13 +848,14 @@ def main():
                            "para aplicação por equivalência no port"),
             }
         else:
-            clone, resolved = ensure_kuack(workdir, args.kuack_url, args.kuack_sha, log)
+            clone, resolved = ensure_kuack(workdir, args.kuack_url,
+                                           args.kuack_sha, log)
             status["kuack_sha"] = resolved
             status["sources"]["kuack_repo"] = args.kuack_url
             if path_kind == "eaglercraftx-teavm":
                 ok, detail = build_eaglercraftx_teavm(
                     version, clone, cache_dir, workdir, args.stage, log,
-                    True, args.manifest_url, args.no_smoke)
+                    args.dry_run)
                 status["sources"]["inputs"] = (
                     "scripts/download-build-inputs.sh do Kuack-1.8 (URLs pinadas + "
                     "SHA-1/SHA-256: mcp918.zip, 1.8.8.jar, 1.8.json)")
@@ -456,10 +866,25 @@ def main():
                     "reason": ("build direto do Kuack-1.8 — os patches já estão "
                                "inclusos na árvore (fonte da verdade)"),
                 }
+            elif path_kind == "eaglercraftx-frame":
+                ok, detail = build_frame(
+                    version, frame, clone, resolved, cache_dir, workdir,
+                    args.stage, args.patches, overrides_dir, log, args.dry_run)
+                status["sources"]["inputs"] = (
+                    "inputs exatos do frame (download-build-inputs.sh do "
+                    "Kuack-1.8, com hashes pinados)")
+                status["sources"]["compiler"] = (
+                    "CompileLatestClientHeadless (buildtools do Kuack-1.8) + "
+                    "TeaVM sobre frame %s" % (frame.get("commit") or "")[:12])
+                status["patches"] = {
+                    "status": "applied",
+                    "reason": ("patches base aplicados por arquivo "
+                               "(ver patches.json no artifact e build.log)"),
+                }
             else:  # override
                 ok, detail = build_override(version, clone, cache_dir, workdir,
                                             args.stage, args.patches, overrides_dir,
-                                            resolved, log, args.no_smoke)
+                                            resolved, log, args.dry_run)
                 status["patches"] = {
                     "status": "hook",
                     "reason": "aplicação definida por overrides/%s/build.sh" % version,
@@ -468,18 +893,35 @@ def main():
                 status["build"] = "ok"
                 status["kind"] = "site"
                 status["reason"] = detail
-                if not args.no_smoke and os.path.isdir(os.path.join(args.stage, "site")):
-                    smoke, smoke_detail = run_smoke(args.stage,
-                                                    os.path.join(args.stage, "site"),
+                smoke_site = os.path.join(args.stage, "site")
+                if (not args.dry_run and not args.no_smoke
+                        and os.path.isdir(smoke_site)):
+                    smoke, smoke_detail = run_smoke(args.stage, smoke_site,
                                                     log, args.title_text)
                     status["smoke"] = smoke
                     status["smoke_detail"] = smoke_detail
                     log.log("smoke test: %s (%s)" % (smoke, smoke_detail))
+                    if smoke == "fail":
+                        # página que não renderiza não vira cartão verde:
+                        # o site/ é descartado e o artifact vira fail-<v>.
+                        shutil.rmtree(smoke_site, ignore_errors=True)
+                        status["build"] = "fail"
+                        status["kind"] = "fail"
+                        status["reason"] = ("build compilou, mas o smoke test "
+                                            "falhou: %s" % smoke_detail)
+                        log.log("BUILD FAIL (smoke): %s" % smoke_detail)
             else:
                 status["build"] = "fail"
                 status["kind"] = "fail"
                 status["reason"] = detail
                 log.log("BUILD FAIL: %s" % detail)
+    except RuntimeError as exc:
+        # falha esperada de build (rede/hash/orquestração): motivo curto no
+        # status, sem traceback assustador no log
+        status["build"] = "fail"
+        status["kind"] = "fail"
+        status["reason"] = str(exc)
+        log.log("BUILD FAIL: %s" % exc)
     except Exception as exc:
         status["build"] = "fail"
         status["kind"] = "fail"
@@ -489,16 +931,6 @@ def main():
 
     status["updated_at"] = now()
     os.makedirs(os.path.dirname(os.path.abspath(status_path)), exist_ok=True)
-    with open(status_path, "w", encoding="utf-8") as fh:
-        json.dump(status, fh, indent=2, ensure_ascii=False)
-        fh.write("\n")
-    # kind final derives of build
-    if status["build"] == "ok":
-        status["kind"] = "site"
-    elif status["build"] == "fail":
-        status["kind"] = "fail"
-    else:
-        status["kind"] = "skip"
     with open(status_path, "w", encoding="utf-8") as fh:
         json.dump(status, fh, indent=2, ensure_ascii=False)
         fh.write("\n")

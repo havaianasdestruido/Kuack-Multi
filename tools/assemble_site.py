@@ -29,6 +29,14 @@ import shutil
 import subprocess
 import sys
 
+OFFLINE_DIRS = ("offline", "download", "standalone")  # limite do Pages
+
+
+SITE_REQUIRED = ("index.html", "classes.js", "assets.epk")
+
+# artifact chamado `site-*` mas sem build completa: vira fail-<v> no status
+# e o site não publica aquela versão (nunca cartão verde com página quebrada).
+
 
 def find_artifact_dir(artifacts_root, name):
     """Acha o diretório de um artifact por nome, a qualquer profundidade."""
@@ -83,6 +91,7 @@ def main():
 
     total_bytes = 0
     green = []
+    broken = []
     counts = {"ok": 0, "fail": 0, "unsupported": 0, "pending": 0}
     for version in versions:
         art_dirs = {}
@@ -96,9 +105,29 @@ def main():
         # build web (artifact site-<versao>)
         if "site" in art_dirs:
             build_dir = find_build_dir(art_dirs["site"])
+            dest = os.path.join(args.out, version)
+            bad_reason = None
             if build_dir:
-                dest = os.path.join(args.out, version)
-                shutil.copytree(build_dir, dest)
+                # o Pages tem limite ~1 GB: nunca publicar HTML offline
+                shutil.copytree(build_dir, dest,
+                                ignore=shutil.ignore_patterns(*OFFLINE_DIRS))
+                missing = [p for p in SITE_REQUIRED
+                           if not os.path.isfile(os.path.join(dest, p))]
+                if not os.path.isdir(os.path.join(dest, "lang")):
+                    missing.append("lang/")
+                if missing:
+                    bad_reason = "artifact site-%s sem %s" % (
+                        version, ", ".join(missing))
+            else:
+                bad_reason = "artifact site-%s sem index.html" % version
+            if bad_reason:
+                # artifact marcado como verde mas sem a build completa (ex.:
+                # smoke bug da Fase 1): não publica e o cartão vira vermelho.
+                print("[assemble] ERRO: %s" % bad_reason)
+                if os.path.isdir(dest):
+                    shutil.rmtree(dest)
+                broken.append((version, bad_reason))
+            else:
                 green.append(version)
 
         # status -> status/<versao>.json (histórico versionado no repo)
@@ -108,6 +137,19 @@ def main():
             if src_status:
                 shutil.copyfile(src_status,
                                 os.path.join(args.status_dir, "%s.json" % version))
+                broken_reason = dict(broken).get(version)
+                if broken_reason:
+                    with open(os.path.join(args.status_dir, "%s.json" % version),
+                              "w", encoding="utf-8") as fh:
+                        json.dump({"version": version, "build": "fail",
+                                   "kind": "fail", "reason": broken_reason,
+                                   "smoke": "skipped", "smoke_detail": "",
+                                   "patches": {"status": "unknown",
+                                               "reason": "artifact inválido"},
+                                   "sources": {}},
+                                  fh, indent=2, ensure_ascii=False)
+                    counts["fail"] += 1
+                    break
                 try:
                     with open(src_status, encoding="utf-8") as fh:
                         st = json.load(fh)
