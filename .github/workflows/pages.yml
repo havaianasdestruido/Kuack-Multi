@@ -27,12 +27,21 @@ jobs:
     name: Re-publicar site
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout Kuack-multi
         uses: actions/checkout@v7
+
+      # Re-publicar é operação de produção: só faz sentido a partir de main
+      # (é o conteúdo que o site reflete). O environment `github-pages` tem
+      # branch policy main e fica no step do deploy; se declarado no job,
+      # refs fora da policy morrem em startup failure sem mensagem útil.
+      - name: Exigir a branch main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::re-publicação só a partir de main (ref: $GITHUB_REF)"
+            exit 1
+          fi
+          echo "ref ok: $GITHUB_REF"
 
       - name: Descobrir o run de build
         id: run
@@ -97,4 +106,7 @@ jobs:
 
       - name: Publicar no GitHub Pages
         id: deployment
+        environment:
+          name: github-pages
+          url: ${{ steps.deployment.outputs.page_url }}
         uses: actions/deploy-pages@v5
