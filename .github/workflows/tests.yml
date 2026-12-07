@@ -39,20 +39,26 @@ jobs:
         run: python3 -m compileall -q tools tests
       - name: Lint dos workflows
         run: python3 tools/lint_workflows.py --strict
-      # Sem acesso ao log cru, as falhas aparecem como anotações no run
-      # (as anotações são visíveis mesmo com o log truncado).
+      # O log cru deste job vem truncado no GitHub; as anotações
+      # (::error::) continuam legíveis no run e na aba Checks. `bash -e`
+      # aborta no primeiro comando que falha, então o status é capturado
+      # com `set +e` — antes o passo morria na pipeline e nenhuma anotação
+      # era emitida.
       - name: Unitários + integração local
         run: |
-          set -o pipefail
-          python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          LOG="$RUNNER_TEMP/tests.log"
+          set +e
+          python3 -m unittest discover -s tests -v > "$LOG" 2>&1
           status=$?
+          set -e
+          cat "$LOG"
           if [ "$status" -ne 0 ]; then
-            echo "---- resumo das falhas ----"
+            echo "---- $status: falhas ----"
             while IFS= read -r line; do
-              echo "::error::$line"
-            done < <(grep -E "^(FAIL|ERROR):" "$RUNNER_TEMP/tests.log" | sort -u || true)
-            echo "---- últimas 40 linhas ----"
-            tail -40 "$RUNNER_TEMP/tests.log"
+              echo "::error::teste falhou: $line"
+            done < <(grep -E "^(FAIL|ERROR):" "$LOG" | sort -u || true)
+            echo "---- últimas 60 linhas ----"
+            tail -60 "$LOG"
           fi
           exit "$status"
       - name: Smoke do gerador do índice (site vazio)
