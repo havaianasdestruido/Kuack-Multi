@@ -4,7 +4,7 @@
   "kind": "skip",
   "build_path": "unsupported",
   "kuack_sha": "5979d219f5718e32b64a728af0b9b241c39b2461",
-  "updated_at": "2026-12-07T23:37:38+00:00",
+  "updated_at": "2026-12-07T23:48:20+00:00",
   "reason": "sem frame de plataforma para 1.12.2 (EaglercraftX só publica 1.8.x); patches prontos para reimplementação por equivalência",
   "smoke": "skipped",
   "smoke_detail": "",
@@ -16,7 +16,7 @@
     "inputs_meta": {
       "version": "1.12.2",
       "mode": "meta",
-      "downloaded_at": "2026-12-07T23:37:37+00:00",
+      "downloaded_at": "2026-12-07T23:48:19+00:00",
       "attempts": [],
       "in_manifest": true,
       "version_source": "mojang-manifest",
@@ -47,5 +47,5 @@
     "fetch_rc": 0
   },
   "dry_run": false,
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47945692262"
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47947627095"
 }
