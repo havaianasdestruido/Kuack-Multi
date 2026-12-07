@@ -76,8 +76,7 @@ def main():
             page.on("pageerror", lambda exc: console_errors.append(str(exc)))
             page.on("requestfailed",
                     lambda req: request_failures.append(
-                        "%s (%s)" % (req.url, (req.failure or "").text
-                                     if req.failure else "?")))
+                        (req.url, req.failure or "?")))
             page.goto(args.url, timeout=args.timeout_ms)
             deadline = time.time() + args.timeout_ms / 1000.0
             while time.time() < deadline:
@@ -107,9 +106,9 @@ def main():
     fatal_console = [e for e in console_errors
                      if any(p in e.lower() for p in FATAL_PATTERNS)]
     # requestfailed em .epk/.js/.json é fatal para o cliente (assets não chegam)
-    fatal_requests = [r for r in request_failures
-                      if any(r.lower().split("?")[0].endswith(ext)
-                             for ext in (".epk", ".js", ".json", ".png"))]
+    from urllib.parse import urlsplit
+    fatal_requests = ["%s (%s)" % (url, error) for url, error in request_failures
+                      if urlsplit(url).path.lower().endswith((".epk", ".js", ".json", ".png"))]
     if fatal_console or fatal_requests:
         result["smoke"] = "fail"
         result["detail"] = "erros fatais: %s" % "; ".join(

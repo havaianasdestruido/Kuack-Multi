@@ -14,6 +14,9 @@
 #    viver no Kuack-1.8 e o sync.yml do Kuack-multi precisa estar em main.
 #  * Se o endpoint de dispatch devolver 403 com token fine-grained, a
 #    alternativa é um classic PAT com escopo `repo` (ou confiar no cron).
+#  * `client_payload.sha` NÃO é o SHA que o Kuack-multi vai construir (ele
+#    sempre reconstrói o HEAD atual do Kuack-1.8); serve só de dica/auditoria
+#    no log do sync. O SHA processado de verdade fica em meta/last_sha.txt.
 
 name: Notify Kuack-multi
 
@@ -29,14 +32,32 @@ jobs:
   dispatch:
     name: Avisar Kuack-multi
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Enviar repository_dispatch ao Kuack-multi
+      - name: Verificar o secret
+        id: check
+        env:
+          TOKEN: ${{ secrets.MULTI_DISPATCH_TOKEN }}
         run: |
           set -euo pipefail
-          curl -sS -X POST \
-            -H "Authorization: Bearer ${{ secrets.MULTI_DISPATCH_TOKEN }}" \
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::warning::MULTI_DISPATCH_TOKEN ausente — o Kuack-multi vai sincronizar pelo cron de 4h"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Enviar repository_dispatch ao Kuack-multi
+        if: steps.check.outputs.skip == 'false'
+        env:
+          TOKEN: ${{ secrets.MULTI_DISPATCH_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          BODY=$(python3 -c 'import json,os; print(json.dumps({"event_type": "kuack-updated", "client_payload": {"sha": os.environ["SHA"]}}))')
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $TOKEN" \
             -H "Accept: application/vnd.github+json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             https://api.github.com/repos/havaianasdestruido/Kuack-Multi/dispatches \
-            -d "{\"event_type\":\"kuack-updated\",\"client_payload\":{\"sha\":\"${{ github.sha }}\"}}"
-          echo "dispatch enviado para o Kuack-multi"
+            -d "$BODY"
+          echo "dispatch enviado para o Kuack-multi (sha=$SHA)"

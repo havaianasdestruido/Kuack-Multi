@@ -29,7 +29,8 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
+THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering",
+          "distanthorizons", "minimap", "adicoes"]
 
 
 def run(cmd, cwd=None, input_bytes=None):
@@ -57,26 +58,37 @@ def split_diff(diff_text):
 
 
 def _apply_once(src, patch_text):
-    """Tenta a cadeia numérica; retorna (status, detail) ou (None, detail)."""
+    """Só modifica a árvore após uma verificação bem-sucedida da estratégia."""
     data = patch_text.encode("utf-8") if isinstance(patch_text, str) else patch_text
-    proc = run(["git", "apply", "--3way", "--whitespace=nowarn", "-"], cwd=src,
-               input_bytes=data)
-    if proc.returncode == 0:
-        return "applied", "git apply --3way"
-    detail_3way = (proc.stderr or "").strip().splitlines()
+    # --check --3way pode retornar zero mesmo com conflitos. Verifique também
+    # a saída; caso contrário uma tentativa falha deixa marcadores e index sujo.
+    env = dict(os.environ, LC_ALL="C")
+    check = subprocess.run(["git", "apply", "--3way", "--check", "--whitespace=nowarn", "-"],
+                           cwd=src, input=data, capture_output=True, env=env)
+    if check.returncode == 0 and b"with conflicts" not in check.stderr:
+        proc = subprocess.run(["git", "apply", "--3way", "--whitespace=nowarn", "-"],
+                              cwd=src, input=data, capture_output=True, env=env)
+        if proc.returncode == 0:
+            return "applied", "git apply --3way"
+        raise RuntimeError("git apply --3way falhou após verificação: %s" %
+                           proc.stderr.decode("utf-8", "replace"))
     proc = run(["git", "apply", "--recount", "--whitespace=nowarn", "-"], cwd=src,
                input_bytes=data)
     if proc.returncode == 0:
-        return "adapted", "git apply --recount (fuzz de contexto)"
-    detail_recount = (proc.stderr or "").strip().splitlines()
-    proc = subprocess.run(["patch", "-p1", "--fuzz=3", "--silent"], cwd=src,
-                          input=data, capture_output=True)
-    if proc.returncode == 0:
-        return "adapted", "patch --fuzz=3"
-    detail = (proc.stderr or proc.stdout or b"").decode("utf-8", "replace")
-    lines = [l for l in detail.strip().splitlines() if l.strip()]
-    return None, (lines[-1] if lines else "não aplicou") or "; ".join(
-        d for d in (detail_3way[-1:] + detail_recount[-1:]))
+        return "adapted", "git apply --recount"
+    # GNU patch pode aplicar só alguns hunks antes de falhar. Não o execute
+    # realmente a menos que todos os hunks passem no dry-run.
+    cmd = ["patch", "-p1", "--batch", "--forward", "--fuzz=3", "--silent"]
+    check = subprocess.run(cmd + ["--dry-run"], cwd=src, input=data, capture_output=True)
+    if check.returncode == 0:
+        proc = subprocess.run(cmd, cwd=src, input=data, capture_output=True)
+        if proc.returncode == 0:
+            return "adapted", "patch --fuzz=3"
+        raise RuntimeError("patch falhou após dry-run: %s" %
+                           (proc.stderr or proc.stdout).decode("utf-8", "replace"))
+    detail = (check.stderr or check.stdout or proc.stderr or b"").decode("utf-8", "replace")
+    lines = [line for line in detail.strip().splitlines() if line.strip()]
+    return None, lines[-1] if lines else "não aplicou"
 
 
 def apply_patch(src, patch_path):
@@ -106,14 +118,13 @@ def apply_patch(src, patch_path):
         return "skipped", detail, files
     if ok_count == total:
         return "applied", "%d/%d arquivos (por arquivo)" % (ok_count, total), files
-    return ("adapted" if adapt_count and ok_count + adapt_count < total
-            else "partial"), \
+    return ("partial" if ok_count + adapt_count < total else "adapted"), \
         ("%d/%d arquivos aplicados, %d adaptados via fuzz"
          % (ok_count, total, adapt_count)), files
 
 
 def apply_overrides(src, overrides_dir, result):
-    if not os.path.isdir(overrides_dir):
+    if not overrides_dir or not os.path.isdir(overrides_dir):
         return
     for name in sorted(os.listdir(overrides_dir)):
         if not name.endswith(".patch"):
@@ -153,6 +164,7 @@ def main():
             with open(args.log, "a", encoding="utf-8") as fh:
                 fh.write(msg + "\n")
 
+    generated = 0
     for theme in THEMES:
         patch_path = os.path.join(args.patches, "%s.patch" % theme)
         if not os.path.isfile(patch_path):
@@ -160,6 +172,7 @@ def main():
                                         "reason": "patch não gerado"}
             log("%s: skipped (patch não gerado)" % theme)
             continue
+        generated += 1
         status, detail, files = apply_patch(args.src, patch_path)
         entry = {"status": status, "detail": detail}
         if files:
@@ -170,6 +183,8 @@ def main():
         log("%s: %s (%s)" % (theme, status, detail))
 
     apply_overrides(args.src, overrides, result)
+    result["generated"] = generated
+    result["missing_patches"] = generated == 0
 
     os.makedirs(os.path.dirname(os.path.abspath(args.status)), exist_ok=True)
     with open(args.status, "w", encoding="utf-8") as fh:

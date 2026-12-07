@@ -1,20 +1,20 @@
 name: Re-publicar site (manual)
 
 # Re-monta e re-publica o site a partir dos artifacts de um run de build já
-# existente, sem recompilar (útil após corrigir o gerador do índice, editar
-# meta/versions.json ou quando o Pages foi desabilitado e reabilitado).
-# O deploy normal acontece no job final do build.yml; este workflow é só para
-# re-publicação manual.
+# existente, sem recompilar. Útil depois de corrigir o gerador do índice,
+# editar meta/versions.json, ou quando o Pages foi desabilitado e reabilitado.
+# O deploy normal acontece no job final do build.yml; aqui é só re-publicação.
 on:
   workflow_dispatch:
     inputs:
       build_run_id:
-        description: "ID do run de build (vazio = run de build mais recente)"
+        description: "ID do run de build (vazio = último run com artifacts site-*)"
         required: false
         type: string
 
 permissions:
   contents: read
+  actions: read   # baixar artifacts de OUTRO run (não só do run atual)
   pages: write
   id-token: write
 
@@ -38,20 +38,29 @@ jobs:
         id: run
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           WANTED: ${{ inputs.build_run_id }}
         run: |
           set -euo pipefail
-          if [ -n "$WANTED" ]; then
+          if [ -n "${WANTED:-}" ]; then
             ID="$WANTED"
           else
-            # runs de build podem aparecer como "Build Kuack-multi" (dispatch
-            # direto) ou como "Sync Kuack-1.8" (chamada via workflow_call):
-            # pega o run completed mais recente que tiver artifacts.
-            ID=$(gh run list --limit 40 --json databaseId,status \
-              --jq '[.[] | select(.status=="completed")][0].databaseId')
+            # Pega o run completed mais recente que TENHA artifacts `site-*`.
+            # Um run de "Testes" ou de sync sem build não serve.
+            mapfile -t CANDIDATES < <(gh api "repos/$REPO/actions/runs?status=completed&per_page=30" \
+              --jq '.workflow_runs[].id')
+            ID=""
+            for CANDIDATE in "${CANDIDATES[@]}"; do
+              COUNT=$(gh api "repos/$REPO/actions/runs/$CANDIDATE/artifacts" \
+                --jq '[.artifacts[] | select(.name | test("^(site|fail|skip)-"))] | length')
+              if [ "${COUNT:-0}" -gt 0 ]; then
+                ID="$CANDIDATE"
+                break
+              fi
+            done
           fi
-          if [ -z "$ID" ] || [ "$ID" = "null" ]; then
-            echo "::error::nenhum run de build encontrado"
+          if [ -z "$ID" ]; then
+            echo "::error::nenhum run com artifacts de build encontrado"
             exit 1
           fi
           echo "id=$ID" >> "$GITHUB_OUTPUT"
@@ -60,17 +69,23 @@ jobs:
       - name: Baixar artifacts do run
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ steps.run.outputs.id }}
+          ARTIFACTS_DIR: ${{ runner.temp }}/artifacts
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/artifacts"
-          gh run download "${{ steps.run.outputs.id }}" \
-            --pattern "{site,fail,skip}-*" --dir "$RUNNER_TEMP/artifacts"
+          mkdir -p "$ARTIFACTS_DIR"
+          gh run download "$RUN_ID" --repo "$REPO" \
+            --pattern "{site,fail,skip}-*" --dir "$ARTIFACTS_DIR" || {
+              echo "::error::run $RUN_ID não tem artifacts site/fail/skip"
+              exit 1
+            }
 
       - name: Montar site/ e status/
         run: |
           set -euo pipefail
           python3 tools/assemble_site.py \
-            --artifacts "$RUNNER_TEMP/artifacts" \
+            --artifacts "${{ runner.temp }}/artifacts" \
             --out site \
             --status-dir status \
             --versions meta/versions.json

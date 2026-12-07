@@ -1,0 +1,13 @@
+{
+  "_doc": [
+    "O Eaglercraft clássico do 1.5.2 é GWT (outra linha de código, sem TeaVM",
+    "nem o shim LWJGL do EaglercraftX). Os patches temáticos do Kuack são",
+    "diferenças contra o fonte MCP da 1.8.8; aplicá-los no 1.5.2 exige",
+    "reimplementação por equivalência (métodos/classes mudaram).",
+    "",
+    "Habilite esta versão com um hook em overrides/1.5.2/build.sh quando o",
+    "port existir (contrato em overrides/README.md)."
+  ],
+  "kind": "unsupported",
+  "reason": "base web oficial do 1.5.2 é GWT (não EaglercraftX/TeaVM); patches precisam de reimplementação por equivalência"
+}

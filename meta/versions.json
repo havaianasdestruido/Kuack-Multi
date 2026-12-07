@@ -19,13 +19,17 @@
     "column": "untested",
     "note": ""
   },
+  "1.5": {
+    "column": "untested",
+    "note": ""
+  },
   "1.5.1": {
     "column": "untested",
     "note": ""
   },
   "1.5.2": {
     "column": "secondary",
-    "note": ""
+    "note": "clássico GWT, outra linha de código"
   },
   "1.6.1": {
     "column": "untested",
@@ -77,7 +81,7 @@
   },
   "1.8": {
     "column": "untested",
-    "note": ""
+    "note": "sem frame oficial 1.8 fora do 1.8.8"
   },
   "1.8.1": {
     "column": "untested",
@@ -109,11 +113,11 @@
   },
   "1.8.8": {
     "column": "primary",
-    "note": "base do Kuack-1.8"
+    "note": "base do Kuack-1.8 (build TeaVM oficial)"
   },
   "1.8.9": {
     "column": "untested",
-    "note": ""
+    "note": "sem frame oficial 1.8.9 (1.8.x só tem 1.8.8)"
   },
   "1.9": {
     "column": "untested",
@@ -169,7 +173,7 @@
   },
   "1.12.2": {
     "column": "heavy",
-    "note": "roda bem só em PC forte"
+    "note": "mapeamentos MCP prontos; falta frame de plataforma"
   },
   "1.13": {
     "column": "untested",

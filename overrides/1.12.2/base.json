@@ -1,0 +1,14 @@
+{
+  "_doc": [
+    "1.12.2 é a prioridade seguinte (MCP estável 36, mesma linha de",
+    "mapeamentos 1.4–1.12.2). Falta o frame de plataforma: não existe",
+    "EaglercraftX/MCP 1.12.2 público equivalente ao da 1.8.8.",
+    "",
+    "Caminho para habilitar: (1) criar o frame (TeaVM + shim LWJGL) para a",
+    "1.12.2, (2) adicionar o commit verificado em meta/frames.json, (3) criar",
+    "overrides/1.12.2/base.json com {\"kind\": \"frame\", \"frame\": \"<nome>\"}.",
+    "Os patches temáticos já estão preparados no artifact patches-<sha>."
+  ],
+  "kind": "unsupported",
+  "reason": "sem frame de plataforma para 1.12.2 (EaglercraftX só publica 1.8.x); patches prontos para reimplementação por equivalência"
+}

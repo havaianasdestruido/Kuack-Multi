@@ -173,13 +173,19 @@ def load_status(status_dir):
 
 
 def card_state(version, meta, status):
-    """Retorna (estado, href, tooltip, aria) para o cartão da versão."""
-    note = (meta or {}).get("note", "")
-    build = (status or {}).get("build", "pending")
-    smoke = (status or {}).get("smoke", "skipped")
-    run_url = (status or {}).get("run_url", "")
-    reason = (status or {}).get("reason", "")
-    updated = (status or {}).get("updated_at", "")
+    """Retorna um dicionário com estado/href/textos do cartão da versão.
+
+    `href` é só a página da build (verde) ou o log da versão; a URL do run
+    NÃO entra no tooltip (fica em `run_url`, exibida no rodapé do cartão) —
+    tooltip gigante com URL é ilegível na tela do jogo.
+    """
+    meta = meta or {}
+    status = status or {}
+    note = meta.get("note", "")
+    build = status.get("build", "pending")
+    smoke = status.get("smoke", "skipped")
+    reason = status.get("reason", "")
+    updated = status.get("updated_at", "")
     parts = ["Minecraft %s" % version]
     if note:
         parts.append(note)
@@ -187,31 +193,37 @@ def card_state(version, meta, status):
         parts.append("build OK")
         if smoke in ("pass", "fail"):
             parts.append("smoke test: %s" % smoke)
-        if updated:
-            parts.append("atualizado %s" % updated)
-        return "ok", "./%s/" % version, "; ".join(parts)
-    if build == "unsupported":
+        state, href = "ok", "./%s/" % version
+    elif build == "unsupported":
         parts.append("não suportada")
         if reason:
             parts.append(reason)
-        if run_url:
-            parts.append("run: %s" % run_url)
-        if updated:
-            parts.append("atualizado %s" % updated)
-        return "unsupported", "./logs/%s.log" % version, "; ".join(parts)
-    if build == "fail":
+        state, href = "unsupported", "./logs/%s.log" % version
+    elif build == "fail":
         parts.append("build falhou")
         if reason:
             parts.append(reason)
         if smoke in ("pass", "fail"):
             parts.append("smoke test: %s" % smoke)
-        if run_url:
-            parts.append("run: %s" % run_url)
-        if updated:
-            parts.append("atualizado %s" % updated)
-        return "fail", "./logs/%s.log" % version, "; ".join(parts)
-    parts.append("build ainda não executado")
-    return "pending", None, "; ".join(parts)
+        state, href = "fail", "./logs/%s.log" % version
+    else:
+        parts.append("build ainda não executado")
+        state, href = "pending", None
+    if updated and build in ("ok", "unsupported", "fail"):
+        parts.append("atualizado %s" % updated)
+    return {
+        "state": state,
+        "href": href,
+        "text": "; ".join(parts),
+        "run_url": status.get("run_url", ""),
+        "log": "./logs/%s.log" % version,
+        "reason": reason,
+        "updated": updated,
+        "smoke": smoke,
+        "build": build,
+        "note": note,
+        "build_path": status.get("build_path", ""),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -288,6 +300,13 @@ h1 {
   box-shadow: inset 1px 1px 0 #ffffff;
 }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.card-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.card-meta {
+  font-size: 11px; color: #d8d8d8; text-shadow: 1px 1px 0 #000000;
+  padding-left: 3px; letter-spacing: 0.5px;
+}
+.card-meta a { color: #ffff7a; }
+.card-meta a:hover { color: #ffffff; }
 .card {
   display: flex; align-items: center; gap: 8px;
   background: linear-gradient(#a8a8a8, #707070);
@@ -322,6 +341,9 @@ a.card:focus-visible, .card:focus-visible {
 .empty { color: #555555; font-size: 13px; padding: 8px 2px; text-shadow: 1px 1px 0 #ffffff; }
 footer { text-align: center; margin-top: 28px; color: #bdbdbd; text-shadow: 2px 2px 0 #3f3f3f; font-size: 13px; }
 footer a { color: #ffff00; }
+.legend { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
+  margin-top: 12px; font-size: 12px; color: #e0e0e0; text-shadow: 1px 1px 0 #000; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
 @media (max-width: 980px) {
   .columns { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
   .panel { min-width: 270px; scroll-snap-align: start; }
@@ -356,23 +378,38 @@ def render(versions, statuses, last_sha, generated_at):
         cards = []
         for version, meta in by_column[key]:
             status = statuses.get(version)
-            state, href, tooltip = card_state(version, meta, status)
-            smoke = (status or {}).get("smoke", "skipped")
+            info = card_state(version, meta, status)
+            smoke = info["smoke"]
             smoke_html = ""
-            if smoke in ("pass", "fail", "skipped"):
-                smoke_html = ('<span class="smoke %s" aria-hidden="true"></span>'
-                              % smoke)
-            badge = '<span class="badge %s" aria-hidden="true"></span>' % state
-            inner = '%s<span>%s</span>%s' % (badge, html.escape(version), smoke_html)
-            aria = html.escape(tooltip, quote=True)
-            if href:
+            if smoke in ("pass", "fail", "skipped") and info["build"] in (
+                    "ok", "fail"):
+                smoke_html = ('<span class="smoke %s" aria-hidden="true" '
+                              'title="smoke test: %s"></span>' % (smoke, smoke))
+            badge = ('<span class="badge %s" aria-hidden="true"></span>'
+                     % info["state"])
+            inner = '%s<span>%s</span>%s' % (badge, html.escape(version),
+                                             smoke_html)
+            aria = html.escape(info["text"], quote=True)
+            links = []
+            if info["run_url"]:
+                links.append('<a href="%s" rel="noopener">run</a>'
+                             % html.escape(info["run_url"], quote=True))
+            if info["build"] == "ok":
+                links.append('<a href="%s">log</a>'
+                             % html.escape(info["log"], quote=True))
+            meta_html = ('<span class="card-meta">%s</span>'
+                         % " · ".join(links)) if links else ""
+            if info["href"]:
                 cards.append(
-                    '<a class="card" href="%s" title="%s" aria-label="%s">%s</a>'
-                    % (html.escape(href, quote=True), aria, aria, inner))
+                    '<div class="card-wrap"><a class="card" href="%s" '
+                    'title="%s" aria-label="%s">%s</a>%s</div>'
+                    % (html.escape(info["href"], quote=True), aria, aria,
+                       inner, meta_html))
             else:
                 cards.append(
-                    '<span class="card" title="%s" aria-label="%s">%s</span>'
-                    % (aria, aria, inner))
+                    '<div class="card-wrap"><span class="card" title="%s" '
+                    'aria-label="%s">%s</span>%s</div>'
+                    % (aria, aria, inner, meta_html))
         body = "".join(cards) if cards else (
             '<div class="empty">Nenhuma versão nesta coluna.</div>')
         panels.append(
@@ -401,6 +438,12 @@ def render(versions, statuses, last_sha, generated_at):
   <div class="logo-row">%s<h1>KUACK-MULTI</h1></div>
   <div><span class="splash" id="splash">%s</span></div>
   <p class="subtitle">Builds do Kuack-1.8 para Minecraft 1.4 – 1.18.2 · %d versões</p>
+  <div class="legend" aria-label="Legenda">
+    <span><span class="badge ok" aria-hidden="true"></span> build verde</span>
+    <span><span class="badge fail" aria-hidden="true"></span> falhou (log)</span>
+    <span><span class="badge unsupported" aria-hidden="true"></span> sem base portada</span>
+    <span><span class="badge pending" aria-hidden="true"></span> não executada</span>
+  </div>
 </header>
 <main class="columns">
 %s

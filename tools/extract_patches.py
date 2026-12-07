@@ -105,6 +105,13 @@ FILE_THEMES = {
     "sources/main/java/net/minecraft/profiler/Profiler.java": "performance",
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/vector/Matrix4f.java": "performance",
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/minecraft/ChunkUpdateManager.java": "performance",
+    # ---- minimap: hooks na HUD/menus do jogo (dominante: minimapa) ----
+    "sources/main/java/net/minecraft/client/gui/GuiIngame.java": "minimap",
+    "sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java": "minimap",
+    "sources/main/java/net/minecraft/client/gui/GuiOverlayDebug.java": "minimap",
+    "sources/main/java/net/minecraft/client/gui/GuiScreen.java": "adicoes",
+    # bootstrap do cliente TeaVM (carrega minimapa/LOD antes do mundo)
+    "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/ClientMain.java": "adicoes",
     # ---- presets: presets de performance + UI + Disable Blur ----
     "sources/main/java/net/lax1dude/eaglercraft/v1_8/PerformancePresets.java": "presets",
     "sources/main/java/net/minecraft/client/gui/GuiPerformancePresets.java": "presets",
@@ -162,12 +169,20 @@ FILE_THEMES = {
     "sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java": "adicoes",
 }
 
-THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering", "adicoes"]
+THEMES = ["performance", "presets", "input", "rede", "i18n", "rendering",
+          "distanthorizons", "minimap", "adicoes"]
 
 # Prefixos de caminho -> tema (para arquivos ainda não listados em FILE_THEMES).
 PREFIX_THEMES = [
     # Telas do singleplayer do EaglercraftX (hooks de analytics caem aqui também)
     ("sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/", "adicoes"),
+    # Mods embutidos (não são net/minecraft): tema próprio por feature
+    ("sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/",
+     "distanthorizons"),
+    ("sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/", "minimap"),
+    # Telas/hooks net/minecraft dos mods embutidos (a feature manda no tema)
+    ("sources/main/java/net/minecraft/client/gui/GuiDistantHorizons", "distanthorizons"),
+    ("sources/main/java/net/minecraft/client/gui/GuiMinimap", "minimap"),
 ]
 
 # Arquivos sem tema curado cuja mudança é só instrumentation de analytics
@@ -295,6 +310,38 @@ THEME_INFO = {
         ),
         "mixed": "",
     },
+    "distanthorizons": {
+        "title": "Distant Horizons (LOD)",
+        "desc": (
+            "Mod embutido de nível de detalhe: `DistantHorizonsAPI`, `LodTerrainManager`, "
+            "`LodRenderer`, sampler de colunas (`LodColumnSampler`), gerador de ruído "
+            "(`LodNoiseGenerator`), dados de chunk (`LodChunkData`), presets "
+            "(`DistantHorizonsPresets`) e configuração (`DistantHorizonsConfig`)."
+        ),
+        "portability": (
+            "Feature nova e autocontida (vive em `net.lax1dude.eaglercraft.v1_8."
+            "distanthorizons`, não em `net/minecraft`): para portar, o pacote inteiro "
+            "vai junto e o hook por versão precisa fornecer o acesso ao mundo/render "
+            "daquela versão. É a parte que mais muda de versão para versão."
+        ),
+        "mixed": "",
+    },
+    "minimap": {
+        "title": "Xaero minimap (embutido)",
+        "desc": (
+            "Minimapa estilo Xaero: renderização e layout (`MinimapRenderer`, "
+            "`MinimapLayout`, `MinimapChunkTile`), waypoints (`Waypoint`, "
+            "`WaypointStore`, `WaypointWorldRenderer`, `WaypointShareCodec`), radar "
+            "de entidades, identidade de mundo e telas de configuração (`gui/`), "
+            "incluindo `FairPlayState` (modo justo)."
+        ),
+        "portability": (
+            "Também autocontido em `net.lax1dude.eaglercraft.v1_8.xaerominimap`; o "
+            "port depende da API de mundo/render da versão e do sistema de telas. "
+            "Não é `net/minecraft`, então não colide com os patches do jogo."
+        ),
+        "mixed": "",
+    },
     "adicoes": {
         "title": "Adições / plataforma",
         "desc": (
@@ -375,6 +422,11 @@ def ensure_baselines(repo):
     git(repo, "fetch", "--quiet", "upstream", "main", check=False)
     eagler = resolve_ref(repo, ["upstream-baseline", "upstream/main",
                                 PINNED_EAGLER_BASELINE])
+    if eagler and eagler != PINNED_EAGLER_BASELINE:
+        # drift do upstream mudaria a baseline do diff silenciosamente
+        print("[extract] AVISO: baseline Eaglercraft resolvida em %s (pin: %s); "
+              "a tag `upstream-baseline` no Kuack-1.8 fixa isso"
+              % (eagler[:12], PINNED_EAGLER_BASELINE[:12]))
     if not eagler:
         raise RuntimeError("baseline Eaglercraft não encontrada")
     mc = resolve_ref(repo, [PINNED_MC_BASELINE])
