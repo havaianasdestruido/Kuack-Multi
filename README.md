@@ -152,6 +152,8 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
   build real do 1.8.8, hook de override e status honesto (`unsupported` +
   motivo) para as demais. Ports concretos por versão acontecem via
   `overrides/<versao>/` (prioridade: 1.8.x -> 1.5.2 -> 1.12.2 -> resto).
+  Os contratos de seleção de caminho, publicação do override e status
+  `unsupported` têm cobertura de regressão em `python3 -m unittest discover -s tests -v`.
 - **Fase 2 (implementada):** gatilho por dispatch + fallback cron; o
   `last_sha.txt` é commitado pelo CI a cada processamento.
 - **Fase 3 (implementada):** matriz com um job por versão, isolados
