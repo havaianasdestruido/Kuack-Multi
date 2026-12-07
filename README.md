@@ -207,29 +207,40 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
   por `tools/gen_index.py` a partir de `status/` + `meta/versions.json`, com
   rodapé de links por cartão (run/log), splash animada e HTML escapado.
 
-## Verificado em CI (2026-12-07, runs reais desta branch)
+## Verificado em CI (2026-12-07, execuções reais em main)
 
 | run | o que provou |
 |---|---|
-| [47924208439](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47924208439) | 1.8.8 verde + 1.12.2 `unsupported` com motivo + deploy montando site/ com builds e logs (11 s) |
-| [47922997988](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47922997988) | smoke real com Playwright (tela de título) na 1.8.8 |
-| [47922273720](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47922273720) | 1.5.2/1.8.9 `skip` honestos, artifact por versão |
-| [47919761210](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47919761210) | matriz completa (1.8.8 + 1.12.2 + 1.7.10) |
-| [47915787994](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47915787994) | run em `main` que publicou o Pages atual (pato.is-a.dev/Kuack-Multi) |
+| [47947627095](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47947627095) | **publicou de verdade**: deployment `github-pages` em main, site ao vivo refletindo este run |
+| [47945692262](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47945692262) | matriz completa das 66 versões (1 build + 65 `unsupported`) |
+| [47924208439](https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47924208439) | 1.8.8 verde + 1.12.2 `unsupported` + montagem do site com builds e logs |
 
-Três bugs de CI que só apareceram executando de verdade (todos com teste
-de regressão no `lint_workflows.py`):
+O log da 1.8.8 ([público](https://pato.is-a.dev/Kuack-Multi/logs/1.8.8.log)) mostra o
+caminho inteiro, sem atalho: clone do Kuack-1.8 no SHA pinado, inputs
+validados por hash no cache, `javac` em 2498 arquivos, TeaVM ADVANCED,
+EPKCompiler nos assets, `smoke: pass` com Playwright e
+`RESULT version=1.8.8 build=ok kind=site smoke=pass`.
+
+Cinco bugs de CI que só apareceram executando de verdade — todos com teste
+de regressão:
 
 1. **`environment: github-pages` no job** derrubava qualquer PR/branch em
    `startup_failure` (branch policy só permite `main`), sem steps nem log.
 2. **`environment` em `step`** não existe no schema: o GitHub recusava o
-   workflow inteiro no dispatch (`Unexpected value 'environment'`). O
-   caminho certo é `environment` no job + deploy condicionado a ref.
+   workflow inteiro no dispatch (`Unexpected value 'environment'`).
 3. **`pattern: "{site,fail,skip}-*"`** no `download-artifact` não casa com
    nada (glob, não brace): o deploy montava um **site vazio** e ainda
-   commitava catálogos. Agora baixa tudo, exige >= 1 artifact de versão
-   quando a matriz rodou e confere `index.html` + builds + logs antes de
-   publicar.
+   commitava catálogos.
+4. **`deploy-pages` sem `environment`** não falha: ele "passa" **sem
+   publicar** — o site em produção continuou o antigo por um run inteiro.
+   Agora a publicação é um job separado (o único que declara o
+   environment) e o linter trata a ausência do environment como erro.
+5. **PyYAML ausente** fazia o linter dizer "0 erros" sem ler workflow
+   nenhum. Agora falta de parser é erro, e a suíte falha sem ele.
+
+Além disso, dois testes dependiam de rede sem declarar ("passava na minha
+máquina"): `tests/netguard.py` bloqueia qualquer conexão fora de loopback e
+um teste falha se um módulo novo esquecer de instalar a guarda.
 
 ## O que foi corrigido de verdade (2026-12-07)
 
