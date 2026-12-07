@@ -29,13 +29,32 @@ jobs:
         with:
           python-version: "3.12"
       - name: Instalar PyYAML (linter de workflow)
-        run: python3 -m pip install --upgrade pyyaml
+        run: |
+          set -eu
+          python3 -m pip install --upgrade pyyaml
+          # o linter sem parser não valida nada e antes "passava" verde;
+          # agora ele erra, mas falhar aqui dá a mensagem certa na hora.
+          python3 -c "import yaml; print('PyYAML', yaml.__version__)"
       - name: Compilar tools/ e tests/
         run: python3 -m compileall -q tools tests
       - name: Lint dos workflows
         run: python3 tools/lint_workflows.py --strict
+      # Sem acesso ao log cru, as falhas aparecem como anotações no run
+      # (as anotações são visíveis mesmo com o log truncado).
       - name: Unitários + integração local
-        run: python3 -m unittest discover -s tests -v
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "---- resumo das falhas ----"
+            while IFS= read -r line; do
+              echo "::error::$line"
+            done < <(grep -E "^(FAIL|ERROR):" "$RUNNER_TEMP/tests.log" | sort -u || true)
+            echo "---- últimas 40 linhas ----"
+            tail -40 "$RUNNER_TEMP/tests.log"
+          fi
+          exit "$status"
       - name: Smoke do gerador do índice (site vazio)
         run: |
           set -euo pipefail

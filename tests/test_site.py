@@ -478,6 +478,20 @@ class BrokenArtifactTests(unittest.TestCase):
 
 
 
+class LintParserTests(unittest.TestCase):
+    """Linter sem parser não pode dizer "0 erros" (falso verde)."""
+
+    def test_missing_pyyaml_is_an_error_not_a_silent_pass(self):
+        original = lint_workflows.yaml
+        lint_workflows.yaml = None
+        try:
+            errors, _warnings = lint_workflows.Linter(ROOT, strict=True).run()
+        finally:
+            lint_workflows.yaml = original
+        self.assertTrue(errors, "sem PyYAML o linter precisa falhar")
+        self.assertTrue(any("PyYAML" in e for e in errors), errors)
+
+
 class ActionSchemaTests(unittest.TestCase):
     """Coisas que o GitHub recusa no parse (startup_failure sem log)."""
 

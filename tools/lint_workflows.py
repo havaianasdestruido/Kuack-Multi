@@ -86,7 +86,11 @@ class Linter:
             with open(path, encoding="utf-8") as fh:
                 text = fh.read()
             if yaml is None:
-                self.warn(rel, "PyYAML ausente; YAML não validado")
+                # Linter sem parser é linter que mente: "0 erros" com YAML
+                # não lido é falso verde. Falha alto e claro.
+                self.error(rel, "PyYAML ausente: o YAML dos workflows não pôde "
+                                "ser validado (instale com "
+                                "`python3 -m pip install pyyaml`)")
                 continue
             try:
                 doc = yaml.safe_load(text)
