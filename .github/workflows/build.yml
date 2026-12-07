@@ -375,7 +375,11 @@ jobs:
             echo "- tamanho: $(du -sh site | cut -f1)"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Só em main: o commit dos catálogos é o "estado oficial" do repo
+      # (Fase 2 — last_sha commitado). Em branch de PR/teste commitar só
+      # criaria ruído e conflitaria com quem está trabalhando nela.
       - name: Commitar catálogos gerados (PATCHES.md, manifest, status/, last_sha)
+        if: github.ref == 'refs/heads/main'
         env:
           KUACK_SHA: ${{ needs.patches.outputs.kuack_sha }}
         run: |
@@ -401,10 +405,20 @@ jobs:
             echo "catálogos sem mudanças; nada para commitar"
           else
             git commit -m "ci: catálogos e status da build ${KUACK_SHA:0:7} [skip ci]"
-            # o deploy pode rodar numa PR/branch de teste (branch policy do
-            # environment) — nesse caso não há push possível, só avisa.
-            git push || echo "::warning::push dos catálogos falhou (branch protegida ou não-main)"
+            git push
           fi
+
+      - name: Catálogos não commitados (branch de PR)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::notice::catálogos (PATCHES.md, manifest, status/, last_sha) só são commitados em main; neste ref ficam só no artifact."
+          {
+            echo "### Catálogos"
+            echo ""
+            echo "Commit de \`PATCHES.md\`, \`patches/assets/manifest.json\`, \`status/\` e"
+            echo "\`meta/last_sha.txt\` só ocorre em \`refs/heads/main\`; neste ref os"
+            echo "arquivos gerados ficam no artifact \`patches-*\`."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload do site para o Pages
         if: github.ref == 'refs/heads/main'
