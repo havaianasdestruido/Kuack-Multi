@@ -265,11 +265,39 @@ class VersionsTests(unittest.TestCase):
         self.assertTrue(any("fora da faixa" in w and "1.20" in w for w in warnings))
 
     def test_discover_survives_network_failure(self):
+        """Sem rede nenhuma (nem espelho): cai na curadoria e avisa.
+
+        O espelho também precisa apontar para lugar nenhum — apontar só o
+        manifesto fazia o espelho REAL responder; o teste passava offline e
+        falhava no CI (que tem rede), mesmo com o código correto.
+        """
         import versions
+        dead = "http://127.0.0.1:9/nope"
         found, warnings = versions.discover(
-            {"1.8.8": {"column": "primary"}}, "http://127.0.0.1:9/nope")
+            {"1.8.8": {"column": "primary"}}, dead, mirror_url=dead)
         self.assertEqual(found, ["1.8.8"])
-        self.assertTrue(warnings)
+        self.assertTrue(any("espelho" in w for w in warnings), warnings)
+
+    def test_discover_uses_mirror_when_manifest_fails(self):
+        """Manifesto fora, espelho bom: as releases do espelho entram."""
+        import tempfile as _tf
+        import versions
+        with _tf.TemporaryDirectory() as root:
+            mirror = os.path.join(root, "mcmeta.json")
+            write(mirror, json.dumps([
+                {"id": "1.8.8", "type": "release"},
+                {"id": "1.20.1", "type": "release"},
+                {"id": "24w14a", "type": "snapshot"},
+                {"id": "1.7.10", "type": "release"},
+            ]))
+            found, warnings = versions.discover(
+                {"1.8.8": {"column": "primary"}},
+                "http://127.0.0.1:9/nope",
+                mirror_url="file://" + mirror)
+        self.assertEqual(found, ["1.7.10", "1.8.8"])
+        self.assertEqual([v for v in found if v not in ("1.7.10", "1.8.8")], [])
+        self.assertTrue(any("curadoria" in w or "untested" in w
+                            for w in warnings), warnings)
 
 
 class SmokeGateTests(unittest.TestCase):

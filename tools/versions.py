@@ -91,8 +91,14 @@ def _manifest_ids(manifest):
             if entry.get("type") == "release"]
 
 
-def discover(curated, manifest_url, timeout=30):
-    """Lista de versões a construir + avisos. Nunca levanta por rede."""
+def discover(curated, manifest_url, timeout=30, mirror_url=MCMETA_MIRROR):
+    """Lista de versões a construir + avisos. Nunca levanta por rede.
+
+    `mirror_url` existe para o teste conseguir simular "sem rede nenhuma":
+    antes, o teste apontava só o manifesto para uma porta morta e o espelho
+    real respondia — passava offline e falhava no CI (com rede), sem que
+    nada estivesse errado no código.
+    """
     warnings = []
     ids = []
     try:
@@ -105,7 +111,7 @@ def discover(curated, manifest_url, timeout=30):
                         % exc)
         try:
             with urllib.request.urlopen(
-                    urllib.request.Request(MCMETA_MIRROR, headers={
+                    urllib.request.Request(mirror_url, headers={
                         "User-Agent": "kuack-multi/1.0"}), timeout=timeout) as resp:
                 data = json.load(resp)
             ids = [entry.get("id") for entry in data
