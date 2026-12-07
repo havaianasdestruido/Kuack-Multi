@@ -6,7 +6,7 @@ Gerado por `tools/extract_patches.py` a partir do HEAD do Kuack-1.8. Os arquivos
 - Baseline Minecraft (import do fonte 1.8.8): `a9dae04f6d88edaaa6c3a33443151b8c11fe9609`
 - Baseline Eaglercraft (upstream): `4cb71c5033b9e42245963464976aaa9a799703b4`
 - Arquivos Java alterados: **131** (+23075/−442)
-- Gerado em: 2026-12-07T20:50:20.544071+00:00
+- Gerado em: 2026-12-07T23:35:24.211410+00:00
 
 ## Como as baselines foram escolhidas
 
@@ -142,23 +142,14 @@ Filtro mipmap com correção gamma via LUT (`TextureUtil` delega para `MipmapGam
 | `sources/main/java/net/minecraft/client/renderer/texture/MipmapGammaBlend.java` | 184 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/texture/TextureUtil.java` | 3 | 50 |
 
-### `adicoes` — Adições / plataforma
+### `distanthorizons` — Distant Horizons (LOD)
 
-Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame opt-in, `?profiler=1`), título da janela (`server:user | ping`, `PlatformApplication.setWindowTitle`), importação de resource packs embutidos (`Minecraft`), propriedade `kuack.resources` (`PlatformAssets`), hooks de diagnóstico por plataforma (`PlatformRuntime`), instrumentação de analytics (GTM/Google Analytics: `GoogleAnalytics`, `PlatformAnalytics` e eventos `logEvent` espalhados por telas/hooks) e telas do singleplayer (`sp/gui`).
+Mod embutido de nível de detalhe: `DistantHorizonsAPI`, `LodTerrainManager`, `LodRenderer`, sampler de colunas (`LodColumnSampler`), gerador de ruído (`LodNoiseGenerator`), dados de chunk (`LodChunkData`), presets (`DistantHorizonsPresets`) e configuração (`DistantHorizonsConfig`).
 
-**Portabilidade:** Misto: o profiler de frame e o título da janela são genéricos; os hooks de plataforma são específicos da camada Eaglercraft.
-
-**Arquivos mistos:** `Minecraft` (título da janela + importação de packs aqui; gamepad, diagnósticos e rede junto).
+**Portabilidade:** Feature nova e autocontida (vive em `net.lax1dude.eaglercraft.v1_8.distanthorizons`, não em `net/minecraft`): para portar, o pacote inteiro vai junto e o hook por versão precisa fornecer o acesso ao mundo/render daquela versão. É a parte que mais muda de versão para versão.
 
 | Arquivo | + | − |
 |---|---|---|
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java` | 17 | 0 |
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` | 6 | 0 |
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java` | 2 | 2 |
-| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` | 13 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java` | 4 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java` | 215 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java` | 180 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsAPI.java` | 241 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsConfig.java` | 762 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsPresets.java` | 156 | 0 |
@@ -167,13 +158,19 @@ Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodNoiseGenerator.java` | 259 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodRenderer.java` | 1130 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodTerrainManager.java` | 459 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiNetworkSettingsButton.java` | 2 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenBackupWorldSelection.java` | 6 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java` | 3 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenCreateWorldSelection.java` | 4 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java` | 3 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenLANConnect.java` | 2 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java` | 4 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizons.java` | 302 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAbout.java` | 354 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAdvanced.java` | 1285 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsSlider.java` | 104 | 0 |
+
+### `minimap` — Xaero minimap (embutido)
+
+Minimapa estilo Xaero: renderização e layout (`MinimapRenderer`, `MinimapLayout`, `MinimapChunkTile`), waypoints (`Waypoint`, `WaypointStore`, `WaypointWorldRenderer`, `WaypointShareCodec`), radar de entidades, identidade de mundo e telas de configuração (`gui/`), incluindo `FairPlayState` (modo justo).
+
+**Portabilidade:** Também autocontido em `net.lax1dude.eaglercraft.v1_8.xaerominimap`; o port depende da API de mundo/render da versão e do sistema de telas. Não é `net/minecraft`, então não colide com os patches do jogo.
+
+| Arquivo | + | − |
+|---|---|---|
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/BlockColorTable.java` | 383 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/ChunkColumnSampler.java` | 498 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/EntityRadar.java` | 231 | 0 |
@@ -200,17 +197,38 @@ Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapTextPrompt.java` | 161 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapWaypoints.java` | 1092 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/MinimapGuiUtil.java` | 120 | 0 |
-| `sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java` | 2 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java` | 6 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizons.java` | 302 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAbout.java` | 354 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAdvanced.java` | 1285 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsSlider.java` | 104 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiGameOver.java` | 5 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiIngame.java` | 3 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java` | 26 | 0 |
-| `sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java` | 21 | 1 |
 | `sources/main/java/net/minecraft/client/gui/GuiOverlayDebug.java` | 27 | 0 |
+
+### `adicoes` — Adições / plataforma
+
+Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame opt-in, `?profiler=1`), título da janela (`server:user | ping`, `PlatformApplication.setWindowTitle`), importação de resource packs embutidos (`Minecraft`), propriedade `kuack.resources` (`PlatformAssets`), hooks de diagnóstico por plataforma (`PlatformRuntime`), instrumentação de analytics (GTM/Google Analytics: `GoogleAnalytics`, `PlatformAnalytics` e eventos `logEvent` espalhados por telas/hooks) e telas do singleplayer (`sp/gui`).
+
+**Portabilidade:** Misto: o profiler de frame e o título da janela são genéricos; os hooks de plataforma são específicos da camada Eaglercraft.
+
+**Arquivos mistos:** `Minecraft` (título da janela + importação de packs aqui; gamepad, diagnósticos e rede junto).
+
+| Arquivo | + | − |
+|---|---|---|
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAnalytics.java` | 17 | 0 |
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformApplication.java` | 6 | 0 |
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformAssets.java` | 2 | 2 |
+| `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` | 13 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java` | 4 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java` | 215 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GoogleAnalytics.java` | 180 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiNetworkSettingsButton.java` | 2 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenBackupWorldSelection.java` | 6 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenConnectOption.java` | 3 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenCreateWorldSelection.java` | 4 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenDemoPlayWorldSelection.java` | 3 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiScreenLANConnect.java` | 2 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/sp/gui/GuiShareToLan.java` | 4 | 0 |
+| `sources/main/java/net/minecraft/client/entity/EntityPlayerSP.java` | 2 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiCreateWorld.java` | 6 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiGameOver.java` | 5 | 0 |
+| `sources/main/java/net/minecraft/client/gui/GuiMultiplayer.java` | 21 | 1 |
 | `sources/main/java/net/minecraft/client/gui/GuiRenameWorld.java` | 5 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiScreen.java` | 3 | 0 |
 | `sources/main/java/net/minecraft/client/gui/GuiSelectWorld.java` | 11 | 1 |
@@ -266,48 +284,4 @@ Packs embutidos (versão-específicos; adaptar por versão ou omitir com motivo 
 - **SodiumMC (TODO.md):** não há classes do Sodium no diff — a única menção é um comentário em `ChunkUpdateManager` ("as Sodium's task scheduler does"). O que foi portado é o *agendamento* de chunks estilo Sodium, incluído em `performance.patch`. Nenhum mod baked-in separado foi encontrado; se o TODO.md estiver desatualizado, vale corrigi-lo no Kuack-1.8.
 - **Recompressão de assets do Minecraft** (OGG/PNG/ImgBot): só compressão, sem mudança de conteúdo — excluída dos patches. Se quiser, a compressão pode virar um passo de build (ffmpeg/optipng) em vez de arquivos versionados.
 - **Arquivos mistos:** vários arquivos carregam mais de um tema (ver "Arquivos mistos" em cada tema). A atribuição é por arquivo (tema dominante); na aplicação por versão, `git apply --3way` + fuzz + reimplementação por equivalência tratam cada arquivo, e variações vão em `overrides/<versao>/`.
-- **Sem tema curado (revisar):**
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsAPI.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsConfig.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/DistantHorizonsPresets.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodChunkData.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodColumnSampler.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodNoiseGenerator.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodRenderer.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/distanthorizons/LodTerrainManager.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/BlockColorTable.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/ChunkColumnSampler.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/EntityRadar.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/FairPlayState.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapAPI.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapChunkTile.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapConfig.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapLayout.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapMath.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapRenderer.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapTileCache.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/Waypoint.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/WaypointShareCodec.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/WaypointStore.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/WaypointWorldRenderer.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/WorldIdentity.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapAbout.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapEditWaypoint.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapOptionButton.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapPosition.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapScreen.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapSettings.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapSlider.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapTextPrompt.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapWaypoints.java`
-  - `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/MinimapGuiUtil.java`
-  - `sources/main/java/net/minecraft/client/gui/GuiDistantHorizons.java`
-  - `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAbout.java`
-  - `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsAdvanced.java`
-  - `sources/main/java/net/minecraft/client/gui/GuiDistantHorizonsSlider.java`
-  - `sources/main/java/net/minecraft/client/gui/GuiIngame.java`
-  - `sources/main/java/net/minecraft/client/gui/GuiIngameMenu.java`
-  - `sources/main/java/net/minecraft/client/gui/GuiOverlayDebug.java`
-  - `sources/main/java/net/minecraft/client/gui/GuiScreen.java`
-  - `sources/teavm/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/ClientMain.java`
 - **Só instrumentation de analytics (GTM/GA), tema `adicoes`:** 1 arquivo(s)

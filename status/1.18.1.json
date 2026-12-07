@@ -4,8 +4,8 @@
   "kind": "skip",
   "build_path": "unsupported",
   "kuack_sha": "5979d219f5718e32b64a728af0b9b241c39b2461",
-  "updated_at": "2026-12-07T20:52:22+00:00",
-  "reason": "Camada de navegador EaglercraftX (TeaVM + shim LWJGL) não portada para o Minecraft 1.18.1. Só há base oficial EaglercraftX para 1.8.8. Além disso, 1.13+ (flattening) muda mapeamentos (Yarn/Mojmap), caminhos de assets e formato de pack. Para habilitar um build nesta versão: adicione overrides/1.18.1/build.sh (contrato em overrides/README.md). Os patches base ficam no artifact `patches-<sha>` do run, prontos para aplicação por equivalência.",
+  "updated_at": "2026-12-07T23:37:50+00:00",
+  "reason": "Camada de navegador EaglercraftX (TeaVM + shim LWJGL) não portada para o Minecraft 1.18.1. Só há frame oficial EaglercraftX para a linha 1.8.x. Além disso, 1.13+ (flattening) muda mapeamentos (Yarn/Mojmap), caminhos de assets e formato de pack. Para habilitar um build nesta versão: adicione overrides/1.18.1/build.sh (contrato em overrides/README.md) ou overrides/1.18.1/base.json apontando para um frame oficial em meta/frames.json. Os patches base ficam no artifact `patches-<sha>` do run, prontos para aplicação por equivalência.",
   "smoke": "skipped",
   "smoke_detail": "",
   "patches": {
@@ -16,7 +16,7 @@
     "inputs_meta": {
       "version": "1.18.1",
       "mode": "meta",
-      "downloaded_at": "2026-12-07T20:52:22+00:00",
+      "downloaded_at": "2026-12-07T23:37:50+00:00",
       "attempts": [],
       "in_manifest": true,
       "version_source": "mojang-manifest",
@@ -46,5 +46,6 @@
     },
     "fetch_rc": 0
   },
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47915787994"
+  "dry_run": false,
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47945692262"
 }
