@@ -506,6 +506,45 @@ class BrokenArtifactTests(unittest.TestCase):
 
 
 
+class PagesDeployTests(unittest.TestCase):
+    """deploy-pages sem `environment` "passa" sem criar deployment nenhum.
+
+    Foi o bug do run 47945692262 em main: o job verde, o site publicado
+    continuava o antigo, e nada no status dizia isso.
+    """
+
+    def test_deploy_pages_without_environment_is_an_error(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(os.path.join(root, ".github/workflows/p.yml"),
+                  "name: p\non:\n  workflow_dispatch: {}\n"
+                  "permissions:\n  contents: read\n  pages: write\n"
+                  "  id-token: write\n"
+                  "jobs:\n  d:\n    runs-on: ubuntu-latest\n"
+                  "    timeout-minutes: 5\n    steps:\n"
+                  "      - uses: actions/upload-pages-artifact@v5\n"
+                  "        with:\n          path: site\n"
+                  "      - uses: actions/deploy-pages@v5\n")
+            errors, _ = lint_workflows.Linter(root, strict=True).run()
+            self.assertTrue(any("environment" in e for e in errors), errors)
+
+    def test_every_deploy_pages_has_environment_and_artifact(self):
+        errors, _ = lint_workflows.Linter(ROOT, strict=True).run()
+        self.assertEqual(errors, [])
+
+    def test_publish_job_runs_only_after_assembly(self):
+        import yaml
+        with open(os.path.join(ROOT, ".github/workflows/build.yml"),
+                  encoding="utf-8") as fh:
+            build = yaml.safe_load(fh)
+        publish = build["jobs"]["publish"]
+        # o deploy real depende do job que monta (nunca publica site vazio)
+        self.assertIn("deploy", publish["needs"])
+        self.assertIn("main", str(publish["if"]))
+        self.assertEqual(publish["environment"]["name"], "github-pages")
+        # e o job de montagem NÃO declara o environment (branch policy só main)
+        self.assertNotIn("environment", build["jobs"]["deploy"])
+
+
 class LintParserTests(unittest.TestCase):
     """Linter sem parser não pode dizer "0 erros" (falso verde)."""
 
