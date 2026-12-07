@@ -312,20 +312,43 @@ jobs:
       - name: Checkout Kuack-multi
         uses: actions/checkout@v7
 
-      - name: Baixar artifacts de build
+      # pattern com chaves (`{site,fail,skip}-*`) NÃO casa com o
+      # download-artifact: o deploy montava um site vazio em run silencioso.
+      # Baixa tudo (poucos artifacts) e o assemble filtra por prefixo.
+      - name: Baixar artifacts do run
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
           path: ${{ runner.temp }}/artifacts
-          pattern: "{site,fail,skip}-*"
           merge-multiple: false
 
-      - name: Baixar artifact de patches (catálogos)
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          name: patches-${{ needs.patches.outputs.kuack_sha }}
-          path: ${{ runner.temp }}/patchart
+      - name: Conferir artifacts baixados
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/artifacts"
+          echo "artifacts baixados:"
+          find "$ROOT" -maxdepth 2 -mindepth 1 -type d 2>/dev/null \
+            | sed "s|$ROOT/||" | sort | sed 's/^/  /'
+          n=$(find "$ROOT" -maxdepth 2 -mindepth 1 -type d 2>/dev/null \
+              | grep -cE '/(site|fail|skip)-[^/]+$' || true)
+          echo "artifacts de versão: $n"
+          {
+            echo "### Artifacts do deploy"
+            echo ""
+            echo '```'
+            find "$ROOT" -maxdepth 2 -mindepth 1 -type d 2>/dev/null \
+              | sed "s|$ROOT/||" | sort
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$n" -eq 0 ]; then
+            # cada perna da matriz sempre publica um artifact (site, fail ou
+            # skip) — inclusive versões unsupported. Zero artifacts com a
+            # matriz executada é bug de pipeline, não "nada para publicar".
+            echo "::error::nenhum artifact site|fail|skip-<versao> encontrado (build=$BUILD_RESULT)"
+            exit 1
+          fi
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
 
       - name: Montar site/ e status/
         run: |
@@ -336,20 +359,40 @@ jobs:
             --status-dir status \
             --versions meta/versions.json
 
+      - name: Conferir o site montado
+        run: |
+          set -euo pipefail
+          test -f site/index.html || { echo "::error::site/index.html não gerado"; exit 1; }
+          verdes=$(find site -mindepth 1 -maxdepth 1 -type d ! -name logs \
+                    -exec test -f '{}/index.html' \; -print | wc -l)
+          logs=$(find site/logs -name '*.log' | wc -l)
+          echo "site/index.html ok | builds publicadas: $verdes | logs: $logs | $(du -sh site | cut -f1)"
+          {
+            echo "### Site montado"
+            echo ""
+            echo "- builds publicadas: **$verdes**"
+            echo "- logs: **$logs**"
+            echo "- tamanho: $(du -sh site | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Commitar catálogos gerados (PATCHES.md, manifest, status/, last_sha)
         env:
           KUACK_SHA: ${{ needs.patches.outputs.kuack_sha }}
         run: |
           set -euo pipefail
-          if [ -f "$RUNNER_TEMP/patchart/sha.txt" ] \
-             && [ -f "$RUNNER_TEMP/patchart/PATCHES.md" ]; then
-            cp "$RUNNER_TEMP/patchart/PATCHES.md" PATCHES.md
-            if [ -f "$RUNNER_TEMP/patchart/patches/assets/manifest.json" ]; then
+          PATCHART=$(find "$RUNNER_TEMP/artifacts" -maxdepth 2 -type d \
+                       -name "patches-*" | head -1 || true)
+          if [ -n "$PATCHART" ] && [ -f "$PATCHART/sha.txt" ] \
+             && [ -f "$PATCHART/PATCHES.md" ]; then
+            cp "$PATCHART/PATCHES.md" PATCHES.md
+            if [ -f "$PATCHART/patches/assets/manifest.json" ]; then
               mkdir -p patches/assets
-              cp "$RUNNER_TEMP/patchart/patches/assets/manifest.json" \
+              cp "$PATCHART/patches/assets/manifest.json" \
                  patches/assets/manifest.json
             fi
-            cat "$RUNNER_TEMP/patchart/sha.txt" > meta/last_sha.txt
+            cat "$PATCHART/sha.txt" > meta/last_sha.txt
+          else
+            echo "::warning::artifact de patches não encontrado; catálogos não atualizados neste run"
           fi
           git config user.name "kuack-multi-bot"
           git config user.email "kuack-multi-bot@users.noreply.github.com"
