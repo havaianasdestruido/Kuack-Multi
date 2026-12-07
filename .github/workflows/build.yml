@@ -372,9 +372,6 @@ jobs:
       - name: Publicar no GitHub Pages
         id: deployment
         if: github.ref == 'refs/heads/main'
-        environment:
-          name: github-pages
-          url: ${{ steps.deployment.outputs.page_url }}
         uses: actions/deploy-pages@v5
 
       - name: Avisar que o deploy só roda em main

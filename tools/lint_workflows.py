@@ -314,17 +314,20 @@ class Linter:
                     self.error(rel, "job %s publica no Pages sem `%s: write` no "
                                     "workflow" % (jid, scope))
             # deploy com environment de branch policy: se o environment está
-            # no job inteiro, refs fora da policy morrem em startup failure
-            # (sem steps nem logs). O correto é condicionar por ref.
-            for step in (self._steps_of(doc, jid)):
-                if isinstance(step.get("uses"), str) and \
-                        step["uses"].startswith("actions/deploy-pages"):
-                    if step.get("environment") is None:
-                        if "environment" in (doc.get("jobs", {}).get(jid) or {}):
-                            self.warn(rel, "job %s: environment no job inteiro; "
-                                           "deploy-pages deveria ter `if:` de "
-                                           "branch (policy só permite main)"
-                                      % jid)
+            # no JOB inteiro, refs fora da policy morrem em startup failure
+            # (sem steps nem logs) — bug já cometido. `environment` em step
+            # não existe no schema do Actions ("Unexpected value" no parse).
+            for step in self._steps_of(doc, jid):
+                uses = step.get("uses")
+                if isinstance(uses, str) and "environment" in step:
+                    self.error(rel, "job %s step %r: `environment` não é "
+                                    "válido em step (só no job)" % (jid, uses))
+                if isinstance(uses, str) and uses.startswith("actions/deploy-pages"):
+                    job = (doc.get("jobs") or {}).get(jid) or {}
+                    if "environment" in job and not str(job.get("if", "")):
+                        self.warn(rel, "job %s: environment no job inteiro e sem "
+                                       "`if:` de ref; refs fora da branch policy "
+                                       "morrem em startup failure" % jid)
 
     def check_job_call(self, rel, doc, jid, job, jobs):
         """Valida um job que chama outro workflow (`uses:` local)."""

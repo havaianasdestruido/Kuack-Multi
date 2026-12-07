@@ -476,5 +476,32 @@ class BrokenArtifactTests(unittest.TestCase):
                 self.assertNotIn('href="./1.8/"', fh.read())
 
 
+
+
+class ActionSchemaTests(unittest.TestCase):
+    """Coisas que o GitHub recusa no parse (startup_failure sem log)."""
+
+    def test_environment_is_not_allowed_at_step_level(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(os.path.join(root, ".github/workflows/p.yml"),
+                  "name: p\non:\n  workflow_dispatch: {}\n"
+                  "permissions:\n  contents: read\n  pages: write\n"
+                  "  id-token: write\n"
+                  "jobs:\n  d:\n    runs-on: ubuntu-latest\n"
+                  "    timeout-minutes: 5\n"
+                  "    steps:\n"
+                  "      - uses: actions/upload-pages-artifact@v5\n"
+                  "        with:\n          path: site\n"
+                  "      - uses: actions/deploy-pages@v5\n"
+                  "        environment:\n          name: github-pages\n")
+            errors, _ = lint_workflows.Linter(root).run()
+            self.assertTrue(any("environment" in e and "step" in e
+                                for e in errors), errors)
+
+    def test_repository_does_not_put_environment_in_steps(self):
+        errors, _ = lint_workflows.Linter(ROOT, strict=True).run()
+        self.assertEqual(errors, [])
+
+
 if __name__ == "__main__":
     unittest.main()
