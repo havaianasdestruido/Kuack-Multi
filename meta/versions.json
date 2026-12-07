@@ -29,7 +29,7 @@
   },
   "1.5.2": {
     "column": "secondary",
-    "note": "clássico GWT, outra linha de código"
+    "note": "GWT clássico, outra linha de código"
   },
   "1.6.1": {
     "column": "untested",
@@ -81,7 +81,7 @@
   },
   "1.8": {
     "column": "untested",
-    "note": "sem frame oficial 1.8 fora do 1.8.8"
+    "note": "sem frame oficial 1.8; só 1.8.8 tem build"
   },
   "1.8.1": {
     "column": "untested",
@@ -117,7 +117,7 @@
   },
   "1.8.9": {
     "column": "untested",
-    "note": "sem frame oficial 1.8.9 (1.8.x só tem 1.8.8)"
+    "note": "sem frame oficial 1.8.9; árvore pública é 1.8.8"
   },
   "1.9": {
     "column": "untested",
@@ -173,7 +173,7 @@
   },
   "1.12.2": {
     "column": "heavy",
-    "note": "mapeamentos MCP prontos; falta frame de plataforma"
+    "note": "MCP pronto, falta frame de plataforma"
   },
   "1.13": {
     "column": "untested",

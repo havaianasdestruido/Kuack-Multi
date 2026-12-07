@@ -296,13 +296,15 @@ jobs:
   deploy:
     name: Publicar no GitHub Pages
     needs: [patches, build]
+    # O environment `github-pages` tem branch policy `main`: em qualquer
+    # outro ref o job nem começa (startup failure, sem steps nem logs) se
+    # declarar o environment. Por isso o environment é aplicado só no
+    # deploy real (step-level); o job em si roda em qualquer branch e o
+    # deploy da PR/teste é pulado com aviso.
     if: always() && needs.build.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # O commit dos catálogos usa contents: write (nível do workflow).
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -362,26 +364,26 @@ jobs:
           fi
 
       - name: Upload do site para o Pages
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
-      # Em branch de PR/teste o environment `github-pages` (branch policy:
-      # main) rejeita o deploy. Isso não é falha de build: o site/ está nos
-      # artifacts e o run avisa. Em main o deploy é obrigatório.
       - name: Publicar no GitHub Pages
         id: deployment
-        continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+        if: github.ref == 'refs/heads/main'
+        environment:
+          name: github-pages
+          url: ${{ steps.deployment.outputs.page_url }}
         uses: actions/deploy-pages@v5
 
-      - name: Avisar quando o Pages recusou (branch sem policy)
-        if: steps.deployment.outcome == 'failure'
+      - name: Avisar que o deploy só roda em main
+        if: github.ref != 'refs/heads/main'
         run: |
-          echo "::warning::deploy-pages recusado (environment github-pages só permite main). O catálogo e os artifacts deste run estão válidos; o site publica no merge em main."
+          echo "::notice::ref $GITHUB_REF não é main: deploy no Pages pulado (o environment github-pages só permite main). O site/ montado está nos artifacts; o Pages atualiza no merge em main."
           {
             echo "### Pages"
             echo ""
-            echo "Deploy recusado pelo environment \`github-pages\` (branch policy: \`main\`)."
-            echo "Os artifacts \`site-*\` deste run estão válidos e o site publicado"
-            echo "continua o anterior até o merge em \`main\`."
+            echo "Deploy pulado: ref \`$GITHUB_REF\` não é \`refs/heads/main\` (branch policy do environment \`github-pages\`)."
+            echo "O site montado está nos artifacts deste run; o Pages atualiza no merge em main."
           } >> "$GITHUB_STEP_SUMMARY"

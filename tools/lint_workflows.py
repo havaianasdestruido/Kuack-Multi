@@ -313,6 +313,18 @@ class Linter:
                 if perm.get(scope) != "write":
                     self.error(rel, "job %s publica no Pages sem `%s: write` no "
                                     "workflow" % (jid, scope))
+            # deploy com environment de branch policy: se o environment está
+            # no job inteiro, refs fora da policy morrem em startup failure
+            # (sem steps nem logs). O correto é condicionar por ref.
+            for step in (self._steps_of(doc, jid)):
+                if isinstance(step.get("uses"), str) and \
+                        step["uses"].startswith("actions/deploy-pages"):
+                    if step.get("environment") is None:
+                        if "environment" in (doc.get("jobs", {}).get(jid) or {}):
+                            self.warn(rel, "job %s: environment no job inteiro; "
+                                           "deploy-pages deveria ter `if:` de "
+                                           "branch (policy só permite main)"
+                                      % jid)
 
     def check_job_call(self, rel, doc, jid, job, jobs):
         """Valida um job que chama outro workflow (`uses:` local)."""
@@ -326,6 +338,11 @@ class Linter:
         for dep in self._as_list(job.get("needs")):
             if dep not in jobs:
                 self.error(rel, "job %s depende de %r (não existe)" % (jid, dep))
+
+    def _steps_of(self, doc, jid):
+        job = (doc.get("jobs") or {}).get(jid) or {}
+        steps = job.get("steps") or []
+        return [s for s in steps if isinstance(s, dict)]
 
     @staticmethod
     def _as_list(value):
