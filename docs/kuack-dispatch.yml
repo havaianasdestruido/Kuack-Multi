@@ -2,8 +2,11 @@
 # (.github/workflows/kuack-dispatch.yml no repo havaianasdestruido/Kuack-1.8)
 #
 # Envia repository_dispatch ao Kuack-multi a cada push na branch principal,
-# para que o Kuack-multi sincronize e reconstrua todas as versões sozinho.
-# Sem este workflow, o fallback é o cron de 4h do sync.yml do Kuack-multi.
+# para que o Kuack-multi meça a fila de commits e rebuild (matriz completa
+# de todas as versões do site) quando ela passar de 10 — fora disso o
+# rebuild só roda na segunda 00:00 UTC (política de fila no README do
+# Kuack-Multi, tools/queue_gate.py). Sem este workflow, o fallback é a
+# checagem da fila pelo cron de 4h do sync.yml do Kuack-multi.
 #
 # Pré-requisito: secret MULTI_DISPATCH_TOKEN no Kuack-1.8 (ver README.md,
 # seção "Gatilho automático", para como criar o token fine-grained).
