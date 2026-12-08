@@ -81,7 +81,7 @@ jobs:
           python3 tools/versions.py --validate --discover \
             --json "$RUNNER_TEMP/versions.json" \
             --summary "$GITHUB_STEP_SUMMARY"
-      - name: Aplicar filtro de versões (workflow_dispatch)
+      - name: Aplicar filtro de versões + cobertura do site
         id: list
         env:
           WANTED: ${{ inputs.versions }}
@@ -99,6 +99,17 @@ jobs:
               if missing:
                   raise SystemExit("versões fora da lista: %s" % ", ".join(missing))
               versions = [v for v in versions if v in keep]
+          else:
+              # Garantia da política de fila: todo rebuild cobre TODAS as
+              # versões exibidas no site (meta/versions.json), além de
+              # quaisquer descobertas novas do manifesto. O filtro manual
+              # (WANTED) é a única forma legítima de build parcial.
+              with open("meta/versions.json", encoding="utf-8") as fh:
+                  site = json.load(fh)
+              missing = sorted(set(site) - set(versions))
+              if missing:
+                  raise SystemExit("versões do site fora da matriz: %s"
+                                   % ", ".join(missing))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write("versions=%s\n" % json.dumps(versions))
               out.write("count=%d\n" % len(versions))

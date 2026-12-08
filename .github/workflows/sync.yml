@@ -1,15 +1,30 @@
 name: Sync Kuack-1.8
 
-# Fase 2 do Kuack-multi — detecção de mudança no Kuack-1.8 (repo leve).
+# Fase 2 do Kuack-multi — detecção de mudança no Kuack-1.8 (repo leve),
+# agora com a POLÍTICA DE FILA: o Kuack-multi não rebuilda a cada push.
+# Um rebuild roda a matriz COMPLETA — todas as versões exibidas no site —
+# e só dispara quando (tools/queue_gate.py):
+#
+#   * a fila passar de 10 commits do Kuack-1.8 além de meta/last_sha.txt
+#     ("muitas mudanças em pouco tempo": patch importante ou grande
+#     adição de conteúdo), ou
+#   * for a segunda 00:00 UTC (cron `0 0 * * 1`) — rebuild semanal
+#     garantido, mesmo com a fila vazia (rede de segurança), ou
+#   * `force` no workflow_dispatch — operação manual.
+#
+# Fora disso o run para no job leve de sync (só mede a fila) e NÃO chama o
+# build.yml.
+#
 # Gatilhos:
 #   * repository_dispatch (kuack-updated) — workflow leve no Kuack-1.8
 #     (ver docs/kuack-dispatch.yml; precisa do secret MULTI_DISPATCH_TOKEN lá).
-#   * cron a cada 4h — fallback sem token: compara o SHA do HEAD com
-#     meta/last_sha.txt e só roda o build se mudou.
-#   * workflow_dispatch — manual (opcional; nunca necessário no fluxo normal).
+#   * cron `17 */4 * * *` — checagem da fila (fallback sem token): mede os
+#     commits não processados e só builda com fila > 10.
+#   * cron `0 0 * * 1` — o build semanal de segunda 00:00 UTC (sempre).
+#   * workflow_dispatch — manual (force para rebuild fora da política).
 # Quem faz o trabalho pesado (extract + matriz + deploy) é o build.yml,
 # chamado via workflow_call. O meta/last_sha.txt é commitado pelo job deploy
-# do build.yml (último SHA *processado*), evitando loops de retry no cron.
+# do build.yml (último SHA *processado*) e é a base da medida da fila.
 #
 # ATENÇÃO (regressão histórica): as permissões aqui precisam COBRIR as que o
 # build.yml pede (`contents: write`, `pages: write`, `id-token: write`).
@@ -21,16 +36,19 @@ on:
   repository_dispatch:
     types: [kuack-updated]
   schedule:
+    # checagem da fila (barata): builda só com >10 commits não processados
     - cron: "17 */4 * * *"
+    # build semanal garantido: toda segunda 00:00 UTC, fila vazia ou não
+    - cron: "0 0 * * 1"
   workflow_dispatch:
     inputs:
       force:
-        description: "Força reprocessamento mesmo sem mudança de SHA"
+        description: "Força rebuild mesmo sem fila > 10 (fora da segunda 00:00 UTC)"
         required: false
         type: boolean
         default: false
       versions:
-        description: "Versões separadas por vírgula (vazio = todas)"
+        description: "Versões separadas por vírgula (vazio = todas as do site)"
         required: false
         type: string
       smoke:
@@ -51,6 +69,7 @@ concurrency:
 
 env:
   KUACK_URL: https://github.com/havaianasdestruido/Kuack-1.8.git
+  KUACK_REPO: havaianasdestruido/Kuack-1.8
 
 jobs:
   sync:
@@ -58,8 +77,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      changed: ${{ steps.changed.outputs.changed }}
       sha: ${{ steps.sha.outputs.sha }}
+      queue: ${{ steps.queue.outputs.queue }}
+      should_build: ${{ steps.gate.outputs.should_build }}
     steps:
       - name: Checkout Kuack-multi
         uses: actions/checkout@v7
@@ -82,39 +102,82 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Kuack-1.8: $SHA"
 
-      - name: Comparar com meta/last_sha.txt
-        id: changed
+      # Fila = commits do Kuack-1.8 ainda não processados pelo Kuack-multi
+      # (além de meta/last_sha.txt) — "mais de 10 commits comparado com o
+      # Kuack-multi". Medida com a API de compare (leve, sem clone).
+      - name: Medir a fila de commits do Kuack-1.8
+        id: queue
         env:
-          FORCE: ${{ inputs.force }}
+          GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
           LAST=$(cat meta/last_sha.txt 2>/dev/null || echo "")
-          if [ "$LAST" != "$HEAD_SHA" ] || [ "$FORCE" = "true" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "mudança detectada (last=$LAST)"
+          if [ -z "$LAST" ]; then
+            # nada processado ainda: o histórico inteiro está na fila
+            QUEUE=all
+          elif [ "$LAST" = "$HEAD_SHA" ]; then
+            QUEUE=0
           else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "sem mudança; nada a fazer"
+            QUEUE=$(gh api "repos/$KUACK_REPO/compare/$LAST...$HEAD_SHA" \
+                      --jq '.ahead_by' || echo unknown)
+            case "$QUEUE" in
+              ''|*[!0-9]*) QUEUE=unknown ;;
+            esac
           fi
+          if [ "$QUEUE" = "unknown" ]; then
+            echo "::warning::fila não mensurável (compare $LAST...$HEAD_SHA); sem rebuild fora da segunda 00:00 UTC"
+          fi
+          echo "queue=$QUEUE" >> "$GITHUB_OUTPUT"
+          echo "fila do Kuack-1.8: $QUEUE commit(s) além de ${LAST:-nenhum}"
+
+      - name: Decidir se rebuilda (tools/queue_gate.py)
+        id: gate
+        env:
+          QUEUE: ${{ steps.queue.outputs.queue }}
+          SCHEDULE: ${{ github.event.schedule }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          EXTRA=""
+          # o cron `0 0 * * 1` é o build semanal garantido de segunda 00:00 UTC
+          if [ "$SCHEDULE" = "0 0 * * 1" ]; then EXTRA="$EXTRA --weekly"; fi
+          if [ "$FORCE" = "true" ]; then EXTRA="$EXTRA --force"; fi
+          python3 tools/queue_gate.py --queue "$QUEUE" $EXTRA \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Sumário do sync
+        if: always()
+        env:
+          HEAD_SHA: ${{ steps.sha.outputs.sha }}
+          QUEUE: ${{ steps.queue.outputs.queue }}
+          SHOULD: ${{ steps.gate.outputs.should_build }}
+          REASON: ${{ steps.gate.outputs.reason }}
+        run: |
+          set -euo pipefail
+          LAST=$(cat meta/last_sha.txt 2>/dev/null || echo "")
           {
             echo "### Sync"
             echo ""
             echo "- Kuack-1.8: \`$HEAD_SHA\`"
             echo "- último processado: \`${LAST:-nenhum}\`"
-            echo "- mudança: \`$([ "$LAST" != "$HEAD_SHA" ] && echo true || echo false)\`"
+            echo "- fila: \`$QUEUE\` commit(s) não processado(s)"
+            echo "- rebuild: \`$SHOULD\` — $REASON"
           } >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: Build em matriz
     needs: sync
-    if: needs.sync.outputs.changed == 'true'
+    if: needs.sync.outputs.should_build == 'true'
     uses: ./.github/workflows/build.yml
     # `secrets: inherit` não é necessário (nenhum secret é usado), mas o
     # contrato de permissões é: o chamador precisa grantar o que o chamado
     # declara (`permissions:` acima). O linter valida.
     with:
       kuack_sha: ${{ needs.sync.outputs.sha }}
+      # vazio em cron/dispatch: o build.yml cobre TODAS as versões exibidas
+      # no site (mais as descobertas novas do manifesto); o filtro manual é
+      # só para recuperação pontual
       versions: ${{ inputs.versions }}
       # repository_dispatch/cron não têm inputs: smoke ligado por padrão;
       # no workflow_dispatch vale o escolhido (inclusive false)

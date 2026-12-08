@@ -18,7 +18,10 @@ Você só dá push no **Kuack-1.8**. O resto acontece sozinho:
 ```
 push no Kuack-1.8
   -> (gatilho) repository_dispatch / cron de 4h no Kuack-multi
-  -> sync.yml: compara o SHA com meta/last_sha.txt (nada commita)
+  -> sync.yml: mede a fila de commits não processados (além de
+     meta/last_sha.txt) e só rebuilda com fila > 10, na segunda 00:00 UTC
+     ou com --force (tools/queue_gate.py); cada rebuild roda a matriz
+     COMPLETA — todas as versões exibidas no site
   -> build.yml:
        list     -> valida meta/versions.json (tools/versions.py) e descobre
                    releases novas no manifesto (entram como "untested")
@@ -54,7 +57,7 @@ mostra a falha com link para o log (`logs/<versao>.log`) e para o run.
                      tests.yml (gate de PR: unitários + lint de workflow)
 tools/               extract_patches.py, fetch_inputs.py, build_version.py,
                      apply_patches.py, assemble_site.py, gen_index.py,
-                     smoke_test.py, smoke_gate.py, versions.py,
+                     smoke_test.py, smoke_gate.py, queue_gate.py, versions.py,
                      lint_workflows.py
 overrides/<versao>/  adaptações de versão: base.json (decisão de base),
                      build.sh (hook) e *.patch (nunca reescrevem o patch
@@ -129,17 +132,44 @@ workflow de [`docs/kuack-dispatch.yml`](docs/kuack-dispatch.yml) em
 
 Sem o token (ou se o dispatch devolver 403), a alternativa é um **classic PAT
 com escopo `repo`**, ou simplesmente confiar no fallback: o cron de 4 horas do
-`sync.yml` compara o SHA do HEAD do Kuack-1.8 com `meta/last_sha.txt` e só
-roda o build se mudou. O fluxo normal nunca exige passo manual.
+`sync.yml` mede a fila de commits do Kuack-1.8 não processados e só roda o
+build quando ela passa de 10 — o build semanal de **segunda 00:00 UTC**
+garante o resto. O fluxo normal nunca exige passo manual.
 
 > Status: o workflow de dispatch **ainda não está instalado** no Kuack-1.8
 > (lá hoje existem build.yml, publish-pages.yml e release-desktop.yml).
-> Enquanto isso, o cron de 4h mantém o catálogo sincronizado.
+> Enquanto isso, o cron de 4h mantém a fila monitorada (builds só com
+> fila > 10 ou na segunda 00:00 UTC).
 >
 > Sugestão: crie também a tag **`upstream-baseline`** no Kuack-1.8 apontando
 > para o SHA do upstream do Eaglercraft
 > (`4cb71c5033b9e42245963464976aaa9a799703b4`). A ferramenta de extração
 > prefere essa tag quando ela existe; sem ela, usa o SHA fixo pinado.
+
+## Política de rebuild (fila + segunda 00:00 UTC)
+
+O Kuack-multi **não** rebuilda a cada push no Kuack-1.8. Cada rebuild roda a
+matriz **completa** — todas as versões exibidas no site (mais quaisquer
+releases novas descobertas no manifesto) — e só dispara quando
+(`tools/queue_gate.py`, coberto por `tests/test_queue_gate.py`):
+
+| condição | rebuild? |
+|---|---|
+| fila > 10 commits do Kuack-1.8 além de `meta/last_sha.txt` | sim — mudança grande (patch importante ou grande adição de conteúdo) |
+| segunda 00:00 UTC (cron `0 0 * * 1`) | sim, sempre — fila vazia ou não |
+| `force` no `workflow_dispatch` | sim — operação manual |
+| resto (fila ≤ 10, inclusive fila não mensurável) | não — espera o próximo teto |
+
+A fila é medida pelo `sync.yml` a cada gatilho (dispatch ou cron de 4h),
+com a API de compare do GitHub (`ahead_by` de `meta/last_sha.txt`...HEAD do
+Kuack-1.8) — é a resposta a "quantos commits o Kuack-1.8 tem a mais
+comparado com o Kuack-multi". Sem `meta/last_sha.txt` (primeira execução) a
+fila é o histórico inteiro e o rebuild dispara. Fila **não mensurável**
+(API fora, SHA reescrito no Kuack-1.8) não rebuilda fora da política: sem
+fila > 10 comprovada, o gate pula e o build semanal de segunda é a rede de
+segurança. O `list` job do `build.yml` ainda falha a matriz se alguma
+versão do site sumir da lista de build, e um filtro manual de versões
+só existe para recuperação pontual.
 
 ## GitHub Pages (passo único, manual)
 
@@ -178,6 +208,9 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
 
 ## Regras
 
+- Rebuild só com fila > 10 ou no build semanal de segunda 00:00 UTC; cada
+  rebuild cobre todas as versões exibidas no site (filtro manual de versões
+  só para recuperação pontual).
 - Falha de hash = build vermelho com o motivo, nunca ignorada.
 - Se uma URL cair, tenta a próxima fonte antes de marcar vermelho (cada
   tentativa vai para o log).
@@ -201,7 +234,10 @@ automaticamente como `untested` (a descoberta ao vivo pelo manifesto roda em
 - **Fase 2 (concluída):** gatilho por dispatch + fallback cron; o
   `last_sha.txt` é commitado pelo CI a cada processamento. O workflow de
   dispatch para o Kuack-1.8 está pronto em `docs/kuack-dispatch.yml` (com
-  checagem do secret) e o `sync.yml` publica um summary por execução.
+  checagem do secret) e o `sync.yml` publica um summary por execução. A
+  política de rebuild (fila > 10 ou segunda 00:00 UTC — ver "Política de
+  rebuild") vive em `tools/queue_gate.py`, com o gate aplicado pelo
+  `sync.yml` antes de chamar o `build.yml`.
 - **Fase 3 (concluída):** matriz com um job por versão, isolados
   (`fail-fast: false`), cache por versão, smoke test Playwright com política
   explícita (`smoke_gate.py`: fail não publica), resumo por versão no run e
