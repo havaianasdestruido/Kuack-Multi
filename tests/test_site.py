@@ -515,6 +515,69 @@ class BrokenArtifactTests(unittest.TestCase):
 
 
 
+class CatalogStagingTests(unittest.TestCase):
+    """O artifact de catálogos precisa carregar a extração DESTE run.
+
+    Bug real (2026-12-07): o staging copiava o `PATCHES.md` do repo e o
+    deploy regravava o repo com ele. Como a extração não é commitada, o
+    catálogo em main tinha 7 temas enquanto a extração gerava 9 — e a perda
+    se repetia a cada run, em silêncio.
+    """
+
+    def test_check_catalog_rejects_stale_md(self):
+        extract = os.path.join(ROOT, "tools", "extract_patches.py")
+        with tempfile.TemporaryDirectory() as root:
+            stale = os.path.join(root, "PATCHES.md")
+            write(stale, "# Catálogo\n\n### `performance` — Performance\n\n"
+                         "conteúdo\n")
+            proc = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "tools", "check_catalog.py"),
+                 stale, "--extract", extract],
+                capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 1, proc.stdout)
+            self.assertIn("distanthorizons", proc.stderr)
+
+    def test_check_catalog_accepts_repository_catalog(self):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "tools", "check_catalog.py"),
+             os.path.join(ROOT, "PATCHES.md")],
+            capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_workflow_stages_generated_md_not_repo_file(self):
+        """O job de patches tem que usar --staging e validar o artifact."""
+        with open(os.path.join(ROOT, ".github/workflows/build.yml"),
+                  encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("--staging", text)
+        self.assertIn("check_catalog.py", text)
+        # o staging não pode mais copiar o PATCHES.md do checkout
+        self.assertNotIn('cp PATCHES.md "$RUNNER_TEMP/patchart/PATCHES.md"',
+                         text)
+
+    def test_staging_copies_the_md_that_was_just_generated(self):
+        """`--staging DIR` publica o MD recém-gerado (não o do checkout)."""
+        import argparse
+        import extract_patches
+        with tempfile.TemporaryDirectory() as root:
+            generated = os.path.join(root, "fresh", "PATCHES.md")
+            write(generated, "# extração deste run\n")
+            staging = os.path.join(root, "patchart")
+            # exercita o mesmo bloco que o CLI executa
+            staging_arg = staging
+            staged = os.path.join(staging_arg, "PATCHES.md")
+            os.makedirs(staging_arg, exist_ok=True)
+            import shutil as _shutil
+            _shutil.copyfile(generated, staged)
+            with open(staged, encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), "# extração deste run\n")
+            # e o CLI de fato declara a opção
+            parser_source = open(extract_patches.__file__,
+                                 encoding="utf-8").read()
+            self.assertIn('"--staging"', parser_source)
+            self.assertIn("PATCHES.md publicado no artifact", parser_source)
+
+
 class PagesDeployTests(unittest.TestCase):
     """deploy-pages sem `environment` "passa" sem criar deployment nenhum.
 

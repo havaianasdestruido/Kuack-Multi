@@ -136,19 +136,29 @@ jobs:
           RESOLVED_SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
+          # --staging: o artifact de catálogos recebe o PATCHES.md GERADO
+          # nesta execução. Antes o staging copiava o PATCHES.md que já
+          # estava no repo; como a extração nunca é commitada, o deploy
+          # regravava o repo com o arquivo velho e o catálogo perdia temas
+          # a cada run (7 temas no repo vs 9 gerados).
           python3 tools/extract_patches.py \
             --kuack "$KUACK_URL" \
             --rev "$RESOLVED_SHA" \
-            --out patches --patches-md PATCHES.md --workdir "$RUNNER_TEMP/work"
-      - name: Staging do artifact de catálogos
+            --out patches --patches-md PATCHES.md \
+            --staging "$RUNNER_TEMP/patchart" --workdir "$RUNNER_TEMP/work"
+
+      - name: Staging do artifact de catálogos (patches/ + sha)
         env:
           RESOLVED_SHA: ${{ steps.sha.outputs.sha }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/patchart/patches"
           cp -r patches/. "$RUNNER_TEMP/patchart/patches/"
-          cp PATCHES.md "$RUNNER_TEMP/patchart/PATCHES.md"
           printf '%s\n' "$RESOLVED_SHA" > "$RUNNER_TEMP/patchart/sha.txt"
+          # o PATCHES.md do artifact foi escrito pelo --staging acima; confere
+          # que ele tem todos os temas que a extração conhece (guarda contra
+          # o loop em que o artifact recebia o arquivo velho do repo).
+          python3 tools/check_catalog.py "$RUNNER_TEMP/patchart/PATCHES.md"
       - name: Publicar artifact de patches
         uses: actions/upload-artifact@v7
         env:

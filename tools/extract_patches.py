@@ -586,6 +586,10 @@ def main():
     ap.add_argument("--out", default="patches", help="diretório de saída dos patches")
     ap.add_argument("--patches-md", default="PATCHES.md",
                     help="caminho do PATCHES.md gerado")
+    ap.add_argument("--staging", default=None,
+                    help="diretório extra onde copiar os patches + PATCHES.md "
+                         "(é o artifact consumido pelo deploy; o PATCHES.md "
+                         "publicado sai DAQUI, não do arquivo do repo)")
     ap.add_argument("--workdir", default=None,
                     help="diretório de trabalho (clone); padrão: temporário")
     ap.add_argument("--baseline-mc", default=None)
@@ -840,6 +844,17 @@ def main():
         fh.write("\n".join(lines))
 
     print("[extract] PATCHES.md gerado: %s" % args.patches_md)
+
+    # O artifact de catálogos tem que sair do que ACABOU de ser gerado aqui.
+    # (Bug real: o job de patches copiava o PATCHES.md que já estava no repo;
+    # como a extração nunca commita o que gera, o deploy regravava o repo com
+    # o arquivo velho — o catálogo perdia temas a cada run.)
+    if args.staging:
+        import shutil as _shutil
+        staged = os.path.join(args.staging, "PATCHES.md")
+        os.makedirs(args.staging, exist_ok=True)
+        _shutil.copyfile(args.patches_md, staged)
+        print("[extract] PATCHES.md publicado no artifact: %s" % staged)
     print("[extract] total: %d arquivos Java, %d temas, %d excluídos"
           % (total_files, sum(1 for t in THEMES if by_theme[t]), len(excluded)))
     return 0
