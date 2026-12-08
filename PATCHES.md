@@ -2,11 +2,11 @@
 
 Gerado por `tools/extract_patches.py` a partir do HEAD do Kuack-1.8. Os arquivos `patches/<tema>.patch` são artefatos de build (regenerados a cada sync); este catálogo é versionado.
 
-- Kuack-1.8 HEAD: `5979d219f5718e32b64a728af0b9b241c39b2461`
+- Kuack-1.8 HEAD: `04d9e5bd7878f0c9d54fb932df1d33e3242136d8`
 - Baseline Minecraft (import do fonte 1.8.8): `a9dae04f6d88edaaa6c3a33443151b8c11fe9609`
 - Baseline Eaglercraft (upstream): `4cb71c5033b9e42245963464976aaa9a799703b4`
-- Arquivos Java alterados: **131** (+23075/−442)
-- Gerado em: 2026-12-07T23:47:36.161859+00:00
+- Arquivos Java alterados: **131** (+23190/−442)
+- Gerado em: 2026-12-08T00:08:06.155722+00:00
 
 ## Como as baselines foram escolhidas
 
@@ -177,7 +177,7 @@ Minimapa estilo Xaero: renderização e layout (`MinimapRenderer`, `MinimapLayou
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/FairPlayState.java` | 146 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapAPI.java` | 1129 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapChunkTile.java` | 79 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapConfig.java` | 2473 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapConfig.java` | 2571 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapLayout.java` | 192 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapMath.java` | 158 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/MinimapRenderer.java` | 1056 | 0 |
@@ -192,7 +192,7 @@ Minimapa estilo Xaero: renderização e layout (`MinimapRenderer`, `MinimapLayou
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapOptionButton.java` | 80 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapPosition.java` | 213 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapScreen.java` | 123 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapSettings.java` | 775 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapSettings.java` | 792 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapSlider.java` | 100 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapTextPrompt.java` | 161 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/xaerominimap/gui/GuiMinimapWaypoints.java` | 1092 | 0 |

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T23:47:36.158415+00:00",
-  "kuack_sha": "5979d219f5718e32b64a728af0b9b241c39b2461",
+  "generated_at": "2026-12-08T00:08:06.153034+00:00",
+  "kuack_sha": "04d9e5bd7878f0c9d54fb932df1d33e3242136d8",
   "baseline_mc": "a9dae04f6d88edaaa6c3a33443151b8c11fe9609",
   "baseline_eagler": "4cb71c5033b9e42245963464976aaa9a799703b4",
   "note": "Binários (packs .zip, .png, .mdl) NÃO são commitados: são buscados do checkout do Kuack-1.8 em tempo de build. assets.patch contém só os arquivos texto incluídos.",
@@ -1269,16 +1269,16 @@
       "path": "sources/setup/workspace_template/javascript/lang/pt_BR.lang",
       "status": "M",
       "old_path": null,
-      "last_commit": "088c04d176c92b59e81bbf012ac3d312af1edeaf",
-      "last_commit_subject": "feat: port Xaero's Minimap natively into Kuack-1.8",
+      "last_commit": "26507a72f8a42e24356b6cce34659c80029620a8",
+      "last_commit_subject": "Add entity radar presets to Xaero's Minimap",
       "is_minecraft_asset": false,
       "is_recompression": false,
       "is_text": true,
       "action": "include",
       "reason": "",
       "size_before": 124210,
-      "size_after": 216953,
-      "sha256": "eff7a6026383478b9a39217bd3e97f40338a8597e857a2c56a2186e6ae9f12c3"
+      "size_after": 217373,
+      "sha256": "2985f82a87f7bd5be2a0dbd55cc0c03bb444b12701c289a3f0103d3a286c464d"
     },
     {
       "path": "sources/setup/workspace_template/javascript/lang/pt_PT.lang",

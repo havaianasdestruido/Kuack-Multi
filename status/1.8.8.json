@@ -3,11 +3,11 @@
   "build": "ok",
   "kind": "site",
   "build_path": "eaglercraftx-teavm",
-  "kuack_sha": "5979d219f5718e32b64a728af0b9b241c39b2461",
-  "updated_at": "2026-12-07T23:49:03+00:00",
+  "kuack_sha": "04d9e5bd7878f0c9d54fb932df1d33e3242136d8",
+  "updated_at": "2026-12-08T00:09:00+00:00",
   "reason": "34.2 MB em site/",
-  "smoke": "pass",
-  "smoke_detail": "tela de título renderizada ('Kuack 1.8')",
+  "smoke": "skipped",
+  "smoke_detail": "",
   "patches": {
     "status": "direct",
     "reason": "build direto do Kuack-1.8 — os patches já estão inclusos na árvore (fonte da verdade)"
@@ -18,5 +18,5 @@
     "compiler": "CompileLatestClientHeadless (buildtools do Kuack-1.8) + TeaVM"
   },
   "dry_run": false,
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47947627095"
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/47950812023"
 }
