@@ -1,0 +1,90 @@
+diff --git a/sources/main/java/net/minecraft/client/Minecraft.java b/sources/main/java/net/minecraft/client/Minecraft.java
+--- a/sources/main/java/net/minecraft/client/Minecraft.java
++++ b/sources/main/java/net/minecraft/client/Minecraft.java
+@@ -518,7 +518,85 @@
+ 
+ 	private void createDisplay() {
+ 		Display.create();
+-		Display.setTitle("Eaglercraft 1.8.9");
++		currentWindowTitle = buildWindowTitle();
++		Display.setTitle(currentWindowTitle);
++	}
++
++	/**
++	 * Builds the game window/tab title, in the format
++	 * "Kuack-1.8 - [SERVER NAME]:[USERNAME] | [PING]ms"
++	 * 
++	 * The server name comes from the ServerData of the server currently joined,
++	 * the username from the game session (which the server can override when it
++	 * logs the player in), and the ping from the tab list entry of the local
++	 * player, which the server keeps updated with the real latency
++	 */
++	public String buildWindowTitle() {
++		String serverName;
++		String username;
++		long ping = -1L;
++
++		if (theWorld == null && thePlayer == null) {
++			// main menu, nothing to report yet
++			return "Kuack 1.8";
++		}
++
++		if (isSingleplayer()) {
++			serverName = "Singleplayer";
++			if (theWorld != null) {
++				String worldName = theWorld.getWorldInfo().getWorldName();
++				if (worldName != null && worldName.length() > 0) {
++					serverName = worldName;
++				}
++			}
++		} else if (currentServerData != null) {
++			serverName = currentServerData.serverName;
++			if (serverName == null || serverName.length() <= 0) {
++				serverName = currentServerData.serverIP;
++			}
++		} else {
++			serverName = "Multiplayer";
++		}
++
++		username = session.getProfile().getName();
++		if (thePlayer != null && thePlayer.getName() != null && thePlayer.getName().length() > 0) {
++			username = thePlayer.getName();
++		} else if (username == null || username.length() <= 0) {
++			username = EaglerProfile.getName();
++		}
++
++		NetHandlerPlayClient nethandler = getNetHandler();
++		if (nethandler != null && thePlayer != null) {
++			NetworkPlayerInfo info = nethandler.getPlayerInfo(thePlayer.getUniqueID());
++			if (info == null) {
++				info = nethandler.getPlayerInfo(thePlayer.getName());
++			}
++			if (info != null) {
++				ping = info.getResponseTime();
++			}
++		}
++
++		StringBuilder sb = new StringBuilder("Kuack-1.8 - ");
++		sb.append(serverName == null || serverName.length() <= 0 ? "???" : serverName);
++		sb.append(':').append(username == null || username.length() <= 0 ? "???" : username);
++		sb.append(" | ").append(ping >= 0L ? Long.toString(ping) : "?").append("ms");
++		return sb.toString();
++	}
++
++	/**
++	 * Refreshes the window/tab title, throttled to once per second
++	 */
++	private void updateWindowTitle() {
++		long now = getSystemTime();
++		if (windowTitleUpdateTime >= 0L && now - windowTitleUpdateTime < windowTitleInterval) {
++			return;
++		}
++		windowTitleUpdateTime = now;
++		String title = buildWindowTitle();
++		if (!title.equals(currentWindowTitle)) {
++			currentWindowTitle = title;
++			Display.setTitle(title);
++		}
+ 	}
+ 
+ 	private static boolean isJvm64bit() {

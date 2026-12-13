@@ -1,14 +1,16 @@
 {
   "_doc": [
-    "A 1.8.9 NÃO tem frame público verificado na linha 1.8.x: o EaglercraftX",
-    "oficial existe só para 1.8.8 e a árvore do 3kh0 é 1.8.8 (a 1.8.9 corrigiu",
-    "bugs de mapeamento/servidor, não a camada de plataforma).",
+    "A 1.8.9 usa o frame público verificado da linha 1.8.x (eaglercraftx-1.8.8",
+    "em meta/frames.json): a camada de navegador (TeaVM + shim LWJGL) é a",
+    "mesma entre 1.8.8 e 1.8.9 — a 1.8.9 corrigiu mapeamentos/servidor, não a",
+    "plataforma. O fonte da versão vem da decompilação do client.jar 1.8.9",
+    "(MCP 918) com os .edit do frame + javadoc oficiais; os arquivos em que o",
+    "decompilador trocou pares de identificadores vêm da decompilação de",
+    "referência 1.8.8 (mesma receita), e as strings de versão são portadas",
+    "depois (ver build_version.py VERSION_PORTS).",
     "",
-    "Quando houver um frame 1.8.9 verificado (repo+commit), adicione-o em",
-    "meta/frames.json e troque `kind` abaixo para `frame` com o nome do frame.",
-    "Enquanto isso, a versão fica honestamente `unsupported` (âmbar), nunca",
-    "verde com a build da 1.8.8 renomeada."
+    "Nada é renomeado de volta à mão: o port cobre só strings de versão."
   ],
-  "kind": "unsupported",
-  "reason": "sem frame EaglercraftX oficial para 1.8.9; a plataforma de navegador oficial existe só para 1.8.8"
+  "kind": "frame",
+  "frame": "eaglercraftx-1.8.8"
 }

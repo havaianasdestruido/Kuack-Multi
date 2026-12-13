@@ -434,60 +434,172 @@ def ensure_frame(frame, cache_dir, log):
     return dest, resolved
 
 
-def import_mc_from_mcp(mcp_zip, tree, log):
-    """Extrai `net/minecraft` de um zip MCP para tree/sources/main/java/.
+def fetch_version_jar(version, inputs_dir, cache_dir, log, dry_run=False):
+    """Baixa o client.jar da versão via fetch_inputs.py (hash do manifesto).
 
-    O layout do mcp918 difere por build (`sources/main/java/...` ou
-    `net/minecraft/...`), então procura o diretório `main/java` (ou o
-    `net/minecraft` solto) e copia só o que serve. Retorna (ok, detalhe).
+    O jar fica em <inputs_dir>/client.jar. O inputs-dir é por job no CI
+    (cache key leva a versão), então o client.jar não colide entre versões.
+    Retorna (ok, caminho_ou_motivo).
     """
-    staging = tree + "-mcp"
-    if os.path.isdir(staging):
-        shutil.rmtree(staging)
-    os.makedirs(staging)
-    with zipfile.ZipFile(mcp_zip) as archive:
-        names = [n for n in archive.namelist()
-                 if "net/minecraft/" in n and n.endswith(".java")]
-        if not names:
-            shutil.rmtree(staging, ignore_errors=True)
-            return False, "mcp sem fontes net/minecraft (%d entradas)" % len(
-                archive.namelist())
-        # extrai SÓ o que interessa (~1.5k de ~6.5k arquivos): o zip também
-        # carrega o resto do sources/ (lwjgl, teavm, setup), que deve vir do
-        # frame, não do MCP.
-        keep = {n for n in archive.namelist()
-                if (n.endswith(".java") and "net/minecraft/" in n)
-                or n in ("sources/main/java/net/minecraft/package-info.java",)}
-        for name in keep:
-            archive.extract(name, staging)
-    candidates = []
-    for root, dirs, _files in os.walk(staging):
-        if root.endswith(os.path.join("main", "java")) and \
-                os.path.isdir(os.path.join(root, "net", "minecraft")):
-            candidates.append((root, os.path.join(root, "net", "minecraft")))
-        elif os.path.basename(root) == "minecraft" and \
-                os.path.basename(os.path.dirname(root)) == "net":
-            candidates.append((root, root))
+    if os.path.isfile(os.path.join(inputs_dir, "client.jar")):
+        return True, os.path.join(inputs_dir, "client.jar")
+    if dry_run:
+        log.log("[dry-run] baixaria client.jar da %s via fetch_inputs" % version)
+        return True, os.path.join(inputs_dir, "client.jar")
+    proc = run_logged([sys.executable, os.path.join(HERE, "fetch_inputs.py"),
+                       "--version", version, "--mode", "full",
+                       "--out", inputs_dir, "--cache", cache_dir], log,
+                      timeout=1800)
+    jar = os.path.join(inputs_dir, "client.jar")
+    if proc.returncode != 0 or not os.path.isfile(jar):
+        return False, "fetch_inputs.py não produziu client.jar da %s" % version
+    return True, jar
+
+
+def run_decompile_driver(frame_dir, tree, mcp_zip, mc_jar, assets_json,
+                         workdir, tag, log):
+    """Compila e roda tools/decompile/DecompileDriver (InitMCP +
+    DecompileMinecraft com writeJavaDoc=true) com CWD=tree.
+
+    O driver aplica os .edit do frame e o javadoc (comentários MCP,
+    enumImport e transformações GL) — a mesma receita do InitTask oficial.
+    Retorna (ok, caminho_do_jar_ou_motivo).
+    """
+    import glob as _glob
+    bt_jar = os.path.join(frame_dir, "buildtools", "BuildTools.jar")
+    bt_deps = os.path.join(frame_dir, "buildtools", "deps")
+    if not os.path.isfile(bt_jar):
+        return False, "BuildTools.jar ausente no frame: %s" % bt_jar
+    cp_elems = [bt_jar]
+    if os.path.isdir(bt_deps):
+        cp_elems.extend(sorted(_glob.glob(os.path.join(bt_deps, "*.jar"))))
+    cp = os.pathsep.join(cp_elems)
+    driver_src = os.path.join(HERE, "decompile", "DecompileDriver.java")
+    if not os.path.isfile(driver_src):
+        return False, "tools/decompile/DecompileDriver.java ausente"
+    if not shutil.which("javac") or not shutil.which("java"):
+        return False, ("javac/java fora do PATH (o CI usa actions/setup-java; "
+                       "localmente instale um JDK 17)")
+    driver_out = os.path.join(workdir, "decompile-driver")
+    if os.path.isdir(driver_out):
+        shutil.rmtree(driver_out)
+    os.makedirs(driver_out)
+    proc = run_logged(["javac", "-nowarn", "-encoding", "UTF-8", "-cp", cp,
+                       "-d", driver_out, driver_src], log, timeout=600)
+    if proc.returncode != 0:
+        return False, "javac do DecompileDriver falhou (ver build.log)"
+    mcp_data = os.path.join(workdir, "mcp-data-" + tag)
+    if os.path.isdir(mcp_data):
+        shutil.rmtree(mcp_data)
+    out_dir = os.path.join(workdir, "minecraft-src-" + tag)
+    if os.path.isdir(out_dir):
+        shutil.rmtree(out_dir)
+    proc = run_logged(
+        ["java", "-Xmx1400m", "-cp",
+         os.pathsep.join([driver_out, cp]), "DecompileDriver",
+         os.path.abspath(mcp_zip), os.path.abspath(mcp_data),
+         os.path.abspath(mc_jar), os.path.abspath(out_dir),
+         os.path.abspath(assets_json)],
+        log, cwd=tree, timeout=3600)
+    jar = os.path.join(out_dir, "minecraft_src_javadoc.jar")
+    if proc.returncode != 0 or not os.path.isfile(jar):
+        return False, "DecompileDriver não produziu minecraft_src_javadoc.jar (%s)" % tag
+    log.log("fonte %s pronta: %s (%d bytes)" % (tag, jar, os.path.getsize(jar)))
+    return True, jar
+
+
+def compose_version_sources(jar_main, jar_ref, tree, log):
+    """Extrai net/minecraft de jar_main para tree/sources/main/java.
+
+    Arquivos cujo conteúdo difere de jar_ref (decompilação de referência da
+    linha do frame, ex.: 1.8.8) vêm de jar_ref: garante nomes/parse
+    consistentes nas versões cujo decompilador MCP918 trocou pares de
+    identificadores (scramble). Retorna (ok, detalhe).
+    """
     destination = os.path.join(tree, "sources", "main", "java")
     os.makedirs(destination, exist_ok=True)
-    if not candidates:
-        shutil.rmtree(staging, ignore_errors=True)
-        return False, "layout do mcp não reconhecido"
-    copied = 0
-    for base, minecraft_dir in candidates:
-        target = os.path.join(destination, "net", "minecraft")
-        for root, _dirs, files in os.walk(minecraft_dir):
-            rel = os.path.relpath(root, minecraft_dir)
-            for name in files:
-                src = os.path.join(root, name)
-                dst = os.path.join(target, rel, name) \
-                    if rel != "." else os.path.join(target, name)
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copyfile(src, dst)
-                copied += 1
-    shutil.rmtree(staging, ignore_errors=True)
-    return copied > 0, "fonte MC importado do MCP: %d arquivos em %s" % (
-        copied, destination)
+    total = 0
+    from_ref = 0
+    with zipfile.ZipFile(jar_main) as main:
+        ref = None
+        if jar_ref and os.path.isfile(jar_ref):
+            ref = zipfile.ZipFile(jar_ref)
+        try:
+            names = [n for n in main.namelist()
+                     if n.endswith(".java") and n.startswith("net/minecraft/")]
+            if not names:
+                return False, "jar principal sem net/minecraft/*.java"
+            for name in names:
+                data = main.read(name)
+                if ref is not None and name in ref.namelist():
+                    ref_data = ref.read(name)
+                    if ref_data != data:
+                        data = ref_data
+                        from_ref += 1
+                target = os.path.join(destination, name)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "wb") as fh:
+                    fh.write(data)
+                total += 1
+        finally:
+            if ref is not None:
+                ref.close()
+    log.log("fonte MC composta: %d arquivos (%d da referência)" %
+            (total, from_ref))
+    return total > 0, "%d arquivos em %s" % (total, destination)
+
+
+VERSION_PORTS = {
+    # Versão construída vs. linha do frame: só strings de VERSÃO (nunca
+    # renomear de volta um scramble do MCP — ver docstring de build_frame).
+    "1.8.9": [
+        ("net/lax1dude/eaglercraft/v1_8/EaglercraftVersion.java",
+         'mainMenuStringA = "Minecraft 1.8.8";',
+         'mainMenuStringA = "Minecraft 1.8.9";'),
+        ("net/lax1dude/eaglercraft/v1_8/sp/server/EaglerMinecraftServer.java",
+         "Starting integrated eaglercraft server version 1.8.8",
+         "Starting integrated eaglercraft server version 1.8.9"),
+        ("net/minecraft/client/gui/GuiOverlayDebug.java",
+         '"Minecraft 1.8.8 (" + this.mc.getVersion()',
+         '"Minecraft 1.8.9 (" + this.mc.getVersion()'),
+        ("net/minecraft/client/Minecraft.java",
+         'Display.setTitle("Eaglercraft 1.8.8");',
+         'Display.setTitle("Eaglercraft 1.8.9");'),
+        ("net/minecraft/client/multiplayer/ServerData.java",
+         'public String gameVersion = "1.8.8";',
+         'public String gameVersion = "1.8.9";'),
+        ("net/minecraft/client/main/Main.java",
+         'new GameConfiguration.GameInformation(false, "1.8.8")',
+         'new GameConfiguration.GameInformation(false, "1.8.9")'),
+        ("net/minecraft/server/MinecraftServer.java",
+         'public String getMinecraftVersion() {\n\t\treturn "1.8.8";',
+         'public String getMinecraftVersion() {\n\t\treturn "1.8.9";'),
+        ("net/minecraft/crash/CrashReport.java",
+         'return "1.8.8";', 'return "1.8.9";'),
+    ],
+}
+
+
+def apply_version_ports(tree, version, log):
+    """Aplica os ports de string de versão pós-composição (falha se faltar."""
+    ports = VERSION_PORTS.get(version)
+    if not ports:
+        log.log("ports de versão: nenhum para %s" % version)
+        return True
+    base = os.path.join(tree, "sources", "main", "java")
+    for rel, old, new in ports:
+        path = os.path.join(base, rel)
+        if not os.path.isfile(path):
+            return False, "port de versão: arquivo ausente %s" % rel
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        if old not in text:
+            return False, "port de versão: âncora ausente em %s: %r" % (rel, old)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text.replace(old, new))
+        log.log("port %s: %r -> %r" % (rel, old[:40], new[:40]))
+    log.log("ports de versão %s: %d arquivos" % (version, len(ports)))
+    return True, "%d ports de versão aplicados" % len(ports)
 
 
 def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
@@ -498,6 +610,12 @@ def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
 
     if not frame.get("repo") or not frame.get("commit"):
         return False, "base.json/meta/frames.json sem repo/commit do frame"
+    # fail fast: sem patches temáticos não há o que aplicar (antes de
+    # decompilar — o passo caro)
+    if not os.path.isdir(patches_dir) or not any(
+            n.endswith(".patch") for n in os.listdir(patches_dir)):
+        return False, ("patches base ausentes em %s (o job da matriz baixa o "
+                       "artifact `patches-<sha>`)" % patches_dir)
     inputs_dir = os.path.join(cache_dir, "inputs-%s" % frame.get("repo_id", "frame"))
     os.makedirs(inputs_dir, exist_ok=True)
     # 1. fonte/dependências exatas do frame (jar + mcp + assets)
@@ -514,9 +632,10 @@ def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
         else:
             if run_logged(["bash", script, tmp], log, timeout=1800).returncode:
                 return False, "download dos inputs do frame falhou"
-            for name in INPUT_NAMES:
-                shutil.move(os.path.join(tmp, name),
-                            os.path.join(inputs_dir, name))
+            for name in INPUT_NAMES + ("client.jar",):
+                staged = os.path.join(tmp, name)
+                if os.path.isfile(staged):
+                    shutil.move(staged, os.path.join(inputs_dir, name))
             shutil.rmtree(tmp, ignore_errors=True)
     if not dry_run:
         problems = verify_inputs(inputs_dir)
@@ -543,29 +662,54 @@ def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
                       input=archive.stdout).returncode != 0:
         return False, "tar do frame falhou"
 
-    # import MC: o frame não tem net/minecraft; o pacote MCP da versão traz os
-    # fontes (mcp918.zip para 1.8.x). Em versões sem fonte no MCP, o hook
-    # precisa trazer a árvore — por isso o motivo é explícito.
+    # 2. fonte da versão: decompilação com a receita oficial do frame
+    #    (InitMCP + DecompileMinecraft writeJavaDoc=true => .edit + javadoc).
+    #    Duas decompilações: a versão construída e a de referência da linha
+    #    do frame (1.8.8) — arquivos divergentes vêm da referência, que
+    #    preserva os nomes MCP corretos quando o decompilador trocou pares
+    #    de identificadores (scramble) entre builds.
     mcp_zip = os.path.join(inputs_dir, "mcp918.zip")
-    if os.path.isfile(mcp_zip):
-        try:
-            imported, detail = import_mc_from_mcp(mcp_zip, tree, log)
-        except zipfile.BadZipFile as exc:
-            return False, "mcp918.zip inválido: %s" % exc
-        if detail:
-            log.log(detail)
-    else:
-        imported = False
-    if not imported:
-        return False, ("fonte MC de %s não disponível no pacote MCP; o frame "
-                       "não traz net/minecraft — adicione um override com a "
-                       "árvore da versão (ver overrides/README.md)" % version)
+    ref_jar = os.path.join(inputs_dir, "1.8.8.jar")
+    assets_json = os.path.join(inputs_dir, "1.8.json")
+    for required in (mcp_zip, ref_jar, assets_json):
+        if not os.path.isfile(required):
+            return False, ("input do frame ausente: %s (o job da matriz "
+                           "baixa o artifact `inputs-<sha>`)" % required)
 
-    # 3. patches temáticos + overrides
-    if not os.path.isdir(patches_dir) or not any(
-            n.endswith(".patch") for n in os.listdir(patches_dir)):
-        return False, ("patches base ausentes em %s (o job da matriz baixa o "
-                       "artifact `patches-<sha>`)" % patches_dir)
+    # header de licença do fonte aponta para a versão construída
+    license_path = os.path.join(tree, "patches", "minecraft",
+                                "output_license.txt")
+    if version != "1.8.8" and os.path.isfile(license_path):
+        with open(license_path, encoding="utf-8") as fh:
+            lic = fh.read()
+        needle = "Minecraft 1.8.8 bytecode"
+        if needle in lic:
+            with open(license_path, "w", encoding="utf-8") as fh:
+                fh.write(lic.replace(needle, "Minecraft %s bytecode" % version))
+            log.log("output_license.txt: %s -> %s" % (needle,
+                                                      "Minecraft %s bytecode" % version))
+
+    ok, version_jar = fetch_version_jar(version, inputs_dir, cache_dir, log)
+    if not ok:
+        return False, version_jar
+
+    ok, jar_main = run_decompile_driver(frame_dir, tree, mcp_zip, version_jar,
+                                        assets_json, workdir, version, log)
+    if not ok:
+        return False, jar_main
+    jar_ref = jar_main
+    if version != "1.8.8":
+        ok, jar_ref = run_decompile_driver(frame_dir, tree, mcp_zip, ref_jar,
+                                           assets_json, workdir, "1.8.8", log)
+        if not ok:
+            return False, jar_ref
+    ok, detail = compose_version_sources(jar_main, jar_ref, tree, log)
+    if not ok:
+        return False, detail
+    ok, detail = apply_version_ports(tree, version, log)
+    if not ok:
+        return False, detail
+
     patch_status_path = os.path.join(stage, "patches.json")
     proc = run_logged([sys.executable, os.path.join(HERE, "apply_patches.py"),
                        "--version", version, "--src", tree,

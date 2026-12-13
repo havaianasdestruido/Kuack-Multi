@@ -14,11 +14,13 @@
     "",
     "Estado atual (2026-12): o único frame público de linha 1.8 que o",
     "Kuack-1.8 usa e que este repositório consegue verificar é o da 1.8.8",
-    "(3kh0/eaglercraft-1.8, pin abaixo). A 1.8.9 não tem frame público",
-    "equivalente (o 1.8.9 oficial foi corrigido em mapeamentos, não em",
-    "plataforma; a árvore do 3kh0 é 1.8.8). Para habilitar outra versão:",
-    "adicione o frame verificado aqui e o import do fonte (MCP) da versão",
-    "como override. Não existe default para 1.13+ (sem frame EaglercraftX)."
+    "(3kh0/eaglercraft-1.8, pin abaixo). A 1.8.9 usa esse mesmo frame via",
+    "overrides/1.8.9/base.json: a camada de navegador é idêntica entre 1.8.8",
+    "e 1.8.9 (a 1.8.9 corrigiu mapeamentos/servidor, não plataforma) e o",
+    "fonte da versão vem da decompilação do client.jar 1.8.9 pela receita",
+    "oficial do frame (ver tools/build_version.py). Para habilitar outra",
+    "versão: adicione o frame verificado aqui e aponte base.json para ele.",
+    "Não existe default para 1.13+ (sem frame EaglercraftX)."
   ],
   "defaults": {},
   "frames": {

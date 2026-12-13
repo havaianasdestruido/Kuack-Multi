@@ -332,6 +332,42 @@ class SmokeGateTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
 
+FAKE_JAVA = r"""#!/usr/bin/env python3
+import os, sys, zipfile
+args = sys.argv[1:]
+if "DecompileDriver" in args:
+    out = args[args.index("DecompileDriver") + 4]
+    os.makedirs(out, exist_ok=True)
+    files = {
+        "net/minecraft/client/Minecraft.java":
+            'package net.minecraft.client;\n'
+            'public class Minecraft {}\n'
+            'Display.setTitle("Eaglercraft 1.8.8");\n',
+        "net/minecraft/crash/CrashReport.java":
+            'class CrashReport {\n\t\t\treturn "1.8.8";\n}\n',
+        "net/minecraft/server/MinecraftServer.java":
+            'class MinecraftServer {\n'
+            '\tpublic String getMinecraftVersion() {\n'
+            '\t\treturn "1.8.8";\n\t}\n}\n',
+        "net/minecraft/client/multiplayer/ServerData.java":
+            'class ServerData { public String gameVersion = "1.8.8"; }\n',
+        "net/minecraft/client/main/Main.java":
+            'class Main { void m() { new GameConfiguration.GameInformation(false, "1.8.8"); } }\n',
+        "net/minecraft/client/gui/GuiOverlayDebug.java":
+            'class GuiOverlayDebug { String s = "Minecraft 1.8.8 (" + this.mc.getVersion(); }\n',
+        "net/lax1dude/eaglercraft/v1_8/EaglercraftVersion.java":
+            'class EaglercraftVersion { public static final String mainMenuStringA = "Minecraft 1.8.8"; }\n',
+        "net/lax1dude/eaglercraft/v1_8/sp/server/EaglerMinecraftServer.java":
+            'class EaglerMinecraftServer { void m() { logger.info("Starting integrated eaglercraft server version 1.8.8"); } }\n',
+    }
+    with zipfile.ZipFile(os.path.join(out, "minecraft_src_javadoc.jar"), "w") as z:
+        for name, content in files.items():
+            z.writestr(name, content)
+    sys.exit(0)
+os.execv(sys.executable, [sys.executable, os.environ["FAKE_DECODER"]] + args)
+"""
+
+
 class FramePipelineTests(unittest.TestCase):
     """Fase 1 (caminho `eaglercraftx-frame`) com frame/inputs/decoder falsos.
 
@@ -366,6 +402,7 @@ class FramePipelineTests(unittest.TestCase):
               "    z.writestr('MANIFEST.MF', 'x')\n"
               "json.dump({'objects': {'a': {'hash': '0' * 40, 'size': 1}}},"
               " open(os.path.join(out, '1.8.json'), 'w'))\n"
+              "open(os.path.join(out, 'client.jar'), 'wb').write(b'fake-client')\n"
               "PY\n")
         write(os.path.join(kuack, "buildtools", "BuildTools.jar"), "fake")
         write(os.path.join(kuack, "buildtools", "TeaVMBridge.jar"), "fake")
@@ -386,8 +423,9 @@ class FramePipelineTests(unittest.TestCase):
               "open(os.path.join(dist, 'classes.js'), 'w').write('//')\n"
               "open(os.path.join(dist, 'assets.epk'), 'w').write('epk')\n"
               "open(os.path.join(dist, 'lang', 'en_us.lang'), 'w').write('a=b\\n')\n")
-        write(os.path.join(root, "bin", "java"),
-              "#!/bin/bash\nexec python3 \"$FAKE_DECODER\" \"$@\"\n")
+        write(os.path.join(root, "bin", "javac"), "#!/bin/bash\nexit 0\n")
+        os.chmod(os.path.join(root, "bin", "javac"), 0o755)
+        write(os.path.join(root, "bin", "java"), FAKE_JAVA)
         os.chmod(os.path.join(root, "bin", "java"), 0o755)
         for directory in (kuack,):
             self.git(directory, "init", "-q")
@@ -396,6 +434,17 @@ class FramePipelineTests(unittest.TestCase):
                      "commit", "-qm", "fake kuack")
         frame = os.path.join(root, "frame")
         write(os.path.join(frame, "src", "frame.html"), "<canvas></canvas>")
+        # buildtools do frame: DecompileDriver compila contra BuildTools.jar+deps
+        write(os.path.join(frame, "buildtools", "BuildTools.jar"), "fake")
+        os.makedirs(os.path.join(frame, "buildtools", "deps"), exist_ok=True)
+        # fontes eagler do frame (fora do jar do jogo): port de versão pega aqui
+        write(os.path.join(frame, "sources", "main", "java", "net", "lax1dude",
+                           "eaglercraft", "v1_8", "EaglercraftVersion.java"),
+              'class EaglercraftVersion { public static final String mainMenuStringA = "Minecraft 1.8.8"; }\n')
+        write(os.path.join(frame, "sources", "main", "java", "net", "lax1dude",
+                           "eaglercraft", "v1_8", "sp", "server",
+                           "EaglerMinecraftServer.java"),
+              'class EaglerMinecraftServer { void m() { logger.info("Starting integrated eaglercraft server version 1.8.8"); } }\n')
         self.git(frame, "init", "-q")
         self.git(frame, "add", "-A")
         self.git(frame, "-c", "user.email=t@t", "-c", "user.name=t",

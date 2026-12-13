@@ -31,16 +31,20 @@ plataforma EaglercraftX pinado em [`meta/frames.json`](../meta/frames.json):
 }
 ```
 
-Com isso, o job monta `frame pinado + import do fonte MCP da versão +
-patches temáticos (+ `.patch` deste diretório)` e compila pela receita TeaVM
-do 1.8.8. Só entra frame **verificado e pinado** (repo + commit).
+Com isso, o job monta `frame pinado + fonte da versão decompilado pela
+receita oficial do frame (InitMCP + DecompileMinecraft com `.edit` e javadoc,
+usando o `client.jar` da versão e uma decompilação de referência da linha do
+frame para os arquivos em que o MCP918 trocou pares de identificadores) +
+ports de string de versão + patches temáticos (+ `.patch` deste diretório)` e
+compila pela receita TeaVM do frame (modo de fonte in-repo). Só entra frame
+**verificado e pinado** (repo + commit).
 
 Para registrar uma versão como sem base (o motivo aparece no cartão âmbar):
 
 ```json
 {
   "kind": "unsupported",
-  "reason": "sem frame EaglercraftX oficial para 1.8.9"
+  "reason": "sem frame EaglercraftX oficial para 1.12.2"
 }
 ```
 
