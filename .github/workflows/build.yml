@@ -313,8 +313,14 @@ jobs:
             if [ -s "$STATUS_FILE" ]; then
               REASON=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("reason","sem reason"))' "$STATUS_FILE" 2>/dev/null || echo "reason ilegível")
             fi
-            LOG_TAIL=$(tail -n 30 "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-3000 || true)
-            echo "::error title=Build ${{ matrix.version }} falhou::$REASON | log: $LOG_TAIL"
+            MARKERS=$(grep -E "Using in-repo|Skipping decompiled|Extracting decompiled|fonte MC composta|ports de vers|\[apply\]|decompileDriver|minecraft_src_javadoc" "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-2500 || true)
+            TREE_DIR=$(find "$HOME/.cache/kuack-multi" -maxdepth 5 -type d -name tree 2>/dev/null | head -1)
+            DIAG=""
+            if [ -n "$TREE_DIR" ]; then
+              DIAG="tree=$TREE_DIR | mc_javas=$(find "$TREE_DIR/sources/main/java/net/minecraft" -name '*.java' 2>/dev/null | wc -l) | nets=$(ls "$TREE_DIR/sources/main/java/net" 2>/dev/null | tr '\n' ',') | summon=$(find "$TREE_DIR/sources" -name 'CommandSummon.java' 2>/dev/null | tr '\n' ' ') | stale_jar=$(find "$HOME/.cache/kuack-multi" -name 'minecraft_src_javadoc.jar' 2>/dev/null | tr '\n' ' ')"
+            fi
+            LOG_TAIL=$(tail -n 15 "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500 || true)
+            echo "::error title=Build ${{ matrix.version }} falhou::$REASON || MARKERS: $MARKERS || DIAG: $DIAG || TAIL: $LOG_TAIL"
           fi
 
       - name: Publicar artifact (site | fail | skip - <versao>)
