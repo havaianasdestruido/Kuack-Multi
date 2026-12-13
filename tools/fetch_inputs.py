@@ -379,12 +379,22 @@ def do_full(version, out, cache_dir, manifest_url, log, inputs):
         mcp = MCP_STABLE.get(version)
         got = False
         if mcp:
-            url = ("%s/mcp_stable/%s-%s/mcp_stable-%s-%s.zip"
-                   % (FORGE_MAVEN, mcp, version, mcp, version))
-            got = download(url, os.path.join(out, "mcp.zip"), log)
-            if got:
-                inputs["mappings"] = "mcp_stable-%s-%s (Forge maven)" % (mcp, version)
-            inputs["attempts"].append({"artifact": "mcp", "url": url, "ok": got})
+            # O maven do Forge publica mcp_stable por linha (22-1.8), não por
+            # patch (22-1.8.9 não existe): tenta a versão cheia e depois a base.
+            candidates = [version]
+            if version.count(".") == 2:
+                candidates.append(version.rsplit(".", 1)[0])
+            url = None
+            for cand in candidates:
+                url = ("%s/mcp_stable/%s-%s/mcp_stable-%s-%s.zip"
+                       % (FORGE_MAVEN, mcp, cand, mcp, cand))
+                got = download(url, os.path.join(out, "mcp.zip"), log)
+                inputs["attempts"].append({"artifact": "mcp", "url": url,
+                                           "ok": got})
+                if got:
+                    inputs["mappings"] = "mcp_stable-%s-%s (Forge maven)" % (
+                        mcp, cand)
+                    break
         if not got:
             log.log("ERRO: mapeamentos MCP não obtidos para %s (tabela MCP_STABLE "
                     "ou maven do Forge)" % version)

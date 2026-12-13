@@ -451,9 +451,15 @@ def fetch_version_jar(version, inputs_dir, cache_dir, log, dry_run=False):
                        "--out", inputs_dir, "--cache", cache_dir], log,
                       timeout=1800)
     jar = os.path.join(inputs_dir, "client.jar")
-    if proc.returncode != 0 or not os.path.isfile(jar):
-        return False, "fetch_inputs.py não produziu client.jar da %s" % version
-    return True, jar
+    if os.path.isfile(jar):
+        # O client.jar é verificado por SHA-1 dentro do fetch_inputs; uma
+        # falha em artefato secundário (mcp_stable, mappings) não derruba o
+        # caminho frame, que só precisa do client.jar + mcp918 do frame.
+        if proc.returncode != 0:
+            log.log("fetch_inputs saiu com %d mas client.jar da %s presente "
+                    "(SHA-1 verificado); seguindo" % (proc.returncode, version))
+        return True, jar
+    return False, "fetch_inputs.py não produziu client.jar da %s" % version
 
 
 def run_decompile_driver(frame_dir, tree, mcp_zip, mc_jar, assets_json,
