@@ -327,8 +327,9 @@ jobs:
             if [ -n "$TREE_DIR" ]; then
               DIAG="tree=$TREE_DIR | mc_javas=$(find "$TREE_DIR/sources/main/java/net/minecraft" -name '*.java' 2>/dev/null | wc -l) | nets=$(ls "$TREE_DIR/sources/main/java/net" 2>/dev/null | tr '\n' ',') | summon=$(find "$TREE_DIR/sources" -name 'CommandSummon.java' 2>/dev/null | tr '\n' ' ') | stale_jar=$(find "$HOME/.cache/kuack-multi" -name 'minecraft_src_javadoc.jar' 2>/dev/null | tr '\n' ' ')"
             fi
-            LOG_TAIL=$(grep -E ': error:|[0-9]+ errors?|BUILD FAIL' "$RUNNER_TEMP/stage/build.log" 2>/dev/null | grep -v 'Note:' | tail -30 | tr '\n' ' ' | cut -c1-4500 || true)
-            echo "::error title=Build ${{ matrix.version }} falhou::$REASON || INREPO=$INREPO || PROBE: $PROBE || MARKERS: $MARKERS || TAIL: $LOG_TAIL"
+            ERRORS=$(grep -A2 ': error:' "$RUNNER_TEMP/stage/build.log" 2>/dev/null | grep -v 'Note:' | tr '\n' ' ' | cut -c1-6000 || true)
+            APL=$(grep -E '\[apply\]|BUILD FAIL|RESULT ' "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500 || true)
+            echo "::error title=Build ${{ matrix.version }} falhou::$REASON || INREPO=$INREPO || ERRORS: $ERRORS || APL: $APL"
           fi
 
       - name: Publicar artifact (site | fail | skip - <versao>)
