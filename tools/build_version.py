@@ -745,6 +745,15 @@ def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
     os.makedirs(maven_local, exist_ok=True)
     config = eaglercraft_config(tree, inputs_dir, dist, tmpdir, maven_local, log)
     config["repositoryFolder"] = tree
+    mc_dir = os.path.join(tree, "sources", "main", "java", "net", "minecraft")
+    try:
+        listed = os.listdir(mc_dir) if os.path.isdir(mc_dir) else "<ausente>"
+    except OSError as exc:
+        listed = "<erro %s>" % exc
+    log.log("pré-compile net/minecraft: isdir=%s entradas=%s (ex.: %s)" % (
+        os.path.isdir(mc_dir),
+        len(listed) if isinstance(listed, list) else listed,
+        (listed[:5] if isinstance(listed, list) else listed)))
     ok, detail = compile_client(tree, config, workdir, log, dry_run)
     if not ok:
         return False, detail
