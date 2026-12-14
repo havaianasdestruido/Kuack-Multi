@@ -568,9 +568,8 @@ VERSION_PORTS = {
         ("net/minecraft/client/gui/GuiOverlayDebug.java",
          '"Minecraft 1.8.8 (" + this.mc.getVersion()',
          '"Minecraft 1.8.9 (" + this.mc.getVersion()'),
-        ("net/minecraft/client/Minecraft.java",
-         'Display.setTitle("Eaglercraft 1.8.8");',
-         'Display.setTitle("Eaglercraft 1.8.9");'),
+        # Display.setTitle é consumido pelo input.patch (buildWindowTitle):
+        # o título passa a ser montado em runtime, sem string fixa de versão.
         ("net/minecraft/client/multiplayer/ServerData.java",
          'public String gameVersion = "1.8.8";',
          'public String gameVersion = "1.8.9";'),
@@ -600,6 +599,9 @@ def apply_version_ports(tree, version, log):
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         if old not in text:
+            if new in text:
+                log.log("port %s: já aplicado" % rel)
+                continue
             return False, "port de versão: âncora ausente em %s: %r" % (rel, old)
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(text.replace(old, new))
@@ -712,17 +714,27 @@ def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
     ok, detail = compose_version_sources(jar_main, jar_ref, tree, log)
     if not ok:
         return False, detail
-    ok, detail = apply_version_ports(tree, version, log)
-    if not ok:
-        return False, detail
-
+    # Temas primeiro (contextos da fonte composta, ex.: Display.setTitle com
+    # "1.8.8"), depois os ports 1.8.8->1.8.9, e por fim os overrides da
+    # versão (input.patch já espera o texto pós-port, "1.8.9").
     patch_status_path = os.path.join(stage, "patches.json")
     proc = run_logged([sys.executable, os.path.join(HERE, "apply_patches.py"),
                        "--version", version, "--src", tree,
                        "--patches", patches_dir, "--status", patch_status_path,
-                       "--overrides", overrides_dir or ""], log)
+                       "--overrides", overrides_dir or "",
+                       "--phase", "themes"], log)
     if proc.returncode != 0:
-        return False, "apply_patches.py falhou (ver build.log)"
+        return False, "apply_patches.py (themes) falhou (ver build.log)"
+    ok, detail = apply_version_ports(tree, version, log)
+    if not ok:
+        return False, detail
+    proc = run_logged([sys.executable, os.path.join(HERE, "apply_patches.py"),
+                       "--version", version, "--src", tree,
+                       "--patches", patches_dir, "--status", patch_status_path,
+                       "--overrides", overrides_dir or "",
+                       "--phase", "overrides"], log)
+    if proc.returncode != 0:
+        return False, "apply_patches.py (overrides) falhou (ver build.log)"
     patch_report = {}
     if os.path.isfile(patch_status_path):
         with open(patch_status_path, encoding="utf-8") as fh:
