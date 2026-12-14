@@ -314,7 +314,9 @@ jobs:
               REASON=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("reason","sem reason"))' "$STATUS_FILE" 2>/dev/null || echo "reason ilegível")
             fi
             MARKERS=$(grep -E "Using in-repo|Skipping decompiled|Extracting decompiled|pré-compile|Running SpecialSource|Extracting '|fonte MC composta|\[apply\] performance|override input" "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-2500 || true)
-            CTX=$(grep -B14 -A4 "build-tmp/MinecraftSrc/minecraft_classes" "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-2200 || true)
+            CTX=$(grep -B40 -A4 "build-tmp/MinecraftSrc/minecraft_classes" "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-4500 || true)
+            INREPO=$(grep -c "Using in-repo" "$RUNNER_TEMP/stage/build.log" 2>/dev/null || true)
+            LOADCFG=$(grep "Loading config file" "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tail -1 || true)
             CFG=$(head -c 700 "$HOME/.cache/kuack-multi/${{ matrix.version }}/work/eagler-build-config.json" 2>/dev/null | tr '\n' ' ' || true)
             CFG=$(head -c 600 "$HOME/.cache/kuack-multi/${{ matrix.version }}/work/eagler-build-config.json" 2>/dev/null | tr '\n' ' ' || true)
             TREE_DIR=$(find "$HOME/.cache/kuack-multi" -maxdepth 5 -type d -name tree 2>/dev/null | head -1)
@@ -323,7 +325,7 @@ jobs:
               DIAG="tree=$TREE_DIR | mc_javas=$(find "$TREE_DIR/sources/main/java/net/minecraft" -name '*.java' 2>/dev/null | wc -l) | nets=$(ls "$TREE_DIR/sources/main/java/net" 2>/dev/null | tr '\n' ',') | summon=$(find "$TREE_DIR/sources" -name 'CommandSummon.java' 2>/dev/null | tr '\n' ' ') | stale_jar=$(find "$HOME/.cache/kuack-multi" -name 'minecraft_src_javadoc.jar' 2>/dev/null | tr '\n' ' ')"
             fi
             LOG_TAIL=$(tail -n 15 "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500 || true)
-            echo "::error title=Build ${{ matrix.version }} falhou::$REASON || CTX: $CTX || MARKERS: $MARKERS || DIAG: $DIAG || TAIL: $LOG_TAIL"
+            echo "::error title=Build ${{ matrix.version }} falhou::$REASON || INREPO=$INREPO || LOADCFG: $LOADCFG || CFG: $CFG || CTX: $CTX || DIAG: $DIAG"
           fi
 
       - name: Publicar artifact (site | fail | skip - <versao>)
