@@ -754,6 +754,25 @@ def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
         os.path.isdir(mc_dir),
         len(listed) if isinstance(listed, list) else listed,
         (listed[:5] if isinstance(listed, list) else listed)))
+    if os.environ.get("KUACK_BUILD_PROBE") == "1" and not dry_run:
+        # Sonda JVM: reproduz EXATAMENTE o check do CompileLatestClientHeadless
+        # (File.isDirectory/list) no mesmo tree, com o mesmo java do build.
+        probe_src = os.path.join(workdir, "InRepoProbe.java")
+        with open(probe_src, "w", encoding="utf-8") as fh:
+            fh.write(
+                "import java.io.File;\n"
+                "public class InRepoProbe {\n"
+                "  public static void main(String[] a) {\n"
+                "    File f = new File(a[0]);\n"
+                "    String[] l = f.list();\n"
+                "    System.out.println(\"PROBE isdir=\" + f.isDirectory()\n"
+                "      + \" exists=\" + f.exists() + \" abs=\" + f.getAbsolutePath()\n"
+                "      + \" list=\" + (l == null ? null : l.length));\n"
+                "  }\n"
+                "}\n")
+        proc = run_logged(["java", probe_src, mc_dir], log, timeout=120)
+        if proc.returncode != 0:
+            log.log("sonda JVM não rodou (rc=%s)" % proc.returncode)
     ok, detail = compile_client(tree, config, workdir, log, dry_run)
     if not ok:
         return False, detail
