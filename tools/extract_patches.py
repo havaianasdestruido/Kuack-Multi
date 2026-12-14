@@ -501,11 +501,18 @@ def sha256_blob(repo, rev, path):
     return hashlib.sha256(proc.stdout).hexdigest()
 
 
-def classify_assets(repo, mc_base):
-    """Classifica as mudanças em sources/resources e sources/setup."""
-    proc = git(repo, "diff", "--name-status", "-M", mc_base, "HEAD", "--",
+def classify_assets(repo, mc_base, eagler_base):
+    """Classifica as mudanças em sources/resources e sources/setup.
+
+    A base de diff é a do frame (eagler): a árvore de build nasce do frame
+    pinado, não do import MC — diff contra mc_base gera hunks de modificação
+    para arquivos que só existem no Kuack (ex.:
+    workspace_template/javascript/lang/*.lang) e o `git apply` falha na
+    árvore frame inteiro. Os assets MC continuam excluídos por prefixo.
+    """
+    proc = git(repo, "diff", "--name-status", "-M", eagler_base, "HEAD", "--",
                *ASSET_PATHS)
-    commits = last_commits(repo, mc_base, ASSET_PATHS)
+    commits = last_commits(repo, eagler_base, ASSET_PATHS)
     entries = []
     for line in proc.stdout.splitlines():
         if not line.strip():
@@ -541,7 +548,8 @@ def classify_assets(repo, mc_base):
             entry["action"] = "include"
             entry["reason"] = ""
             # tamanhos/hash só para os incluídos (evita buscar ~1000 blobs)
-            entry["size_before"] = blob_size(repo, mc_base, old_path or path)
+            entry["size_before"] = blob_size(repo, eagler_base,
+                                             old_path or path)
             entry["size_after"] = blob_size(repo, "HEAD", path)
             entry["sha256"] = (sha256_blob(repo, "HEAD", path)
                                if status != "D" else None)
@@ -552,7 +560,7 @@ def classify_assets(repo, mc_base):
     text_chunks = ""
     if included_text:
         proc = git(repo, "diff", "--no-color", "--no-ext-diff", "-M",
-                   mc_base, "HEAD", "--", *included_text, check=False)
+                   eagler_base, "HEAD", "--", *included_text, check=False)
         text_chunks = proc.stdout
     return entries, text_chunks
 
@@ -682,7 +690,7 @@ def main():
         print("[extract] patches/%s.patch: %d arquivos" % (theme, len(files)))
 
     # --- assets -----------------------------------------------------------
-    asset_entries, assets_patch = classify_assets(repo, mc_base)
+    asset_entries, assets_patch = classify_assets(repo, mc_base, eagler_base)
     included_assets = [e for e in asset_entries if e["action"] == "include"]
     excluded_assets = [e for e in asset_entries if e["action"] != "include"]
     mc_excluded = [e for e in excluded_assets if e["is_minecraft_asset"]]
