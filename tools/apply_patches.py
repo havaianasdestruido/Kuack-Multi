@@ -150,12 +150,24 @@ def main():
                     help="diretório overrides/<versao>/ (padrão: overrides/<versao>)")
     ap.add_argument("--status", required=True)
     ap.add_argument("--log", default=None)
+    ap.add_argument("--phase", choices=("all", "themes", "overrides"),
+                    default="all",
+                    help="themes: só os temas; overrides: só overrides "
+                         "(mantém o status já gravado); all: tudo (padrão)")
     args = ap.parse_args()
 
     overrides = args.overrides or os.path.join("overrides", args.version)
     result = {"version": args.version,
               "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "patches": {}}
+    if args.phase == "overrides" and os.path.isfile(args.status):
+        try:
+            with open(args.status, encoding="utf-8") as fh:
+                prior = json.load(fh)
+            result["patches"] = prior.get("patches", {})
+            result["generated"] = prior.get("generated", 0)
+        except (OSError, ValueError):
+            pass
 
     def log(msg):
         print("[apply] %s" % msg, flush=True)
@@ -164,8 +176,27 @@ def main():
             with open(args.log, "a", encoding="utf-8") as fh:
                 fh.write(msg + "\n")
 
-    generated = 0
-    for theme in THEMES:
+    # O --3way precisa de um repositório (blobs) para resolver hunks com
+    # drift de contexto. Árvores extraídas de `git archive` (CI) não têm
+    # .git: sem isto, um único hunk falho derruba o arquivo inteiro
+    # (ex.: Minecraft.java do input.patch => símbolos ausentes no javac).
+    if not os.path.isdir(os.path.join(args.src, ".git")):
+        def _g(*cmd):
+            r = subprocess.run(["git", "-C", args.src] + list(cmd),
+                               capture_output=True)
+            if r.returncode != 0:
+                raise RuntimeError("git %s no src falhou: %s" %
+                                   (" ".join(cmd),
+                                    r.stderr.decode("utf-8", "replace")))
+        _g("init", "--quiet")
+        _g("-c", "user.email=build@kuack.local", "-c", "user.name=kuack-build",
+           "add", "-A")
+        _g("-c", "user.email=build@kuack.local", "-c", "user.name=kuack-build",
+           "commit", "--quiet", "-m", "base")
+        log("src sem .git: inicializado para --3way")
+
+    generated = result.get("generated", 0)
+    for theme in ([] if args.phase == "overrides" else THEMES):
         patch_path = os.path.join(args.patches, "%s.patch" % theme)
         if not os.path.isfile(patch_path):
             result["patches"][theme] = {"status": "skipped",
@@ -182,7 +213,8 @@ def main():
         result["patches"][theme] = entry
         log("%s: %s (%s)" % (theme, status, detail))
 
-    apply_overrides(args.src, overrides, result)
+    if args.phase in ("all", "overrides"):
+        apply_overrides(args.src, overrides, result)
     result["generated"] = generated
     result["missing_patches"] = generated == 0
 

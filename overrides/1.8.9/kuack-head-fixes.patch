@@ -1,0 +1,25 @@
+diff --git a/sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GameAnalytics.java b/sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GameAnalytics.java
+--- a/sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GameAnalytics.java
++++ b/sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GameAnalytics.java
+@@ -41,5 +41,7 @@
+ 	private static final char[] HEX_CHARS = "0123456789abcdef".toCharArray();
+
+ 	private static boolean enabled = true;
++	private static boolean settingsLoggedThisSession = false;
++
+ 	private GameAnalytics() {
+ 	}
+diff --git a/sources/main/java/net/minecraft/util/Session.java b/sources/main/java/net/minecraft/util/Session.java
+--- a/sources/main/java/net/minecraft/util/Session.java
++++ b/sources/main/java/net/minecraft/util/Session.java
+@@ -42,5 +42,9 @@
+ 	public void update(String serverUsername, EaglercraftUUID uuid) {
+ 		profile = new GameProfile(uuid, serverUsername);
+ 	}
+
++	public String getUsername() {
++		return profile != null ? profile.getName() : "";
++	}
++
+ 	public void reset() {
+ 		update(EaglerProfile.getName(), offlineUUID);
