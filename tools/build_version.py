@@ -773,7 +773,10 @@ def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
         proc = run_logged(["java", probe_src, mc_dir], log, timeout=120)
         if proc.returncode != 0:
             log.log("sonda JVM não rodou (rc=%s)" % proc.returncode)
-    ok, detail = compile_client(tree, config, workdir, log, dry_run)
+    # O buildtools do FRAME é antigo (não tem o modo in-repo do
+    # CompileLatestClientHeadless e re-decompila, duplicando as fontes):
+    # compilar com o buildtools do Kuack-1.8 pinado (mesmo do build.yml deles).
+    ok, detail = compile_client(clone, config, workdir, log, dry_run)
     if not ok:
         return False, detail
     return publish_dist(dist, stage, log)
