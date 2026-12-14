@@ -314,7 +314,8 @@ jobs:
               REASON=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("reason","sem reason"))' "$STATUS_FILE" 2>/dev/null || echo "reason ilegível")
             fi
             MARKERS=$(grep -E "Using in-repo|Skipping decompiled|Extracting decompiled|pré-compile|Running SpecialSource|Extracting '|fonte MC composta|\[apply\] performance|override input" "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-2500 || true)
-            CTX=$(grep -A8 "Repository Folder" "$RUNNER_TEMP/stage/build.log" 2>/dev/null | head -12 | tr '\n' ' ' | cut -c1-1200 || true)
+            CTX=$(grep -B14 -A4 "build-tmp/MinecraftSrc/minecraft_classes" "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-2200 || true)
+            CFG=$(head -c 700 "$HOME/.cache/kuack-multi/${{ matrix.version }}/work/eagler-build-config.json" 2>/dev/null | tr '\n' ' ' || true)
             CFG=$(head -c 600 "$HOME/.cache/kuack-multi/${{ matrix.version }}/work/eagler-build-config.json" 2>/dev/null | tr '\n' ' ' || true)
             TREE_DIR=$(find "$HOME/.cache/kuack-multi" -maxdepth 5 -type d -name tree 2>/dev/null | head -1)
             DIAG=""
