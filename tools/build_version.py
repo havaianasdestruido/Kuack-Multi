@@ -711,6 +711,40 @@ def build_frame(version, frame, clone, kuack_sha, cache_dir, workdir, stage,
                                            assets_json, workdir, "1.8.8", log)
         if not ok:
             return False, jar_ref
+
+    # Recursos do jogo (texts/lang/etc) saem da decompilação em
+    # minecraft_res.jar; o frame só traz os assets próprios (eagler) e o
+    # CompileLatest reempacota sources/resources — sem preencher as lacunas,
+    # o EPKCompiler morre em splashes.txt. Só arquivos ausentes (não
+    # sobrescreve os do frame), e depois o assets.patch do Kuack (textos
+    # customizados) por cima.
+    res_jar = os.path.join(workdir, "minecraft-src-" + version,
+                           "minecraft_res.jar")
+    if os.path.isfile(res_jar):
+        dest = os.path.join(tree, "sources", "resources")
+        os.makedirs(dest, exist_ok=True)
+        added = 0
+        with zipfile.ZipFile(res_jar) as archive:
+            for info in archive.infolist():
+                name = info.filename
+                if name.endswith("/") or name.startswith("META-INF/"):
+                    continue
+                target = os.path.join(dest, name)
+                if os.path.exists(target):
+                    continue
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with archive.open(info) as src_fh, open(target, "wb") as out_fh:
+                    out_fh.write(src_fh.read())
+                added += 1
+        log.log("resources do jogo: %d arquivos novos de minecraft_res.jar"
+                % added)
+    assets_patch = os.path.join(patches_dir, "assets", "assets.patch")
+    if os.path.isfile(assets_patch):
+        proc = run_logged(["git", "apply", "--recount", "--whitespace=nowarn",
+                           "-p1", assets_patch], log, cwd=tree, timeout=120)
+        if proc.returncode != 0:
+            log.log("AVISO: assets.patch não aplicou (ver build.log)")
+
     ok, detail = compose_version_sources(jar_main, jar_ref, tree, log)
     if not ok:
         return False, detail
