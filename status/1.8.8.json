@@ -4,7 +4,7 @@
   "kind": "fail",
   "build_path": "eaglercraftx-teavm",
   "kuack_sha": "e29b5f0548419655fc0e379b4d9a1d5849ab2c69",
-  "updated_at": "2026-12-08T23:37:47+00:00",
+  "updated_at": "2026-12-14T11:15:56+00:00",
   "reason": "CompileLatestClientHeadless saiu com código 255 (ver build.log)",
   "smoke": "skipped",
   "smoke_detail": "",
@@ -18,5 +18,5 @@
     "compiler": "CompileLatestClientHeadless (buildtools do Kuack-1.8) + TeaVM"
   },
   "dry_run": false,
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/48188103670"
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/49273105508"
 }
