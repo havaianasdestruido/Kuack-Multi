@@ -328,7 +328,7 @@ jobs:
               DIAG="tree=$TREE_DIR | mc_javas=$(find "$TREE_DIR/sources/main/java/net/minecraft" -name '*.java' 2>/dev/null | wc -l) | nets=$(ls "$TREE_DIR/sources/main/java/net" 2>/dev/null | tr '\n' ',') | summon=$(find "$TREE_DIR/sources" -name 'CommandSummon.java' 2>/dev/null | tr '\n' ' ') | stale_jar=$(find "$HOME/.cache/kuack-multi" -name 'minecraft_src_javadoc.jar' 2>/dev/null | tr '\n' ' ')"
             fi
             LOG_TAIL=$(tail -n 15 "$RUNNER_TEMP/stage/build.log" 2>/dev/null | tr '\n' ' ' | cut -c1-1500 || true)
-            echo "::error title=Build ${{ matrix.version }} falhou::$REASON || PROBE: $PROBE || INREPO=$INREPO || LOADCFG: $LOADCFG || CFG: $CFG || CTX: $CTX || DIAG: $DIAG"
+            echo "::error title=Build ${{ matrix.version }} falhou::$REASON || INREPO=$INREPO || PROBE: $PROBE || MARKERS: $MARKERS || TAIL: $LOG_TAIL"
           fi
 
       - name: Publicar artifact (site | fail | skip - <versao>)
