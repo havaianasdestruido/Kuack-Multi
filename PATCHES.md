@@ -2,11 +2,11 @@
 
 Gerado por `tools/extract_patches.py` a partir do HEAD do Kuack-1.8. Os arquivos `patches/<tema>.patch` são artefatos de build (regenerados a cada sync); este catálogo é versionado.
 
-- Kuack-1.8 HEAD: `e29b5f0548419655fc0e379b4d9a1d5849ab2c69`
+- Kuack-1.8 HEAD: `926e5c650b93134678504f5c31aeec97b98e69be`
 - Baseline Minecraft (import do fonte 1.8.8): `a9dae04f6d88edaaa6c3a33443151b8c11fe9609`
 - Baseline Eaglercraft (upstream): `4cb71c5033b9e42245963464976aaa9a799703b4`
-- Arquivos Java alterados: **139** (+24759/−462)
-- Gerado em: 2026-12-14T11:13:59.256611+00:00
+- Arquivos Java alterados: **139** (+24822/−462)
+- Gerado em: 2026-12-21T02:51:50.976778+00:00
 
 ## Como as baselines foram escolhidas
 
@@ -35,7 +35,7 @@ Otimizações algorítmicas e de alocação em `net.minecraft.*`: listas O(n²) 
 | `sources/main/java/net/minecraft/client/particle/EffectRenderer.java` | 245 | 24 |
 | `sources/main/java/net/minecraft/client/particle/EntityFX.java` | 1 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/BlockModelRenderer.java` | 30 | 8 |
-| `sources/main/java/net/minecraft/client/renderer/EntityRenderer.java` | 158 | 17 |
+| `sources/main/java/net/minecraft/client/renderer/EntityRenderer.java` | 203 | 17 |
 | `sources/main/java/net/minecraft/client/renderer/RenderGlobal.java` | 56 | 23 |
 | `sources/main/java/net/minecraft/client/renderer/ViewFrustum.java` | 5 | 3 |
 | `sources/main/java/net/minecraft/client/renderer/chunk/RenderChunk.java` | 5 | 1 |
@@ -76,7 +76,7 @@ Presets de performance (Bacteria, Abacus, Arduino Uno R3, Toaster, Balanced, Hig
 | `sources/main/java/net/minecraft/client/gui/GuiVideoSettings.java` | 40 | 4 |
 | `sources/main/java/net/minecraft/client/renderer/texture/TextureMap.java` | 14 | 0 |
 | `sources/main/java/net/minecraft/client/renderer/tileentity/TileEntityRendererDispatcher.java` | 8 | 2 |
-| `sources/main/java/net/minecraft/client/settings/GameSettings.java` | 429 | 3 |
+| `sources/main/java/net/minecraft/client/settings/GameSettings.java` | 445 | 3 |
 
 ### `input` — Input / gamepad
 
@@ -217,7 +217,7 @@ Arquivos novos e hooks de plataforma: `FramePerformanceDebug` (profiler de frame
 | `sources/lwjgl/java/net/lax1dude/eaglercraft/v1_8/internal/PlatformRuntime.java` | 13 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/EagRuntime.java` | 4 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/FramePerformanceDebug.java` | 215 | 0 |
-| `sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GameAnalytics.java` | 434 | 0 |
+| `sources/main/java/net/lax1dude/eaglercraft/v1_8/analytics/GameAnalytics.java` | 436 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/entityculling/EntityCulling.java` | 129 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/entityculling/EntityCullingConfig.java` | 114 | 0 |
 | `sources/main/java/net/lax1dude/eaglercraft/v1_8/entityculling/EntityCullingEngine.java` | 85 | 0 |
