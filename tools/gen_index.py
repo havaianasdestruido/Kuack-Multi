@@ -430,6 +430,11 @@ def render(versions, statuses, last_sha, generated_at):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kuack-Multi — builds do Kuack-1.8</title>
 <meta name="description" content="Catálogo de builds do Kuack-1.8 para Minecraft 1.4 a 1.18.2.">
+<link rel="canonical" href="https://pato.is-a.dev/Kuack-Multi/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kuack-Multi — builds do Kuack-1.8">
+<meta property="og:description" content="Catálogo de builds do Kuack-1.8 para Minecraft 1.4 a 1.18.2.">
+<meta property="og:url" content="https://pato.is-a.dev/Kuack-Multi/">
 <style>%s</style>
 </head>
 <body>
