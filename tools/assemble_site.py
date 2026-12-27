@@ -37,6 +37,27 @@ SITE_REQUIRED = ("index.html", "classes.js", "assets.epk")
 # artifact chamado `site-*` mas sem build completa: vira fail-<v> no status
 # e o site não publica aquela versão (nunca cartão verde com página quebrada).
 
+SITE_BASE = "https://pato.is-a.dev/Kuack-Multi"
+
+
+def inject_canonical(index_path, url):
+    """Garante canonical + og:url da página da versão (build copiada do
+    artifact não traz nenhum dos dois; sem isso o Google pode indexar a
+    URL do host github.io). Idempotente: substitui tags existentes."""
+    import re
+    with open(index_path, encoding="utf-8", errors="replace") as fh:
+        html_text = fh.read()
+    html_text = re.sub(r'<link[^>]+rel="canonical"[^>]*>\s*', "", html_text)
+    html_text = re.sub(r'<meta[^>]+property="og:url"[^>]*>\s*', "", html_text)
+    tags = ('<link rel="canonical" href="%s">\n'
+            '<meta property="og:url" content="%s">\n' % (url, url))
+    if "</head>" in html_text:
+        html_text = html_text.replace("</head>", tags + "</head>", 1)
+    else:
+        html_text = tags + html_text
+    with open(index_path, "w", encoding="utf-8") as fh:
+        fh.write(html_text)
+
 
 def find_artifact_dir(artifacts_root, name):
     """Acha o diretório de um artifact por nome, a qualquer profundidade."""
@@ -128,6 +149,8 @@ def main():
                     shutil.rmtree(dest)
                 broken.append((version, bad_reason))
             else:
+                inject_canonical(os.path.join(dest, "index.html"),
+                                 "%s/%s/" % (SITE_BASE, version))
                 green.append(version)
 
         # status -> status/<versao>.json (histórico versionado no repo)
