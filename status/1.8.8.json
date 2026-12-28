@@ -3,11 +3,11 @@
   "build": "fail",
   "kind": "fail",
   "build_path": "eaglercraftx-teavm",
-  "kuack_sha": "926e5c650b93134678504f5c31aeec97b98e69be",
-  "updated_at": "2026-12-21T02:54:33+00:00",
-  "reason": "build compilou, mas o smoke test falhou: erros fatais: Failed to load resource: the server responded with a status of 404 (File not found); http://127.0.0.1:46013/GameAnalytics.min.js (net::ERR_ABORTED)",
+  "kuack_sha": "9f8bb45faa6abd7153e6a9cc07a9aadb23a79dfb",
+  "updated_at": "2026-12-28T03:39:51+00:00",
+  "reason": "build compilou, mas o smoke test falhou: erros fatais: Failed to load resource: the server responded with a status of 404 (File not found); http://127.0.0.1:38845/GameAnalytics.min.js (net::ERR_ABORTED)",
   "smoke": "fail",
-  "smoke_detail": "erros fatais: Failed to load resource: the server responded with a status of 404 (File not found); http://127.0.0.1:46013/GameAnalytics.min.js (net::ERR_ABORTED)",
+  "smoke_detail": "erros fatais: Failed to load resource: the server responded with a status of 404 (File not found); http://127.0.0.1:38845/GameAnalytics.min.js (net::ERR_ABORTED)",
   "patches": {
     "status": "direct",
     "reason": "build direto do Kuack-1.8 — os patches já estão inclusos na árvore (fonte da verdade)"
@@ -18,5 +18,5 @@
     "compiler": "CompileLatestClientHeadless (buildtools do Kuack-1.8) + TeaVM"
   },
   "dry_run": false,
-  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/50717069001"
+  "run_url": "https://github.com/havaianasdestruido/Kuack-Multi/actions/runs/52218000064"
 }

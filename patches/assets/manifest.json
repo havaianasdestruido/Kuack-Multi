@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-21T02:51:50.973679+00:00",
-  "kuack_sha": "926e5c650b93134678504f5c31aeec97b98e69be",
+  "generated_at": "2026-12-28T03:36:56.445906+00:00",
+  "kuack_sha": "9f8bb45faa6abd7153e6a9cc07a9aadb23a79dfb",
   "baseline_mc": "a9dae04f6d88edaaa6c3a33443151b8c11fe9609",
   "baseline_eagler": "4cb71c5033b9e42245963464976aaa9a799703b4",
   "note": "Binários (packs .zip, .png, .mdl) NÃO são commitados: são buscados do checkout do Kuack-1.8 em tempo de build. assets.patch contém só os arquivos texto incluídos.",

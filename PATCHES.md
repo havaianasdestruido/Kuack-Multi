@@ -2,11 +2,11 @@
 
 Gerado por `tools/extract_patches.py` a partir do HEAD do Kuack-1.8. Os arquivos `patches/<tema>.patch` são artefatos de build (regenerados a cada sync); este catálogo é versionado.
 
-- Kuack-1.8 HEAD: `926e5c650b93134678504f5c31aeec97b98e69be`
+- Kuack-1.8 HEAD: `9f8bb45faa6abd7153e6a9cc07a9aadb23a79dfb`
 - Baseline Minecraft (import do fonte 1.8.8): `a9dae04f6d88edaaa6c3a33443151b8c11fe9609`
 - Baseline Eaglercraft (upstream): `4cb71c5033b9e42245963464976aaa9a799703b4`
 - Arquivos Java alterados: **139** (+24822/−462)
-- Gerado em: 2026-12-21T02:51:50.976778+00:00
+- Gerado em: 2026-12-28T03:36:56.448629+00:00
 
 ## Como as baselines foram escolhidas
 
